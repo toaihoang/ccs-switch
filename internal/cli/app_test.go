@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"claude-switch/internal/claude"
+	"claude-switch/internal/install"
 	"claude-switch/internal/profile"
 )
 
@@ -30,11 +31,20 @@ func newTestApp(t *testing.T, stdin string) (*App, *bytes.Buffer) {
 			Credentials: filepath.Join(live, ".credentials.json"),
 			Config:      filepath.Join(live, ".claude.json"),
 		},
-		store:     profile.NewStore(filepath.Join(dir, "store")),
-		version:   "test",
-		in:        bufio.NewScanner(strings.NewReader(stdin)),
-		out:       out,
-		isRunning: func(context.Context) bool { return false },
+		store:       profile.NewStore(filepath.Join(dir, "store")),
+		version:     "test",
+		in:          bufio.NewScanner(strings.NewReader(stdin)),
+		out:         out,
+		isRunning:   func(context.Context) bool { return false },
+		isInstalled: func() bool { return false },
+		install: func() (install.Result, error) {
+			t.Error("install called unexpectedly")
+			return install.Result{}, nil
+		},
+		uninstall: func() error {
+			t.Error("uninstall called unexpectedly")
+			return nil
+		},
 	}, out
 }
 

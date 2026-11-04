@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"claude-switch/internal/claude"
+	"claude-switch/internal/install"
 	"claude-switch/internal/profile"
 )
 
@@ -19,13 +20,18 @@ const byteOrderMark = string(rune(0xFEFF))
 
 // App runs ccs commands against injectable paths and streams.
 type App struct {
-	paths     claude.Paths
-	store     *profile.Store
-	version   string
-	in        *bufio.Scanner
-	out       io.Writer
-	color     bool
-	isRunning func(context.Context) bool // Replaced in tests to avoid spawning tasklist.
+	paths   claude.Paths
+	store   *profile.Store
+	version string
+	in      *bufio.Scanner
+	out     io.Writer
+	color   bool
+
+	// System hooks, replaced in tests so they never spawn processes or edit the registry.
+	isRunning   func(context.Context) bool
+	isInstalled func() bool
+	install     func() (install.Result, error)
+	uninstall   func() error
 }
 
 // Main runs ccs and returns the process exit code.
@@ -33,15 +39,31 @@ func Main(args []string, version string) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
+	// Explorer closes the console window as soon as ccs exits, so a
+	// double-clicked ccs pauses before exiting to let the user read the output.
+	doubleClicked := len(args) == 0 && startedByDoubleClick()
+	if doubleClicked {
+		defer waitForEnter()
+	}
+
 	app, err := newDefaultApp(version)
 	if err == nil {
-		err = app.Run(ctx, args)
+		if doubleClicked {
+			err = app.runDoubleClick(ctx)
+		} else {
+			err = app.Run(ctx, args)
+		}
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "ccs:", formatError(err))
 		return 1
 	}
 	return 0
+}
+
+func waitForEnter() {
+	fmt.Print("\nPress Enter to close this window.")
+	_, _ = bufio.NewReader(os.Stdin).ReadString('\n')
 }
 
 func newDefaultApp(version string) (*App, error) {
@@ -55,13 +77,16 @@ func newDefaultApp(version string) (*App, error) {
 	}
 
 	return &App{
-		paths:     paths,
-		store:     store,
-		version:   version,
-		in:        bufio.NewScanner(os.Stdin),
-		out:       os.Stdout,
-		color:     os.Getenv("NO_COLOR") == "" && enableANSI(os.Stdout),
-		isRunning: claude.IsRunning,
+		paths:       paths,
+		store:       store,
+		version:     version,
+		in:          bufio.NewScanner(os.Stdin),
+		out:         os.Stdout,
+		color:       os.Getenv("NO_COLOR") == "" && enableANSI(os.Stdout),
+		isRunning:   claude.IsRunning,
+		isInstalled: install.IsInstalled,
+		install:     install.Install,
+		uninstall:   install.Uninstall,
 	}, nil
 }
 
@@ -136,6 +161,10 @@ func (a *App) runCommand(ctx context.Context, c *command, arg string) error {
 		return a.cmdLogin(ctx, arg)
 	case "logout":
 		return a.cmdLogout(ctx)
+	case "install":
+		return a.cmdInstall()
+	case "uninstall":
+		return a.cmdUninstall()
 	case "help":
 		return a.cmdHelp(arg)
 	case "version":
@@ -173,6 +202,11 @@ func (a *App) readLine(prompt string) string {
 func (a *App) confirm(prompt string) bool {
 	answer := strings.ToLower(a.readLine(prompt))
 	return answer == "y" || answer == "yes"
+}
+
+func (a *App) confirmDefaultYes(prompt string) bool {
+	answer := strings.ToLower(a.readLine(prompt))
+	return answer == "" || answer == "y" || answer == "yes"
 }
 
 func (a *App) printReloadHint(ctx context.Context) {

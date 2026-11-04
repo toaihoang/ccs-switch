@@ -19,6 +19,12 @@ func IsValidEmail(s string) bool {
 	return validEmail.MatchString(s)
 }
 
+// IsCLIInstalled reports whether the Claude Code CLI is on PATH.
+func IsCLIInstalled() bool {
+	_, err := exec.LookPath("claude")
+	return err == nil
+}
+
 // Login runs "claude auth login" in the current terminal.
 func Login(ctx context.Context, email string) error {
 	args := []string{"auth", "login"}

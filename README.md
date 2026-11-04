@@ -4,20 +4,34 @@
 
 ## Installation
 
-Requires [Go](https://go.dev/dl/) 1.24 or later (`winget install GoLang.Go` on Windows).
+You need [Claude Code](https://claude.com/claude-code) installed first. No programming tools and no administrator rights are required.
 
-```powershell
-cd <ccs source directory>
-.\scripts\check.ps1          # check, test and build bin\ccs.exe
+### Windows
+
+1. Get the file `ccs.exe` from the person who shared it with you.
+2. Double-click `ccs.exe`.
+   - If Windows shows **Windows protected your PC**, click **More info**, then **Run anyway**. Windows shows this for any program that is not code-signed.
+3. Press **Enter** to install. ccs copies itself to `%LOCALAPPDATA%\Programs\ccs` and adds that folder to your `PATH`. If you are logged in to Claude Code, it also offers to save that account.
+4. Open a **new** terminal window (PowerShell, Command Prompt or the VS Code terminal) and run:
+
+   ```
+   ccs login you@example.com
+   ```
+
+   Repeat for each account. From then on, run `ccs` to switch.
+
+You can delete the downloaded `ccs.exe` after installing. To update, double-click the new `ccs.exe` and install again.
+
+### Linux
+
+```sh
+chmod +x ccs
+./ccs install    # copies ccs to ~/.local/bin
 ```
 
-Or build manually:
+### Uninstalling
 
-```powershell
-go build -trimpath -ldflags "-s -w -X main.version=1.3.0" -o bin\ccs.exe .\cmd\ccs
-```
-
-Add the `bin` directory to your user `PATH` to run `ccs` from anywhere. `-trimpath` keeps local build paths out of the executable.
+Run `ccs uninstall`. Your saved accounts stay in `~/.claude-switch` (`%USERPROFILE%\.claude-switch` on Windows); delete that folder to remove them as well.
 
 ## Adding accounts
 
@@ -41,6 +55,8 @@ Repeat for each account.
 | `ccs rm alice` | Delete a saved account |
 | `ccs login [email]` | Log in to a new account through `claude auth login` and save it |
 | `ccs logout` | Log out of the active account (`claude auth logout`) and delete its profile |
+| `ccs install` | Install or update ccs for the current user (same as double-clicking `ccs.exe`) |
+| `ccs uninstall` | Remove ccs; saved accounts are kept |
 | `ccs --help`, `ccs help <command>`, `ccs <command> -h` | Show general or per-command help |
 | `ccs -v`, `ccs version` | Show the version |
 
@@ -59,6 +75,17 @@ After switching, start a new Claude Code session, or run **Developer: Reload Win
 
 ## Development
 
+### Building
+
+Requires [Go](https://go.dev/dl/) 1.24 or later (`winget install GoLang.Go` on Windows).
+
+```powershell
+.\scripts\check.ps1     # check, test and build bin\ccs.exe for this machine
+.\scripts\release.ps1   # build dist\ for Windows and Linux (amd64, arm64) with SHA256SUMS.txt
+```
+
+Share `dist\windows-amd64\ccs.exe` with Windows users (`dist\windows-arm64\ccs.exe` for ARM devices). `-trimpath` in both scripts keeps local build paths out of the executables.
+
 ### Project layout
 
 ```
@@ -67,12 +94,14 @@ internal/
   cli/                Command line: argument parsing, help, tables, menu and commands
   profile/            Profile store in ~/.claude-switch (save, load, resolve, back up)
   claude/             Claude Code login files and 'claude auth ...' calls
+  install/            Per-user install: copy the executable, edit the user PATH
   atomicfile/         Crash-safe file writes (temporary file plus rename)
 scripts/check.ps1     gofmt -> go vet -> golangci-lint -> govulncheck -> go test -> build
+scripts/release.ps1   Release binaries for Windows and Linux with checksums
 .golangci.yml         Linter configuration
 ```
 
-Dependencies point one way: `cli` -> `profile` -> `claude` -> `atomicfile`. Packages under `internal/` cannot be imported by other modules.
+Dependencies point one way: `cli` -> `profile` / `install` -> `claude` / `atomicfile`. Packages under `internal/` cannot be imported by other modules.
 
 To add a command, declare it in `internal/cli/commands.go` (help, argument checks and reserved names are generated from that table), implement a `cmdXxx` method in `internal/cli/actions.go`, and add a case to `runCommand` in `internal/cli/app.go`.
 
@@ -118,10 +147,11 @@ Every `//nolint` directive must name the linter and give a reason (enforced by n
 
 ### Releasing
 
-The version comes from the latest git tag: run `git tag v1.4.0`, then `.\scripts\check.ps1`, and `ccs -v` prints `v1.4.0`.
+The version comes from the latest git tag: run `git tag v1.5.0`, then `.\scripts\release.ps1`, and `ccs -v` prints `v1.5.0`.
 
 ## Limitations
 
 - Windows and Linux only. macOS stores the tokens in the Keychain, which ccs does not support.
+- The executables are not code-signed, so Windows SmartScreen warns on first run (see [Installation](#windows)).
 - Saved tokens are plain files with the same protection as the original `.credentials.json`.
 - A running Claude Code session keeps the previous token in memory and may write it back when it refreshes, so start a new session after switching.

@@ -45,6 +45,11 @@ func NewStore(root string) *Store {
 	return &Store{root: root}
 }
 
+// Root returns the directory that holds the profiles.
+func (s *Store) Root() string {
+	return s.root
+}
+
 // DefaultStore returns the Store at ~/.claude-switch.
 func DefaultStore() (*Store, error) {
 	home, err := os.UserHomeDir()

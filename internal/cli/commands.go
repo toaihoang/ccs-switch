@@ -9,10 +9,11 @@ import (
 const (
 	groupAccounts = "ACCOUNT COMMANDS"
 	groupAuth     = "AUTHENTICATION COMMANDS"
+	groupSetup    = "SETUP COMMANDS"
 	groupOther    = "OTHER COMMANDS"
 )
 
-var groups = []string{groupAccounts, groupAuth, groupOther}
+var groups = []string{groupAccounts, groupAuth, groupSetup, groupOther}
 
 type example struct {
 	Line    string
@@ -96,6 +97,22 @@ var commands = []command{
 		Long: "Runs 'claude auth logout', then deletes the account's profile, because logging out may revoke the saved tokens.\n" +
 			"You do not need it to switch accounts; use 'ccs <name>' or 'ccs login' instead.",
 		Examples: []example{{"ccs logout", ""}},
+	},
+	{
+		Name:  "install",
+		Group: groupSetup,
+		Short: "Install ccs for the current user",
+		Long: "Copies ccs to a per-user folder (%LOCALAPPDATA%\\Programs\\ccs on Windows, ~/.local/bin on Linux) and adds it to your PATH. No administrator rights are needed.\n" +
+			"Double-clicking ccs.exe does the same. Run it again to update an installed copy.",
+		Examples: []example{{"ccs install", ""}},
+	},
+	{
+		Name:  "uninstall",
+		Group: groupSetup,
+		Short: "Remove ccs from this computer",
+		Long: "Removes ccs from your PATH and deletes the installed copy. Saved accounts in ~/.claude-switch are kept;\n" +
+			"delete that folder to remove them as well.",
+		Examples: []example{{"ccs uninstall", ""}},
 	},
 	{
 		Name:     "help",
