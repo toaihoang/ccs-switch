@@ -47,7 +47,7 @@ const year = new Date().getFullYear();
           <img src="/favicon.svg" alt="" width="28" height="28" />
           <span>ccs</span>
         </a>
-        <nav aria-label="Main">
+        <nav aria-label="Main" data-section-nav>
           <a href="#features">{t.nav.features}</a>
           <a href="#how-it-works">{t.nav.howItWorks}</a>
           <a href="#download">{t.nav.download}</a>
@@ -160,6 +160,44 @@ const year = new Date().getFullYear();
 
         const prefersVietnamese = (navigator.languages || [navigator.language]).some((l) => /^vi\b/i.test(l));
         if ((prefersVietnamese ? 'vi' : 'en') === banner.dataset.target) banner.hidden = false;
+      })();
+
+      // Highlights the menu entry of the section being read. A section counts as
+      // current once its top passes 30% of the viewport below the sticky header;
+      // at the very bottom the last entry wins, because the FAQ is too short to
+      // ever reach that line.
+      (() => {
+        const links = [...document.querySelectorAll('[data-section-nav] a[href^="#"]')];
+        const sections = links.map((link) => document.querySelector(link.hash));
+        const header = document.querySelector('.site-header');
+        let ticking = false;
+
+        const update = () => {
+          ticking = false;
+          const line = header.offsetHeight + window.innerHeight * 0.3;
+          const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+
+          let current = -1;
+          sections.forEach((section, i) => {
+            if (section && section.getBoundingClientRect().top <= line) current = i;
+          });
+          if (atBottom && current >= 0) current = sections.length - 1;
+
+          links.forEach((link, i) => {
+            if (i === current) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+          });
+        };
+        const schedule = () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(update);
+          }
+        };
+
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+        update();
       })();
 
       // Shows the back-to-top button once the user has scrolled one screen down.

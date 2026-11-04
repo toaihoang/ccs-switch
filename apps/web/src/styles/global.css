@@ -137,13 +137,43 @@ h3 {
 }
 
 .site-header nav a {
+  position: relative;
+  padding: 6px 0;
   color: var(--muted);
   text-decoration: none;
   font-size: 0.95rem;
+  transition: color 0.15s ease;
 }
 
 .site-header nav a:hover {
   color: var(--text);
+}
+
+.site-header nav a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.2s ease;
+}
+
+/* Color and underline only: a bolder weight would shift the neighboring links. */
+.site-header nav a[aria-current] {
+  color: var(--text);
+}
+
+.site-header nav a[aria-current]::after {
+  transform: scaleX(1);
+}
+
+/* Anchored sections stop below the sticky header instead of under it. */
+section[id] {
+  scroll-margin-top: 60px;
 }
 
 /* Language picker */
@@ -696,7 +726,9 @@ details p {
     scroll-behavior: auto;
   }
 
-  .to-top {
+  .to-top,
+  .site-header nav a,
+  .site-header nav a::after {
     transition: none;
   }
 }
