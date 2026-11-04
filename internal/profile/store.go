@@ -212,7 +212,7 @@ func (s *Store) BackupOnce(p claude.Paths) error {
 		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(filepath.Join(dir, dst), data, filePerm); err != nil {
+		if err := atomicfile.Write(filepath.Join(dir, dst), data, filePerm); err != nil {
 			return err
 		}
 	}
