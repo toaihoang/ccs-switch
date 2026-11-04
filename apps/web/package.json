@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Landing page for ccs, deployed to Cloudflare Pages",
+  "license": "MIT",
   "scripts": {
     "predev": "node scripts/sync-release.mjs",
     "dev": "astro dev",

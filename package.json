@@ -2,6 +2,12 @@
   "name": "ccs-monorepo",
   "private": true,
   "description": "ccs - Claude Code account switcher: CLI (Go) and landing page (Astro)",
+  "license": "MIT",
+  "author": "ToaiHV <toaihv.tech@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/toaihoang/ccs-switch.git"
+  },
   "workspaces": [
     "apps/web"
   ],

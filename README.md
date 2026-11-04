@@ -33,3 +33,7 @@ npm run deploy         # build everything and deploy the landing page to Cloudfl
 
 1. Tag the version: `git tag v1.7.0`.
 2. Run `npm run deploy`. The CLI binaries are built with that version, copied into the site under `/download/`, and published together with the page.
+
+## License
+
+[MIT](LICENSE) © 2026 ToaiHV. You may use, modify and distribute ccs, including commercially, as long as the copyright and license notice are kept. The software comes without warranty.

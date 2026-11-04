@@ -92,6 +92,7 @@ const year = new Date().getFullYear();
             <li><a href="#download">{t.nav.download}</a></li>
             <li><a href="/download/SHA256SUMS.txt">{t.footer.checksums}</a></li>
             <li><ExternalLink href={repo.url} locale={lang}>{t.github.source}</ExternalLink></li>
+            <li><ExternalLink href={repo.license} locale={lang}>{t.footer.licenseLink}</ExternalLink></li>
             <li>
               <a href={homePath(other)} hreflang={other} lang={other} data-lang-link={other}>{languages[other]}</a>
             </li>
@@ -112,7 +113,9 @@ const year = new Date().getFullYear();
       </div>
 
       <div class="container footer-bottom">
-        <p>© {year} {author.name}. {t.footer.rights}</p>
+        <p>
+          © {year} {author.name}. <ExternalLink href={repo.license} locale={lang}>{t.footer.licensed}</ExternalLink>
+        </p>
         <p class="footer-disclaimer">{t.footer.disclaimer}</p>
       </div>
     </footer>

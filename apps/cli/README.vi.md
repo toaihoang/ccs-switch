@@ -99,3 +99,7 @@ Chạy `ccs lang` để xem ngôn ngữ đang dùng và nguồn của nó, `ccs 
 ## Phát triển
 
 Hướng dẫn build, cấu trúc mã nguồn, quy ước code và cách thêm bản dịch nằm trong [README.md](README.md#development) (tiếng Anh).
+
+## Giấy phép
+
+Phát hành theo [giấy phép MIT](../../LICENSE) © 2026 ToaiHV. Bạn được dùng, sửa và phân phối lại ccs, kể cả cho mục đích thương mại, miễn là giữ nguyên thông báo bản quyền và giấy phép. Phần mềm được cung cấp nguyên trạng, không kèm bảo hành.

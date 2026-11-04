@@ -5,6 +5,7 @@ export const author = { name: 'ToaiHV', email: 'toaihv.tech@gmail.com' } as cons
 export const repo = {
   url: 'https://github.com/toaihoang/ccs-switch',
   issues: 'https://github.com/toaihoang/ccs-switch/issues',
+  license: 'https://github.com/toaihoang/ccs-switch/blob/main/LICENSE',
 } as const;
 
 export type Lang = keyof typeof languages;
@@ -45,7 +46,8 @@ export interface Content {
     contactText: string;
     builtBy: string;
     checksums: string;
-    rights: string;
+    licenseLink: string;
+    licensed: string;
     disclaimer: string;
   };
   toTop: string;
@@ -123,7 +125,7 @@ export const ui: Record<Lang, Content> = {
     },
     download: {
       heading: 'Download ccs',
-      lead: 'Free. One file, about 3 MB. Windows users: double-click it to install.',
+      lead: 'Free and open source under the MIT License. One file, about 3 MB. Windows users: double-click it to install.',
       platforms: {
         'windows-amd64': 'Windows (x64)',
         'windows-arm64': 'Windows (ARM64)',
@@ -166,7 +168,8 @@ export const ui: Record<Lang, Content> = {
       contactText: 'Questions, bug reports or feedback:',
       builtBy: 'Built by',
       checksums: 'SHA-256 checksums',
-      rights: 'All rights reserved.',
+      licenseLink: 'License (MIT)',
+      licensed: 'Released under the MIT License.',
       disclaimer:
         'ccs is an independent tool. It is not affiliated with, endorsed by or supported by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.',
     },
@@ -247,7 +250,7 @@ export const ui: Record<Lang, Content> = {
     },
     download: {
       heading: 'Tải ccs',
-      lead: 'Miễn phí. Một file, khoảng 3 MB. Trên Windows: nhấp đúp để cài.',
+      lead: 'Miễn phí và mã nguồn mở theo giấy phép MIT. Một file, khoảng 3 MB. Trên Windows: nhấp đúp để cài.',
       platforms: {
         'windows-amd64': 'Windows (x64)',
         'windows-arm64': 'Windows (ARM64)',
@@ -290,7 +293,8 @@ export const ui: Record<Lang, Content> = {
       contactText: 'Câu hỏi, báo lỗi hoặc góp ý:',
       builtBy: 'Phát triển bởi',
       checksums: 'Mã kiểm tra SHA-256',
-      rights: 'Bảo lưu mọi quyền.',
+      licenseLink: 'Giấy phép (MIT)',
+      licensed: 'Phát hành theo giấy phép MIT.',
       disclaimer:
         'ccs là công cụ độc lập, không liên kết, không được bảo trợ hay hỗ trợ bởi Anthropic. Claude và Claude Code là nhãn hiệu của Anthropic, PBC.',
     },

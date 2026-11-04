@@ -174,3 +174,7 @@ The version comes from the latest git tag: run `git tag v1.5.0`, then `.\scripts
 - The executables are not code-signed, so Windows SmartScreen warns on first run (see [Installation](#windows)).
 - Saved tokens are plain files with the same protection as the original `.credentials.json`.
 - A running Claude Code session keeps the previous token in memory and may write it back when it refreshes, so start a new session after switching.
+
+## License
+
+[MIT](../../LICENSE) © 2026 ToaiHV.
