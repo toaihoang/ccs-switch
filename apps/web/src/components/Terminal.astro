@@ -8,56 +8,71 @@ interface Props {
 
 const { lang, caption } = Astro.props;
 
-// Mirrors the CLI output, including its box-drawing table.
 const text = {
   en: {
     count: '3 saved accounts:',
-    headers: ['', 'Profile', 'Email', 'Plan', 'Login expires'],
-    expires: (date: string, days: number) => `${date} (in ${days} days)`,
+    headers: ['Profile', 'Email', 'Plan', 'Login expires'],
+    remaining: (days: number) => `in ${days} days`,
     legend: '(*) Active',
-    switched: 'Switched to "bob@company.example" (bob@company.example)',
+    switched: 'Switched to "work" (alice@company.example)',
   },
   vi: {
     count: '3 tài khoản đã lưu:',
-    headers: ['', 'Tên profile', 'Email', 'Gói', 'Đăng nhập hết hạn'],
-    expires: (date: string, days: number) => `${date} (còn ${days} ngày)`,
+    headers: ['Tên profile', 'Email', 'Gói', 'Đăng nhập hết hạn'],
+    remaining: (days: number) => `còn ${days} ngày`,
     legend: '(*) Đang dùng',
-    switched: 'Đã chuyển sang "bob@company.example" (bob@company.example)',
+    switched: 'Đã chuyển sang "work" (alice@company.example)',
   },
 }[lang];
 
-const expiry = (days: number) => {
-  const date = new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
-  return text.expires(date, days);
-};
+const date = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
-const rows = [
-  ['*', 'alice@example.com', 'alice@example.com', 'Pro', expiry(29)],
-  ['', 'bob@company.example', 'bob@company.example', 'Team', expiry(27)],
-  ['', 'carol@company.example', 'carol@company.example', 'Max', expiry(30)],
+const accounts = [
+  { active: true, name: 'personal', email: 'alice@example.com', plan: 'Pro', days: 29 },
+  { active: false, name: 'work', email: 'alice@company.example', plan: 'Team', days: 27 },
+  { active: false, name: 'client', email: 'alice@client.example', plan: 'Max', days: 30 },
 ];
-
-const widths = text.headers.map((h, i) => Math.max(h.length, ...rows.map((r) => r[i].length)));
-const line = (l: string, m: string, r: string) => l + widths.map((w) => '─'.repeat(w + 2)).join(m) + r;
-const row = (cells: string[]) => '│' + cells.map((c, i) => ` ${c.padEnd(widths[i])} `).join('│') + '│';
-
-const table = [
-  line('┌', '┬', '┐'),
-  row(text.headers),
-  line('├', '┼', '┤'),
-  ...rows.map(row),
-  line('└', '┴', '┘'),
-].join('\n');
 ---
 
 <figure class="terminal">
-  <div class="terminal-bar" aria-hidden="true"><span></span><span></span><span></span></div>
-  <pre><code><span class="prompt">$</span> ccs ls
-{text.count}
-{table}
-{text.legend}
+  <div class="terminal-bar" aria-hidden="true">
+    <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+    <span class="terminal-title">ccs</span>
+  </div>
+  <div class="terminal-body">
+    <p><span class="prompt">❯</span> <span class="cmd">ccs ls</span></p>
+    <p>{text.count}</p>
+    <table class="term-table">
+      <thead>
+        <tr>
+          <th><span class="sr-only">*</span></th>
+          <th>{text.headers[0]}</th>
+          <th class="col-email">{text.headers[1]}</th>
+          <th>{text.headers[2]}</th>
+          <th>{text.headers[3]}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          accounts.map((a) => (
+            <tr class:list={{ active: a.active }}>
+              <td class="mark">{a.active ? '*' : ''}</td>
+              <td>{a.name}</td>
+              <td class="col-email">{a.email}</td>
+              <td>{a.plan}</td>
+              <td>
+                {date(a.days)} <span class="dim">({text.remaining(a.days)})</span>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p class="dim">{text.legend}</p>
 
-<span class="prompt">$</span> ccs bob
-{text.switched}</code></pre>
+    <p class="gap"><span class="prompt">❯</span> <span class="cmd">ccs work</span></p>
+    <p class="ok">{text.switched}</p>
+    <p class="gap"><span class="prompt">❯</span> <span class="cursor"></span></p>
+  </div>
   <figcaption class="sr-only">{caption}</figcaption>
 </figure>
