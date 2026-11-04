@@ -1,5 +1,7 @@
 export const languages = { en: 'English', vi: 'Tiếng Việt' } as const;
 
+export const author = { name: 'ToaiHV', email: 'toaihv.tech@gmail.com' } as const;
+
 export type Lang = keyof typeof languages;
 
 interface Item {
@@ -30,7 +32,17 @@ export interface Content {
     version: string;
   };
   faq: { heading: string; items: Item[] };
-  footer: { disclaimer: string };
+  footer: {
+    tagline: string;
+    product: string;
+    resources: string;
+    contact: string;
+    contactText: string;
+    builtBy: string;
+    checksums: string;
+    rights: string;
+    disclaimer: string;
+  };
   toTop: string;
   suggest: { text: string; action: string; dismiss: string };
 }
@@ -139,6 +151,14 @@ export const ui: Record<Lang, Content> = {
       ],
     },
     footer: {
+      tagline: 'Switch Claude Code between your Claude accounts in one command.',
+      product: 'Product',
+      resources: 'Resources',
+      contact: 'Contact',
+      contactText: 'Questions, bug reports or feedback:',
+      builtBy: 'Built by',
+      checksums: 'SHA-256 checksums',
+      rights: 'All rights reserved.',
       disclaimer:
         'ccs is an independent tool. It is not affiliated with, endorsed by or supported by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.',
     },
@@ -248,6 +268,14 @@ export const ui: Record<Lang, Content> = {
       ],
     },
     footer: {
+      tagline: 'Chuyển Claude Code giữa các tài khoản Claude chỉ bằng một lệnh.',
+      product: 'Sản phẩm',
+      resources: 'Tài nguyên',
+      contact: 'Liên hệ',
+      contactText: 'Câu hỏi, báo lỗi hoặc góp ý:',
+      builtBy: 'Phát triển bởi',
+      checksums: 'Mã kiểm tra SHA-256',
+      rights: 'Bảo lưu mọi quyền.',
       disclaimer:
         'ccs là công cụ độc lập, không liên kết, không được bảo trợ hay hỗ trợ bởi Anthropic. Claude và Claude Code là nhãn hiệu của Anthropic, PBC.',
     },

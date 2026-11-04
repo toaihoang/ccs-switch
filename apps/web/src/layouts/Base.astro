@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import { homePath, languages, ui, type Lang } from '../i18n/ui';
+import release from '../data/release.json';
+import { author, homePath, languages, ui, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -10,6 +11,7 @@ const { lang } = Astro.props;
 const t = ui[lang];
 const other: Lang = lang === 'en' ? 'vi' : 'en';
 const canonical = new URL(homePath(lang), Astro.site);
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -19,6 +21,7 @@ const canonical = new URL(homePath(lang), Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{t.meta.title}</title>
     <meta name="description" content={t.meta.description} />
+    <meta name="author" content={author.name} />
     <link rel="canonical" href={canonical} />
     {Object.keys(languages).map((l) => <link rel="alternate" hreflang={l} href={new URL(homePath(l as Lang), Astro.site)} />)}
     <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site)} />
@@ -73,8 +76,49 @@ const canonical = new URL(homePath(lang), Astro.site);
     </main>
 
     <footer class="site-footer">
-      <div class="container">
-        <p>{t.footer.disclaimer}</p>
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href={homePath(lang)}>
+            <img src="/favicon.svg" alt="" width="28" height="28" />
+            <span>ccs</span>
+          </a>
+          <p>{t.footer.tagline}</p>
+          <p class="footer-version">{release.version}</p>
+        </div>
+
+        <nav aria-labelledby="footer-product">
+          <h2 id="footer-product">{t.footer.product}</h2>
+          <ul>
+            <li><a href="#features">{t.nav.features}</a></li>
+            <li><a href="#how-it-works">{t.nav.howItWorks}</a></li>
+            <li><a href="#faq">{t.nav.faq}</a></li>
+          </ul>
+        </nav>
+
+        <nav aria-labelledby="footer-resources">
+          <h2 id="footer-resources">{t.footer.resources}</h2>
+          <ul>
+            <li><a href="#download">{t.nav.download}</a></li>
+            <li><a href="/download/SHA256SUMS.txt">{t.footer.checksums}</a></li>
+            <li>
+              <a href={homePath(other)} hreflang={other} lang={other} data-lang-link={other}>{languages[other]}</a>
+            </li>
+          </ul>
+        </nav>
+
+        <div>
+          <h2>{t.footer.contact}</h2>
+          <p>{t.footer.contactText}</p>
+          <p>
+            <a class="footer-email" href={`mailto:${author.email}?subject=ccs`}>{author.email}</a>
+          </p>
+          <p class="footer-author">{t.footer.builtBy} <strong>{author.name}</strong></p>
+        </div>
+      </div>
+
+      <div class="container footer-bottom">
+        <p>© {year} {author.name}. {t.footer.rights}</p>
+        <p class="footer-disclaimer">{t.footer.disclaimer}</p>
       </div>
     </footer>
 
