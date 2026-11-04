@@ -1,0 +1,13 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/download/*
+  Content-Disposition: attachment
+  Cache-Control: public, max-age=300
+
+/download/SHA256SUMS.txt
+  Content-Type: text/plain; charset=utf-8
+  Content-Disposition: inline

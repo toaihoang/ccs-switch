@@ -1,0 +1,63 @@
+---
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  caption: string;
+}
+
+const { lang, caption } = Astro.props;
+
+// Mirrors the CLI output, including its box-drawing table.
+const text = {
+  en: {
+    count: '3 saved accounts:',
+    headers: ['', 'Profile', 'Email', 'Plan', 'Login expires'],
+    expires: (date: string, days: number) => `${date} (in ${days} days)`,
+    legend: '(*) Active',
+    switched: 'Switched to "bob@company.example" (bob@company.example)',
+  },
+  vi: {
+    count: '3 tài khoản đã lưu:',
+    headers: ['', 'Tên profile', 'Email', 'Gói', 'Đăng nhập hết hạn'],
+    expires: (date: string, days: number) => `${date} (còn ${days} ngày)`,
+    legend: '(*) Đang dùng',
+    switched: 'Đã chuyển sang "bob@company.example" (bob@company.example)',
+  },
+}[lang];
+
+const expiry = (days: number) => {
+  const date = new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+  return text.expires(date, days);
+};
+
+const rows = [
+  ['*', 'alice@example.com', 'alice@example.com', 'Pro', expiry(29)],
+  ['', 'bob@company.example', 'bob@company.example', 'Team', expiry(27)],
+  ['', 'carol@company.example', 'carol@company.example', 'Max', expiry(30)],
+];
+
+const widths = text.headers.map((h, i) => Math.max(h.length, ...rows.map((r) => r[i].length)));
+const line = (l: string, m: string, r: string) => l + widths.map((w) => '─'.repeat(w + 2)).join(m) + r;
+const row = (cells: string[]) => '│' + cells.map((c, i) => ` ${c.padEnd(widths[i])} `).join('│') + '│';
+
+const table = [
+  line('┌', '┬', '┐'),
+  row(text.headers),
+  line('├', '┼', '┤'),
+  ...rows.map(row),
+  line('└', '┴', '┘'),
+].join('\n');
+---
+
+<figure class="terminal">
+  <div class="terminal-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+  <pre><code><span class="prompt">$</span> ccs ls
+{text.count}
+{table}
+{text.legend}
+
+<span class="prompt">$</span> ccs bob
+{text.switched}</code></pre>
+  <figcaption class="sr-only">{caption}</figcaption>
+</figure>

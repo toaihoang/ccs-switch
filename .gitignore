@@ -1,15 +1,27 @@
-# Build output
-/bin/
-/dist/
+# Go build output (apps/cli)
+apps/cli/bin/
+apps/cli/dist/
 *.exe
 *.test
 *.out
 coverage.*
 
+# Node / Astro / Cloudflare (apps/web)
+node_modules/
+apps/web/dist/
+apps/web/.astro/
+apps/web/.wrangler/
+.wrangler/
+# Generated from apps/cli/dist by apps/web/scripts/sync-release.mjs
+apps/web/public/download/
+apps/web/src/data/release.json
+
 # Never commit saved logins (ccs stores them in ~/.claude-switch, but be safe)
 .claude-switch/
 .credentials.json
 *.ccs.tmp
+.dev.vars
+.env*
 
 # Editors / OS
 .vscode/

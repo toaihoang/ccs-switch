@@ -1,0 +1,137 @@
+---
+import Base from '../layouts/Base.astro';
+import Terminal from './Terminal.astro';
+import release from '../data/release.json';
+import { inlineCode, ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+
+const files = release.files.map((f) => ({ ...f, key: `${f.os}-${f.arch}` }));
+const windows = files.find((f) => f.key === 'windows-amd64');
+const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
+---
+
+<Base lang={lang}>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">{t.hero.eyebrow}</p>
+        <h1>{t.hero.title}</h1>
+        <p class="lead">{t.hero.lead}</p>
+        <div class="actions">
+          {
+            windows && (
+              <a class="button primary" href={windows.path} download>
+                {t.hero.download}
+              </a>
+            )
+          }
+          <a class="button" href="#download">{t.hero.other}</a>
+        </div>
+        <p class="fine-print">
+          {release.version}
+          {windows && <> · {megabytes(windows.size)}</>} · {t.hero.requirement}
+        </p>
+      </div>
+      <Terminal lang={lang} caption={t.terminalCaption} />
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <div class="container">
+      <h2>{t.features.heading}</h2>
+      <div class="grid features">
+        {
+          t.features.items.map((item) => (
+            <article class="card">
+              <h3>{item.title}</h3>
+              <p set:html={inlineCode(item.text)} />
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="section alt">
+    <div class="container">
+      <h2>{t.steps.heading}</h2>
+      <ol class="grid steps">
+        {
+          t.steps.items.map((item, i) => (
+            <li class="card step">
+              <span class="step-number" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3>{item.title}</h3>
+              <p set:html={inlineCode(item.text)} />
+            </li>
+          ))
+        }
+      </ol>
+
+      <h2 class="sub-heading">{t.commands.heading}</h2>
+      <div class="table-wrap">
+        <table class="commands">
+          <tbody>
+            {
+              t.commands.rows.map(([command, description]) => (
+                <tr>
+                  <td>
+                    <code>{command}</code>
+                  </td>
+                  <td>{description}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="section">
+    <div class="container narrow">
+      <h2>{t.download.heading}</h2>
+      <p class="lead">{t.download.lead}</p>
+      <ul class="downloads">
+        {
+          files.map((f) => (
+            <li>
+              <a href={f.path} download>
+                {t.download.platforms[f.key] ?? f.key}
+              </a>
+              <span class="size">{megabytes(f.size)}</span>
+              <code class="hash" title={f.sha256}>
+                sha256:{f.sha256.slice(0, 16)}…
+              </code>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="fine-print">
+        {t.download.version} {release.version} · <a href="/download/SHA256SUMS.txt">{t.download.checksums}</a> ·
+        {t.hero.requirement}
+      </p>
+    </div>
+  </section>
+
+  <section id="faq" class="section alt">
+    <div class="container narrow">
+      <h2>{t.faq.heading}</h2>
+      {
+        t.faq.items.map((item) => (
+          <details>
+            <summary>{item.title}</summary>
+            <p set:html={inlineCode(item.text)} />
+          </details>
+        ))
+      }
+    </div>
+  </section>
+</Base>

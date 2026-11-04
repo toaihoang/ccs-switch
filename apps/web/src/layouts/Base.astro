@@ -1,0 +1,110 @@
+---
+import '../styles/global.css';
+import { homePath, languages, ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === 'en' ? 'vi' : 'en';
+const canonical = new URL(homePath(lang), Astro.site);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.meta.title}</title>
+    <meta name="description" content={t.meta.description} />
+    <link rel="canonical" href={canonical} />
+    {Object.keys(languages).map((l) => <link rel="alternate" hreflang={l} href={new URL(homePath(l as Lang), Astro.site)} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={t.meta.title} />
+    <meta property="og:description" content={t.meta.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'vi' ? 'vi_VN' : 'en_US'} />
+    <meta name="color-scheme" content="light dark" />
+  </head>
+  <body>
+    <div id="lang-suggest" class="lang-suggest" data-target={other} hidden>
+      <span>{ui[lang].suggest.text}</span>
+      <a href={homePath(other)} data-lang-link={other}>{t.suggest.action}</a>
+      <button type="button" data-dismiss aria-label={t.suggest.dismiss}>×</button>
+    </div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href={homePath(lang)}>
+          <img src="/favicon.svg" alt="" width="28" height="28" />
+          <span>ccs</span>
+        </a>
+        <nav aria-label="Main">
+          <a href="#features">{t.nav.features}</a>
+          <a href="#how-it-works">{t.nav.howItWorks}</a>
+          <a href="#download">{t.nav.download}</a>
+          <a href="#faq">{t.nav.faq}</a>
+        </nav>
+        <div class="lang-switch" role="group" aria-label="Language">
+          {
+            (Object.entries(languages) as [Lang, string][]).map(([code, name]) =>
+              code === lang ? (
+                <span aria-current="true">{name}</span>
+              ) : (
+                <a href={homePath(code)} hreflang={code} lang={code} data-lang-link={code}>
+                  {name}
+                </a>
+              ),
+            )
+          }
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>{t.footer.disclaimer}</p>
+      </div>
+    </footer>
+
+    <script is:inline>
+      // Remembers an explicit language choice and, without one, suggests the
+      // other language when the browser prefers it. It never redirects.
+      (() => {
+        const key = 'ccs-lang';
+        const page = document.documentElement.lang;
+        const banner = document.getElementById('lang-suggest');
+        const remember = (lang) => {
+          try {
+            localStorage.setItem(key, lang);
+          } catch {}
+        };
+
+        document.querySelectorAll('[data-lang-link]').forEach((link) => {
+          link.addEventListener('click', () => remember(link.dataset.langLink));
+        });
+        banner.querySelector('[data-dismiss]').addEventListener('click', () => {
+          remember(page);
+          banner.hidden = true;
+        });
+
+        let saved = null;
+        try {
+          saved = localStorage.getItem(key);
+        } catch {}
+        if (saved) return;
+
+        const prefersVietnamese = (navigator.languages || [navigator.language]).some((l) => /^vi\b/i.test(l));
+        if ((prefersVietnamese ? 'vi' : 'en') === banner.dataset.target) banner.hidden = false;
+      })();
+    </script>
+  </body>
+</html>

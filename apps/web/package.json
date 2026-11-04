@@ -1,0 +1,24 @@
+{
+  "name": "@ccs/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Landing page for ccs, deployed to Cloudflare Pages",
+  "scripts": {
+    "predev": "node scripts/sync-release.mjs",
+    "dev": "astro dev",
+    "prebuild": "node scripts/sync-release.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "npm run build && wrangler pages deploy dist"
+  },
+  "dependencies": {
+    "astro": "7.4.5"
+  },
+  "devDependencies": {
+    "wrangler": "4.157.0"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}
