@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { ui, type Lang } from '../i18n/ui';
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  /** Language of the page, for the "opens in a new tab" hint. */
+  locale: Lang;
+  /** Accessible name for icon-only links. */
+  label?: string;
+}
+
+// Opens in a new tab. noopener keeps the new page from controlling this tab,
+// and screen readers announce the new tab up front.
+const { href, locale, label, ...attrs } = Astro.props;
+const newTab = ui[locale].github.newTab;
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={label ? `${label} ${newTab}` : undefined}
+  title={label}
+  {...attrs}
+>
+  <slot />
+  {!label && <span class="sr-only"> {newTab}</span>}
+</a>

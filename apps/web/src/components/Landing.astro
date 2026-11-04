@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import ExternalLink from './ExternalLink.astro';
 import GitHubIcon from './GitHubIcon.astro';
 import Terminal from './Terminal.astro';
 import release from '../data/release.json';
@@ -33,10 +34,10 @@ const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
             )
           }
           <a class="button" href="#download">{t.hero.other}</a>
-          <a class="button" href={repo.url}>
+          <ExternalLink class="button" href={repo.url} locale={lang}>
             <GitHubIcon />
             {t.github.star}
-          </a>
+          </ExternalLink>
         </div>
         <p class="fine-print">
           {release.version}
@@ -121,7 +122,7 @@ const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
       </ul>
       <p class="fine-print">
         {t.download.version} {release.version} · <a href="/download/SHA256SUMS.txt">{t.download.checksums}</a> ·
-        <a href={repo.url}>{t.github.source}</a> · {t.hero.requirement}
+        <ExternalLink href={repo.url} locale={lang}>{t.github.source}</ExternalLink> · {t.hero.requirement}
       </p>
     </div>
   </section>

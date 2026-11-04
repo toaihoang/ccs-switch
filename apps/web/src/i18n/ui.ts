@@ -50,7 +50,7 @@ export interface Content {
   };
   toTop: string;
   language: string;
-  github: { source: string; issues: string; star: string };
+  github: { source: string; issues: string; star: string; newTab: string };
   /** Shown to visitors who prefer this language while they read the other one. */
   suggest: { text: string; action: string; dismiss: string };
 }
@@ -172,7 +172,12 @@ export const ui: Record<Lang, Content> = {
     },
     toTop: 'Back to top',
     language: 'Language',
-    github: { source: 'Source code on GitHub', issues: 'Report an issue', star: 'View on GitHub' },
+    github: {
+      source: 'Source code on GitHub',
+      issues: 'Report an issue',
+      star: 'View on GitHub',
+      newTab: '(opens in a new tab)',
+    },
     suggest: { text: 'This page is available in English.', action: 'View in English', dismiss: 'Not now' },
   },
 
@@ -291,7 +296,12 @@ export const ui: Record<Lang, Content> = {
     },
     toTop: 'Lên đầu trang',
     language: 'Ngôn ngữ',
-    github: { source: 'Mã nguồn trên GitHub', issues: 'Báo lỗi', star: 'Xem trên GitHub' },
+    github: {
+      source: 'Mã nguồn trên GitHub',
+      issues: 'Báo lỗi',
+      star: 'Xem trên GitHub',
+      newTab: '(mở trong tab mới)',
+    },
     suggest: { text: 'Trang này có phiên bản tiếng Việt.', action: 'Xem bằng tiếng Việt', dismiss: 'Để sau' },
   },
 };
