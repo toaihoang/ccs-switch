@@ -6,29 +6,24 @@ import (
 	"strings"
 )
 
-// Help groups, in display order.
 const (
 	groupSwitch = "CHUYỂN TÀI KHOẢN"
 	groupAuth   = "ĐĂNG NHẬP"
 	groupOther  = "KHÁC"
 )
 
+// groups lists the help sections in display order.
 var groups = []string{groupSwitch, groupAuth, groupOther}
 
-// example is one line of a command's examples in help output.
 type example struct {
 	Line    string
 	Comment string
 }
 
-// command describes one sub-command. Help, argument checks and reserved
-// profile names are all generated from the commands table.
 type command struct {
-	Name    string
-	Aliases []string
-	// Args is "" for no argument, "[x]" for an optional one and "<x>" for a
-	// required one.
-	Args     string
+	Name     string
+	Aliases  []string
+	Args     string // "" none, "[x]" optional, "<x>" required; checkArgs relies on this.
 	Group    string
 	Short    string
 	Long     string
@@ -120,7 +115,7 @@ var commands = []command{
 	},
 }
 
-// findCommand returns the command whose name or alias is name.
+// findCommand matches names and aliases.
 func findCommand(name string) (*command, bool) {
 	for i := range commands {
 		c := &commands[i]
@@ -131,19 +126,17 @@ func findCommand(name string) (*command, bool) {
 	return nil, false
 }
 
-// isCommandName reports whether name is a command name or alias.
 func isCommandName(name string) bool {
 	_, ok := findCommand(name)
 	return ok
 }
 
-// usageLine returns "ccs <name> <args>", for example "ccs use <tên>".
+// usageLine returns, for example, "ccs use <tên>".
 func (c *command) usageLine() string {
 	return strings.TrimSpace("ccs " + c.Name + " " + c.Args)
 }
 
-// checkArgs validates the number of arguments against Args and returns the
-// single argument, if any.
+// checkArgs returns the single argument, or "" when there is none.
 func (c *command) checkArgs(rest []string) (string, error) {
 	minArgs, maxArgs := 0, 0
 	switch {

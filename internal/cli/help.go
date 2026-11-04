@@ -5,13 +5,11 @@ import (
 	"unicode/utf8"
 )
 
-// helpSection is a titled list of two-column rows in help output.
 type helpSection struct {
 	Title string
 	Pairs [][2]string
 }
 
-// printHelp prints the general help page.
 func (a *App) printHelp() {
 	a.writeln("ccs — Chuyển nhanh giữa các tài khoản Claude Code (CLI + VS Code)")
 	a.writeln()
@@ -67,7 +65,6 @@ func (a *App) printHelp() {
 	a.writeln("Xem chi tiết từng lệnh: 'ccs help <lệnh>' hoặc 'ccs <lệnh> --help'.")
 }
 
-// printCommandHelp prints the help page of one command.
 func (a *App) printCommandHelp(c *command) {
 	a.writeln(c.Short)
 	a.writeln()
@@ -101,21 +98,18 @@ func (a *App) printCommandHelp(c *command) {
 	}
 }
 
-// printVersion prints "ccs <version>".
 func (a *App) printVersion() {
 	a.writef("ccs %s\n", a.version)
 }
 
-// section prints a help section title, bold when the terminal supports it.
 func (a *App) section(title string) {
 	if a.color {
-		title = "\x1b[1m" + title + "\x1b[0m"
+		title = "\x1b[1m" + title + "\x1b[0m" // ANSI bold.
 	}
 	a.writeln(title)
 }
 
-// printPairs prints two columns, the left one padded to width, followed by a
-// blank line.
+// printPairs pads the left column to width so descriptions line up.
 func (a *App) printPairs(pairs [][2]string, width int) {
 	for _, p := range pairs {
 		line := "  " + p[0]
@@ -127,14 +121,13 @@ func (a *App) printPairs(pairs [][2]string, width int) {
 	a.writeln()
 }
 
-// commandLabel returns the left column of the command list, for example
-// "ls, list" or "add, save [tên]".
+// commandLabel returns, for example, "add, save [tên]".
 func commandLabel(c *command) string {
 	names := append([]string{c.Name}, c.Aliases...)
 	return strings.TrimSpace(strings.Join(names, ", ") + " " + c.Args)
 }
 
-// labelWidth returns the widest left column in pairs, counted in runes.
+// labelWidth counts runes, not bytes, so Vietnamese labels align.
 func labelWidth(pairs [][2]string) int {
 	width := 0
 	for _, p := range pairs {

@@ -16,8 +16,7 @@ import (
 	"claude-switch/internal/profile"
 )
 
-// newTestApp returns an App that only touches a temp dir and reads stdin
-// from the given string.
+// newTestApp never touches the real Claude Code login.
 func newTestApp(t *testing.T, stdin string) (*App, *bytes.Buffer) {
 	t.Helper()
 	dir := t.TempDir()
@@ -40,8 +39,7 @@ func newTestApp(t *testing.T, stdin string) (*App, *bytes.Buffer) {
 	}, out
 }
 
-// login simulates "claude auth login", or a token refresh, by writing the
-// live login files.
+// login stands in for "claude auth login" and for a token refresh.
 func login(t *testing.T, a *App, uuid, email, token string) {
 	t.Helper()
 	sess := claude.Session{
@@ -53,7 +51,6 @@ func login(t *testing.T, a *App, uuid, email, token string) {
 	}
 }
 
-// mustRun runs ccs with args and fails the test on error.
 func mustRun(t *testing.T, a *App, args ...string) {
 	t.Helper()
 	if err := a.Run(t.Context(), args); err != nil {
@@ -61,7 +58,6 @@ func mustRun(t *testing.T, a *App, args ...string) {
 	}
 }
 
-// liveEmail returns the email of the account Claude Code would use now.
 func liveEmail(t *testing.T, a *App) string {
 	t.Helper()
 	live, err := claude.ReadSession(a.paths)

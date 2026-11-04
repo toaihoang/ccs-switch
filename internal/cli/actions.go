@@ -11,7 +11,6 @@ import (
 	"claude-switch/internal/profile"
 )
 
-// cmdUse switches Claude Code to the profile that input resolves to.
 func (a *App) cmdUse(ctx context.Context, input string) error {
 	name, err := a.store.Resolve(input)
 	if err != nil {
@@ -44,9 +43,9 @@ func (a *App) cmdUse(ctx context.Context, input string) error {
 	return nil
 }
 
-// syncLiveBack saves the live, possibly refreshed, tokens into the profile
-// that owns them, so that profile never goes stale. It reports whether target
-// is the account already in use.
+// syncLiveBack copies the live tokens into the profile that owns them before
+// a switch: Claude Code rotates refresh tokens, so the saved copy would
+// otherwise stop working. It reports whether target is already active.
 func (a *App) syncLiveBack(target string) (bool, error) {
 	live, err := claude.ReadSession(a.paths)
 	if errors.Is(err, claude.ErrNotLoggedIn) {
@@ -74,7 +73,7 @@ func (a *App) syncLiveBack(target string) (bool, error) {
 	return owner == target, nil
 }
 
-// cmdAdd saves the logged-in account. An empty name means "use the email".
+// cmdAdd names the profile after the account's email when name is empty.
 func (a *App) cmdAdd(name string) error {
 	live, err := claude.ReadSession(a.paths)
 	if err != nil {
@@ -103,7 +102,6 @@ func (a *App) cmdAdd(name string) error {
 	return nil
 }
 
-// cmdList prints all saved profiles as a table.
 func (a *App) cmdList() error {
 	list, err := a.store.List()
 	if err != nil {
@@ -119,7 +117,6 @@ func (a *App) cmdList() error {
 	return nil
 }
 
-// cmdCurrent prints the profile, email and plan of the account in use.
 func (a *App) cmdCurrent() error {
 	live, err := claude.ReadSession(a.paths)
 	if err != nil {
@@ -135,7 +132,6 @@ func (a *App) cmdCurrent() error {
 	return nil
 }
 
-// cmdRemove deletes a saved profile after confirmation.
 func (a *App) cmdRemove(input string) error {
 	name, err := a.store.Resolve(input)
 	if err != nil {
@@ -153,8 +149,6 @@ func (a *App) cmdRemove(input string) error {
 	return nil
 }
 
-// cmdLogin signs in through "claude auth login" and saves the new account as
-// a profile.
 func (a *App) cmdLogin(ctx context.Context, email string) error {
 	if email != "" && !claude.IsValidEmail(email) {
 		return fmt.Errorf("email %q không hợp lệ", email)
@@ -163,7 +157,7 @@ func (a *App) cmdLogin(ctx context.Context, email string) error {
 		return err
 	}
 
-	// Keep the outgoing account's freshest tokens before Claude replaces them.
+	// Save the outgoing account first: the login below overwrites its tokens.
 	if _, err := a.saveLive(); err != nil && !errors.Is(err, claude.ErrNotLoggedIn) {
 		return err
 	}
@@ -182,8 +176,8 @@ func (a *App) cmdLogin(ctx context.Context, email string) error {
 	return nil
 }
 
-// cmdLogout signs out through "claude auth logout" and forgets the account's
-// profile, because logging out may revoke the saved tokens.
+// cmdLogout also deletes the account's profile, because logging out may
+// revoke the tokens saved in it.
 func (a *App) cmdLogout(ctx context.Context) error {
 	live, err := claude.ReadSession(a.paths)
 	if err != nil {
@@ -218,9 +212,8 @@ func (a *App) cmdLogout(ctx context.Context) error {
 	return nil
 }
 
-// saveLive stores the logged-in account and returns the profile name. It
-// updates the profile that already owns the account, or creates one named
-// after the email.
+// saveLive updates the profile that owns the logged-in account, or creates
+// one named after its email, and returns the profile name.
 func (a *App) saveLive() (string, error) {
 	live, err := claude.ReadSession(a.paths)
 	if err != nil {
@@ -245,7 +238,6 @@ func (a *App) saveLive() (string, error) {
 	return name, nil
 }
 
-// cmdMenu shows a numbered table and switches to the chosen profile.
 func (a *App) cmdMenu(ctx context.Context) error {
 	list, err := a.store.List()
 	if err != nil {
@@ -270,7 +262,6 @@ func (a *App) cmdMenu(ctx context.Context) error {
 	return a.cmdUse(ctx, list[n-1].Name)
 }
 
-// cmdHelp prints general help, or the help of one command when topic is set.
 func (a *App) cmdHelp(topic string) error {
 	if topic == "" {
 		a.printHelp()
@@ -285,8 +276,8 @@ func (a *App) cmdHelp(topic string) error {
 	return nil
 }
 
-// checkProfileName adds the CLI rule to [profile.ValidateName]: "ccs <name>"
-// must not be mistaken for a command.
+// checkProfileName also rejects command names, because "ccs <name>" would
+// run the command instead of switching.
 func checkProfileName(name string) error {
 	if err := profile.ValidateName(name); err != nil {
 		return err
@@ -297,7 +288,7 @@ func checkProfileName(name string) error {
 	return nil
 }
 
-// activeUUID returns the account in use, or "" when Claude Code is logged out.
+// activeUUID returns "" when Claude Code is logged out.
 func (a *App) activeUUID() string {
 	live, err := claude.ReadSession(a.paths)
 	if err != nil {

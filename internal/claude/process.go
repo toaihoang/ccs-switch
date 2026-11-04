@@ -7,9 +7,8 @@ import (
 	"runtime"
 )
 
-// IsRunning reports whether a Claude Code process is running. A running
-// session keeps its old token in memory and may write it back when it
-// refreshes, so callers warn the user to restart it.
+// IsRunning reports whether a Claude Code process is running. Such a session
+// keeps the previous token in memory and may write it back on refresh.
 func IsRunning(ctx context.Context) bool {
 	if runtime.GOOS != "windows" {
 		out, err := exec.CommandContext(ctx, "pgrep", "-x", "claude").Output()

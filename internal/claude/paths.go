@@ -7,11 +7,8 @@ import (
 
 // Paths locates the two files that together hold a Claude Code login.
 type Paths struct {
-	// Credentials is the OAuth token file (.credentials.json).
-	Credentials string
-	// Config is the global config file whose "oauthAccount" key names the
-	// account (.claude.json).
-	Config string
+	Credentials string // OAuth tokens: .credentials.json.
+	Config      string // Global config whose "oauthAccount" key names the account: .claude.json.
 }
 
 // DefaultPaths returns the files Claude Code uses on this machine. When

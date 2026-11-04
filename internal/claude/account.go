@@ -50,7 +50,6 @@ func ParseToken(raw []byte) Token {
 	return t
 }
 
-// stringField returns m[key] when it is a string, and "" otherwise.
 func stringField(m map[string]any, key string) string {
 	s, _ := m[key].(string)
 	return s

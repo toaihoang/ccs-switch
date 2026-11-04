@@ -17,23 +17,21 @@ import (
 // byteOrderMark is dropped from input because PowerShell adds one when piping.
 const byteOrderMark = string(rune(0xFEFF))
 
-// App holds everything a command needs. Tests build one with temp
-// directories and in-memory input and output.
+// App holds everything a command needs, so tests can run commands against
+// temp directories and in-memory streams.
 type App struct {
-	paths   claude.Paths
-	store   *profile.Store
-	version string
-	in      *bufio.Scanner
-	out     io.Writer
-	// color enables bold section titles in help output.
-	color bool
-	// isRunning reports whether a Claude Code process is running.
-	isRunning func(context.Context) bool
+	paths     claude.Paths
+	store     *profile.Store
+	version   string
+	in        *bufio.Scanner
+	out       io.Writer
+	color     bool                       // Bold help titles; off when output is redirected.
+	isRunning func(context.Context) bool // Replaced in tests to avoid spawning tasklist.
 }
 
-// Main runs ccs with the given arguments and returns the process exit code.
-// Ctrl+C cancels a running "claude auth" command.
+// Main runs ccs and returns the process exit code.
 func Main(args []string, version string) int {
+	// Ctrl+C cancels a running "claude auth" command instead of orphaning it.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
@@ -48,8 +46,6 @@ func Main(args []string, version string) int {
 	return 0
 }
 
-// newDefaultApp returns an App wired to the real Claude Code files, the
-// default profile store and the process's standard streams.
 func newDefaultApp(version string) (*App, error) {
 	paths, err := claude.DefaultPaths()
 	if err != nil {
@@ -71,9 +67,8 @@ func newDefaultApp(version string) (*App, error) {
 	}, nil
 }
 
-// formatError capitalizes the message for display, since Go error strings
-// are lower-case by convention, and adds the next step for errors the user
-// can fix.
+// formatError capitalizes the message, since Go error strings are lower-case
+// by convention, and tells the user what to do next where possible.
 func formatError(err error) string {
 	msg := capitalize(err.Error())
 	switch {
@@ -85,7 +80,7 @@ func formatError(err error) string {
 	return msg
 }
 
-// Run executes one ccs invocation with args excluding the program name.
+// Run executes one ccs invocation; args excludes the program name.
 func (a *App) Run(ctx context.Context, args []string) error {
 	if len(args) == 0 {
 		return a.cmdMenu(ctx)
@@ -128,7 +123,6 @@ func (a *App) runShortcut(ctx context.Context, first string, rest []string) erro
 	return a.cmdUse(ctx, first)
 }
 
-// runCommand dispatches a parsed command to its implementation.
 func (a *App) runCommand(ctx context.Context, c *command, arg string) error {
 	switch c.Name {
 	case "use":
@@ -154,7 +148,6 @@ func (a *App) runCommand(ctx context.Context, c *command, arg string) error {
 	return fmt.Errorf("lệnh %q chưa được cài đặt", c.Name)
 }
 
-// hasHelpFlag reports whether args ask for help.
 func hasHelpFlag(args []string) bool {
 	for _, arg := range args {
 		if arg == "-h" || arg == "--help" {
@@ -164,18 +157,17 @@ func hasHelpFlag(args []string) bool {
 	return false
 }
 
-// writef writes formatted text to the app's output. Write errors to a
-// terminal are not actionable, so they are ignored.
+// writef and writeln ignore write errors: there is nothing useful to do when
+// the terminal itself fails.
 func (a *App) writef(format string, args ...any) {
 	fmt.Fprintf(a.out, format, args...)
 }
 
-// writeln writes args and a newline to the app's output.
 func (a *App) writeln(args ...any) {
 	fmt.Fprintln(a.out, args...)
 }
 
-// readLine prints prompt and returns one trimmed line of input, or "" at EOF.
+// readLine returns "" at EOF, which callers treat as "cancel".
 func (a *App) readLine(prompt string) string {
 	a.writef("%s", prompt)
 	if !a.in.Scan() {
@@ -184,14 +176,14 @@ func (a *App) readLine(prompt string) string {
 	return strings.TrimSpace(strings.TrimPrefix(a.in.Text(), byteOrderMark))
 }
 
-// confirm asks a yes/no question; only "y" or "yes" count as yes.
+// confirm defaults to no: anything but "y" or "yes" cancels.
 func (a *App) confirm(prompt string) bool {
 	answer := strings.ToLower(a.readLine(prompt))
 	return answer == "y" || answer == "yes"
 }
 
-// printReloadHint reminds the user to restart running Claude Code sessions,
-// which still hold the previous account's token.
+// printReloadHint warns that running sessions still hold the previous
+// account's token until they restart.
 func (a *App) printReloadHint(ctx context.Context) {
 	if a.isRunning(ctx) {
 		a.writeln("Lưu ý: Claude Code đang chạy — mở session mới hoặc 'Developer: Reload Window' trong VS Code để áp dụng.")

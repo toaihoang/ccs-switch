@@ -86,7 +86,8 @@ Code theo các chuẩn chung của cộng đồng Go:
 Tóm tắt các quy tắc chính:
 
 - **Format:** `gofumpt` (chặt hơn `gofmt`) + `goimports`. Import chia 2 nhóm: thư viện chuẩn, rồi `claude-switch/...`.
-- **Doc comment:** mọi định danh (kể cả unexported) có comment là câu hoàn chỉnh, bắt đầu bằng chính tên đó, kết thúc bằng dấu chấm. Package nhiều file đặt mô tả trong `doc.go`.
+- **Doc comment:** bắt buộc cho mọi định danh **exported** và mọi package (`doc.go` cho package nhiều file). Là câu hoàn chỉnh, bắt đầu bằng chính tên đó, kết thúc bằng dấu chấm.
+- **Comment nội bộ:** chỉ viết khi nói được điều code không tự nói — *vì sao*, ràng buộc, trường hợp đặc biệt. Không diễn đạt lại tên hàm (`// hasHelpFlag reports whether args ask for help` là thừa).
 - **Lỗi:** chuỗi lỗi viết thường, không chấm câu; bọc bằng `%w`; so sánh bằng `errors.Is`; lỗi sentinel tên `ErrXxx`. Chỉ khi in ra màn hình mới viết hoa (`formatError`).
 - **Context:** hàm chạy tiến trình ngoài nhận `ctx context.Context` làm tham số đầu; Ctrl+C hủy được.
 - **Test:** dạng bảng với `t.Run`, thông báo kiểu `Hàm(input) = got, want want`, helper gọi `t.Helper()`, dùng `t.TempDir()`/`t.Context()`.

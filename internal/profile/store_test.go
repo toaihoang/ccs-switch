@@ -9,7 +9,6 @@ import (
 	"claude-switch/internal/claude"
 )
 
-// testSession returns a minimal login for the given account.
 func testSession(uuid, email string) claude.Session {
 	return claude.Session{
 		Credentials: []byte(`{"claudeAiOauth":{"refreshToken":"` + uuid + `"}}`),
@@ -17,8 +16,7 @@ func testSession(uuid, email string) claude.Session {
 	}
 }
 
-// newTestStore returns a Store in a temp dir holding one profile per email,
-// named after the email, with account UUIDs "A", "B", ... in order.
+// newTestStore gives the profiles account UUIDs "A", "B", ... in argument order.
 func newTestStore(t *testing.T, emails ...string) *Store {
 	t.Helper()
 	s := NewStore(t.TempDir())

@@ -38,16 +38,13 @@ func Logout(ctx context.Context) error {
 	return run(ctx, "auth", "logout")
 }
 
-// run executes the Claude Code CLI attached to the current terminal.
 func run(ctx context.Context, args ...string) error {
 	bin, err := exec.LookPath("claude")
 	if err != nil {
 		return errors.New("không tìm thấy lệnh 'claude' trong PATH — hãy cài Claude Code CLI trước")
 	}
 
-	// The binary comes from LookPath and every argument is fixed or validated
-	// by IsValidEmail, so no user input reaches the command line unchecked.
-	cmd := exec.CommandContext(ctx, bin, args...) //nolint:gosec // G204: see comment above.
+	cmd := exec.CommandContext(ctx, bin, args...) //nolint:gosec // G204: args are constants or an email checked by IsValidEmail.
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
