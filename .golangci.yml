@@ -1,0 +1,61 @@
+# golangci-lint v2 — https://golangci-lint.run
+# Run: golangci-lint run            (check)
+#      golangci-lint fmt            (apply gofmt/goimports)
+version: "2"
+
+run:
+  timeout: 3m
+
+linters:
+  # standard = errcheck, govet, ineffassign, staticcheck, unused
+  default: standard
+  enable:
+    - copyloopvar    # loop variable copies no longer needed since Go 1.22
+    - errorlint      # errors compared with == instead of errors.Is/As
+    - gocritic       # common style and correctness checks
+    - gosec          # security issues
+    - misspell       # English spelling in comments
+    - nolintlint     # every //nolint must name the linter and give a reason
+    - revive         # successor of golint
+    - unconvert      # needless type conversions
+    - unparam        # unused function parameters/results
+    - usestdlibvars  # use stdlib constants instead of literals
+  settings:
+    gosec:
+      excludes:
+        # G304: file paths come from the user's home / CLAUDE_CONFIG_DIR, which is
+        # exactly what this tool must read and write.
+        - G304
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment # readability of small structs matters more than padding
+        - shadow         # "if err := ...; err != nil" inside functions is idiomatic Go
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+        - name: var-naming
+        - name: indent-error-flow
+        - name: error-strings
+        - name: error-return
+        - name: redefines-builtin-id
+        - name: unused-parameter
+        - name: early-return
+        - name: superfluous-else
+  exclusions:
+    presets:
+      - std-error-handling
+    rules:
+      # Tests may use simpler error handling and literal file modes.
+      - path: _test\.go
+        linters:
+          - gosec
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

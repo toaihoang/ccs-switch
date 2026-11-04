@@ -1,0 +1,18 @@
+# Build output
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+coverage.*
+
+# Never commit saved logins (ccs stores them in ~/.claude-switch, but be safe)
+.claude-switch/
+.credentials.json
+*.ccs.tmp
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
