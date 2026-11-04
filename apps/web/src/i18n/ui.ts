@@ -2,6 +2,11 @@ export const languages = { en: 'English', vi: 'Tiếng Việt' } as const;
 
 export const author = { name: 'ToaiHV', email: 'toaihv.tech@gmail.com' } as const;
 
+export const repo = {
+  url: 'https://github.com/toaihoang/ccs-switch',
+  issues: 'https://github.com/toaihoang/ccs-switch/issues',
+} as const;
+
 export type Lang = keyof typeof languages;
 
 interface Item {
@@ -45,6 +50,7 @@ export interface Content {
   };
   toTop: string;
   language: string;
+  github: { source: string; issues: string; star: string };
   /** Shown to visitors who prefer this language while they read the other one. */
   suggest: { text: string; action: string; dismiss: string };
 }
@@ -166,6 +172,7 @@ export const ui: Record<Lang, Content> = {
     },
     toTop: 'Back to top',
     language: 'Language',
+    github: { source: 'Source code on GitHub', issues: 'Report an issue', star: 'View on GitHub' },
     suggest: { text: 'This page is available in English.', action: 'View in English', dismiss: 'Not now' },
   },
 
@@ -284,6 +291,7 @@ export const ui: Record<Lang, Content> = {
     },
     toTop: 'Lên đầu trang',
     language: 'Ngôn ngữ',
+    github: { source: 'Mã nguồn trên GitHub', issues: 'Báo lỗi', star: 'Xem trên GitHub' },
     suggest: { text: 'Trang này có phiên bản tiếng Việt.', action: 'Xem bằng tiếng Việt', dismiss: 'Để sau' },
   },
 };

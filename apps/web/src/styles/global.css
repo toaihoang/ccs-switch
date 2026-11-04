@@ -176,6 +176,30 @@ section[id] {
   scroll-margin-top: 60px;
 }
 
+.button {
+  gap: 8px;
+}
+
+.icon-link {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--muted);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.icon-link:hover {
+  color: var(--text);
+  background: var(--bg-alt);
+}
+
+.icon-link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* Language picker */
 
 .globe,
@@ -852,7 +876,7 @@ details p {
     display: none;
   }
 
-  .lang-picker {
+  .icon-link {
     margin-left: auto;
   }
 }

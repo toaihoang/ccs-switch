@@ -2,6 +2,10 @@
 
 `ccs` switches Claude Code (CLI and VS Code) between saved Claude accounts. This repository holds the tool and its website.
 
+Source: <https://github.com/toaihoang/ccs-switch> · Issues: <https://github.com/toaihoang/ccs-switch/issues>
+
+ccs is an independent tool. It is not affiliated with, endorsed by or supported by Anthropic.
+
 | Project | Path | Stack | Docs |
 |---|---|---|---|
 | CLI | [`apps/cli`](apps/cli) | Go 1.24+ | [README](apps/cli/README.md) · [Tiếng Việt](apps/cli/README.vi.md) |
