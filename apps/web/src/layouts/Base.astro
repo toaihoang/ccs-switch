@@ -29,8 +29,11 @@ const canonical = new URL(homePath(lang), Astro.site);
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={lang === 'vi' ? 'vi_VN' : 'en_US'} />
     <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
   </head>
-  <body>
+  <body id="top">
     <div id="lang-suggest" class="lang-suggest" data-target={other} hidden>
       <span>{ui[lang].suggest.text}</span>
       <a href={homePath(other)} data-lang-link={other}>{t.suggest.action}</a>
@@ -75,6 +78,12 @@ const canonical = new URL(homePath(lang), Astro.site);
       </div>
     </footer>
 
+    <a href="#top" class="to-top" data-to-top aria-label={t.toTop} title={t.toTop}>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </a>
+
     <script is:inline>
       // Remembers an explicit language choice and, without one, suggests the
       // other language when the browser prefers it. It never redirects.
@@ -104,6 +113,36 @@ const canonical = new URL(homePath(lang), Astro.site);
 
         const prefersVietnamese = (navigator.languages || [navigator.language]).some((l) => /^vi\b/i.test(l));
         if ((prefersVietnamese ? 'vi' : 'en') === banner.dataset.target) banner.hidden = false;
+      })();
+
+      // Shows the back-to-top button once the user has scrolled one screen down.
+      (() => {
+        const button = document.querySelector('[data-to-top]');
+        let ticking = false;
+        const update = () => {
+          button.classList.toggle('visible', window.scrollY > window.innerHeight);
+          ticking = false;
+        };
+
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!ticking) {
+              ticking = true;
+              requestAnimationFrame(update);
+            }
+          },
+          { passive: true },
+        );
+        update();
+
+        // Keep the URL clean instead of leaving "#top" in the address bar.
+        button.addEventListener('click', (event) => {
+          event.preventDefault();
+          const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+          document.querySelector('.brand').focus({ preventScroll: true });
+        });
       })();
     </script>
   </body>

@@ -31,6 +31,7 @@ export interface Content {
   };
   faq: { heading: string; items: Item[] };
   footer: { disclaimer: string };
+  toTop: string;
   suggest: { text: string; action: string; dismiss: string };
 }
 
@@ -141,6 +142,7 @@ export const ui: Record<Lang, Content> = {
       disclaimer:
         'ccs is an independent tool. It is not affiliated with, endorsed by or supported by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.',
     },
+    toTop: 'Back to top',
     suggest: { text: 'This page is also available in Vietnamese.', action: 'Xem bằng tiếng Việt', dismiss: 'Close' },
   },
 
@@ -249,6 +251,7 @@ export const ui: Record<Lang, Content> = {
       disclaimer:
         'ccs là công cụ độc lập, không liên kết, không được bảo trợ hay hỗ trợ bởi Anthropic. Claude và Claude Code là nhãn hiệu của Anthropic, PBC.',
     },
+    toTop: 'Lên đầu trang',
     suggest: { text: 'Trang này cũng có bản tiếng Anh.', action: 'View in English', dismiss: 'Đóng' },
   },
 };

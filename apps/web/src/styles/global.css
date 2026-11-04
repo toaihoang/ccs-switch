@@ -553,6 +553,55 @@ details p {
   color: var(--muted);
 }
 
+/* Back to top */
+
+.to-top {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.45);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s,
+    background-color 0.15s ease;
+}
+
+/* Without JavaScript the button simply stays visible. */
+.js .to-top:not(.visible) {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+}
+
+.to-top:hover {
+  background: var(--accent-hover);
+  color: var(--accent-text);
+}
+
+.to-top:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .to-top {
+    transition: none;
+  }
+}
+
 /* Footer */
 
 .site-footer {
