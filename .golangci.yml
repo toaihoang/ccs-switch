@@ -1,6 +1,10 @@
 # golangci-lint v2 — https://golangci-lint.run
-# Run: golangci-lint run            (check)
-#      golangci-lint fmt            (apply gofmt/goimports)
+#
+#   golangci-lint run        check everything below
+#   golangci-lint fmt        apply the formatters (gofumpt, goimports)
+#
+# Conventions enforced follow Effective Go, Go Code Review Comments and the
+# Google Go Style Guide (links in README.md).
 version: "2"
 
 run:
@@ -10,16 +14,32 @@ linters:
   # standard = errcheck, govet, ineffassign, staticcheck, unused
   default: standard
   enable:
-    - copyloopvar    # loop variable copies no longer needed since Go 1.22
-    - errorlint      # errors compared with == instead of errors.Is/As
-    - gocritic       # common style and correctness checks
-    - gosec          # security issues
-    - misspell       # English spelling in comments
-    - nolintlint     # every //nolint must name the linter and give a reason
-    - revive         # successor of golint
-    - unconvert      # needless type conversions
-    - unparam        # unused function parameters/results
-    - usestdlibvars  # use stdlib constants instead of literals
+    # Correctness and security
+    - errorlint     # errors compared with == or wrapped without %w
+    - gosec         # security issues
+    - unparam       # parameters/results that never vary
+    - copyloopvar   # loop variable copies not needed since Go 1.22
+    - usetesting    # t.TempDir/t.Setenv/t.Context instead of os.* in tests
+    - thelper       # test helpers must call t.Helper()
+    # Naming and API conventions
+    - errname       # sentinel errors ErrXxx, error types XxxError
+    - predeclared   # no shadowing of len, max, print, ...
+    - recvcheck     # consistent pointer/value receivers per type
+    - revive        # golint successor, rules below
+    # Documentation
+    - godoclint     # doc comment placement and form
+    - godot         # comments are sentences ending with a period
+    - misspell      # English spelling
+    - dupword       # "the the"
+    # Style and modern Go
+    - gocritic
+    - intrange      # for i := range n
+    - perfsprint    # fmt.Sprintf where a cheaper call exists
+    - unconvert     # needless conversions
+    - usestdlibvars # stdlib constants instead of literals
+    - whitespace    # no blank lines at block start/end
+    - nolintlint    # every //nolint names the linter and gives a reason
+
   settings:
     gosec:
       excludes:
@@ -31,21 +51,50 @@ linters:
       disable:
         - fieldalignment # readability of small structs matters more than padding
         - shadow         # "if err := ...; err != nil" inside functions is idiomatic Go
+    godot:
+      # Also comments inside functions, not only declarations. "capital" stays
+      # off: Go doc comments start with the identifier, e.g. "// color enables".
+      scope: all
+    gocritic:
+      enabled-tags: [diagnostic, style, performance]
+      disabled-checks:
+        - hugeParam      # small structs are passed by value on purpose
+        - unnamedResult  # (string, bool) results read fine at call sites
+        - whyNoLint      # nolintlint already requires an explanation
     nolintlint:
       require-explanation: true
       require-specific: true
     revive:
       rules:
-        - name: exported
-        - name: package-comments
-        - name: var-naming
-        - name: indent-error-flow
-        - name: error-strings
-        - name: error-return
-        - name: redefines-builtin-id
-        - name: unused-parameter
+        - name: blank-imports
+        - name: comment-spacings
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
         - name: early-return
+        - name: empty-block
+        - name: error-naming
+        - name: error-return
+        - name: error-strings
+        - name: errorf
+        - name: exported
+        - name: if-return
+        - name: increment-decrement
+        - name: indent-error-flow
+        - name: import-shadowing
+        - name: package-comments
+        - name: range
+        - name: receiver-naming
+        - name: redefines-builtin-id
         - name: superfluous-else
+        - name: time-naming
+        - name: unexported-return
+        - name: unreachable-code
+        - name: unused-parameter
+        - name: use-any
+        - name: var-declaration
+        - name: var-naming
+
   exclusions:
     presets:
       - std-error-handling
@@ -57,5 +106,15 @@ linters:
 
 formatters:
   enable:
-    - gofmt
-    - goimports
+    - gofumpt   # stricter superset of gofmt
+    - goimports # std imports first, then this module's packages
+  settings:
+    gofumpt:
+      # The module path has no dot, so tell gofumpt it is not part of the std library.
+      module-path: claude-switch
+      extra:
+        group-params: true   # func f(a, b string) instead of (a string, b string)
+        clothe-returns: true # no naked returns
+    goimports:
+      local-prefixes:
+        - claude-switch

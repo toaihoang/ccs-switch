@@ -5,14 +5,16 @@ import (
 	"unicode/utf8"
 )
 
+// helpSection is a titled list of two-column rows in help output.
 type helpSection struct {
 	Title string
 	Pairs [][2]string
 }
 
+// printHelp prints the general help page.
 func (a *App) printHelp() {
-	a.println("ccs — Chuyển nhanh giữa các tài khoản Claude Code (CLI + VS Code)")
-	a.println()
+	a.writeln("ccs — Chuyển nhanh giữa các tài khoản Claude Code (CLI + VS Code)")
+	a.writeln()
 
 	sections := []helpSection{{
 		Title: "CÁCH DÙNG",
@@ -25,8 +27,8 @@ func (a *App) printHelp() {
 
 	for _, g := range groups {
 		s := helpSection{Title: g}
-		for _, c := range commands {
-			if c.Group == g {
+		for i := range commands {
+			if c := &commands[i]; c.Group == g {
 				s.Pairs = append(s.Pairs, [2]string{commandLabel(c), c.Short})
 			}
 		}
@@ -62,31 +64,32 @@ func (a *App) printHelp() {
 		a.printPairs(s.Pairs, width)
 	}
 
-	a.println("Xem chi tiết từng lệnh: 'ccs help <lệnh>' hoặc 'ccs <lệnh> --help'.")
+	a.writeln("Xem chi tiết từng lệnh: 'ccs help <lệnh>' hoặc 'ccs <lệnh> --help'.")
 }
 
-func (a *App) printCommandHelp(c command) {
-	a.println(c.Short)
-	a.println()
+// printCommandHelp prints the help page of one command.
+func (a *App) printCommandHelp(c *command) {
+	a.writeln(c.Short)
+	a.writeln()
 
 	a.section("CÁCH DÙNG")
-	a.println("  " + c.usageLine())
+	a.writeln("  " + c.usageLine())
 	if c.Name == "use" {
-		a.println("  ccs <tên>")
+		a.writeln("  ccs <tên>")
 	}
-	a.println()
+	a.writeln()
 
 	if len(c.Aliases) > 0 {
 		a.section("BÍ DANH")
-		a.println("  " + strings.Join(c.Aliases, ", "))
-		a.println()
+		a.writeln("  " + strings.Join(c.Aliases, ", "))
+		a.writeln()
 	}
 
 	a.section("MÔ TẢ")
 	for _, line := range strings.Split(c.Long, "\n") {
-		a.println("  " + line)
+		a.writeln("  " + line)
 	}
-	a.println()
+	a.writeln()
 
 	if len(c.Examples) > 0 {
 		a.section("VÍ DỤ")
@@ -98,35 +101,40 @@ func (a *App) printCommandHelp(c command) {
 	}
 }
 
+// printVersion prints "ccs <version>".
 func (a *App) printVersion() {
-	a.printf("ccs %s\n", a.version)
+	a.writef("ccs %s\n", a.version)
 }
 
+// section prints a help section title, bold when the terminal supports it.
 func (a *App) section(title string) {
 	if a.color {
 		title = "\x1b[1m" + title + "\x1b[0m"
 	}
-	a.println(title)
+	a.writeln(title)
 }
 
-// printPairs prints two columns, the left one padded to width, then a blank line.
+// printPairs prints two columns, the left one padded to width, followed by a
+// blank line.
 func (a *App) printPairs(pairs [][2]string, width int) {
 	for _, p := range pairs {
 		line := "  " + p[0]
 		if p[1] != "" {
 			line += strings.Repeat(" ", width-utf8.RuneCountInString(p[0])+3) + p[1]
 		}
-		a.println(line)
+		a.writeln(line)
 	}
-	a.println()
+	a.writeln()
 }
 
-// commandLabel is the left column of the command list, e.g. "ls, list" or "add, save [tên]".
-func commandLabel(c command) string {
+// commandLabel returns the left column of the command list, for example
+// "ls, list" or "add, save [tên]".
+func commandLabel(c *command) string {
 	names := append([]string{c.Name}, c.Aliases...)
 	return strings.TrimSpace(strings.Join(names, ", ") + " " + c.Args)
 }
 
+// labelWidth returns the widest left column in pairs, counted in runes.
 func labelWidth(pairs [][2]string) int {
 	width := 0
 	for _, p := range pairs {

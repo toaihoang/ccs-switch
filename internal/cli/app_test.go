@@ -3,6 +3,7 @@ package cli
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -15,7 +16,8 @@ import (
 	"claude-switch/internal/profile"
 )
 
-// newTestApp returns an App that works only inside a temp dir and reads input from stdin.
+// newTestApp returns an App that only touches a temp dir and reads stdin
+// from the given string.
 func newTestApp(t *testing.T, stdin string) (*App, *bytes.Buffer) {
 	t.Helper()
 	dir := t.TempDir()
@@ -34,15 +36,16 @@ func newTestApp(t *testing.T, stdin string) (*App, *bytes.Buffer) {
 		version:   "test",
 		in:        bufio.NewScanner(strings.NewReader(stdin)),
 		out:       out,
-		isRunning: func() bool { return false },
+		isRunning: func(context.Context) bool { return false },
 	}, out
 }
 
-// login simulates "claude auth login" (or a token refresh) by writing the live files.
+// login simulates "claude auth login", or a token refresh, by writing the
+// live login files.
 func login(t *testing.T, a *App, uuid, email, token string) {
 	t.Helper()
 	sess := claude.Session{
-		Credentials: []byte(fmt.Sprintf(`{"claudeAiOauth":{"refreshToken":%q}}`, token)),
+		Credentials: fmt.Appendf(nil, `{"claudeAiOauth":{"refreshToken":%q}}`, token),
 		Account:     json.RawMessage(fmt.Sprintf(`{"accountUuid":%q,"emailAddress":%q}`, uuid, email)),
 	}
 	if err := claude.WriteSession(a.paths, sess); err != nil {
@@ -50,13 +53,15 @@ func login(t *testing.T, a *App, uuid, email, token string) {
 	}
 }
 
-func run(t *testing.T, a *App, args ...string) {
+// mustRun runs ccs with args and fails the test on error.
+func mustRun(t *testing.T, a *App, args ...string) {
 	t.Helper()
-	if err := a.Run(args); err != nil {
+	if err := a.Run(t.Context(), args); err != nil {
 		t.Fatalf("ccs %s: %v", strings.Join(args, " "), err)
 	}
 }
 
+// liveEmail returns the email of the account Claude Code would use now.
 func liveEmail(t *testing.T, a *App) string {
 	t.Helper()
 	live, err := claude.ReadSession(a.paths)
@@ -70,29 +75,29 @@ func TestUseSwitchesAndSyncsRefreshedTokensBack(t *testing.T) {
 	a, _ := newTestApp(t, "")
 
 	login(t, a, "uuid-a", "alice@example.com", "refA")
-	run(t, a, "add")
+	mustRun(t, a, "add")
 	login(t, a, "uuid-b", "bob@example.com", "refB")
-	run(t, a, "add")
+	mustRun(t, a, "add")
 
 	// Claude Code refreshes bob's token while bob is active.
 	login(t, a, "uuid-b", "bob@example.com", "refB2")
 
-	run(t, a, "alice")
+	mustRun(t, a, "alice")
 	if got := liveEmail(t, a); got != "alice@example.com" {
-		t.Fatalf("live account = %s, want alice", got)
+		t.Fatalf("live account = %s, want alice@example.com", got)
 	}
 
 	saved, err := a.store.Load("bob@example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(saved.Credentials), "refB2") {
+	if !bytes.Contains(saved.Credentials, []byte("refB2")) {
 		t.Errorf("bob's refreshed token was not synced back: %s", saved.Credentials)
 	}
 
-	run(t, a, "use", "bob")
+	mustRun(t, a, "use", "bob")
 	if got := liveEmail(t, a); got != "bob@example.com" {
-		t.Errorf("live account = %s, want bob", got)
+		t.Errorf("live account = %s, want bob@example.com", got)
 	}
 }
 
@@ -100,87 +105,92 @@ func TestUseRefusesWhenLiveAccountIsNotSaved(t *testing.T) {
 	a, _ := newTestApp(t, "")
 
 	login(t, a, "uuid-a", "alice@example.com", "refA")
-	run(t, a, "add")
+	mustRun(t, a, "add")
 	login(t, a, "uuid-x", "unsaved@example.com", "refX")
 
-	err := a.Run([]string{"alice"})
+	err := a.Run(t.Context(), []string{"alice"})
 	if err == nil || !strings.Contains(err.Error(), "chưa được lưu") {
-		t.Fatalf("err = %v, want refusal for unsaved account", err)
+		t.Fatalf("Run(alice) error = %v, want refusal for an unsaved account", err)
 	}
 	if got := liveEmail(t, a); got != "unsaved@example.com" {
-		t.Errorf("live account changed to %s despite refusal", got)
+		t.Errorf("live account changed to %s despite the refusal", got)
 	}
 }
 
 func TestAddRejectsDuplicateAccountAndCommandNames(t *testing.T) {
 	a, _ := newTestApp(t, "")
 	login(t, a, "uuid-a", "alice@example.com", "refA")
-	run(t, a, "add")
+	mustRun(t, a, "add")
 
-	if err := a.Run([]string{"add", "other"}); err == nil {
-		t.Error("saving the same account under a second name should fail")
+	if err := a.Run(t.Context(), []string{"add", "other"}); err == nil {
+		t.Error("add other: error = nil, want an error for an account saved under another name")
 	}
-	if err := a.Run([]string{"add", "ls"}); err == nil {
-		t.Error("a profile named like a command should be rejected")
+	if err := a.Run(t.Context(), []string{"add", "ls"}); err == nil {
+		t.Error("add ls: error = nil, want an error for a name that is a command")
 	}
 }
 
 func TestMenuAndRemove(t *testing.T) {
 	a, _ := newTestApp(t, "1\ny\n")
 	login(t, a, "uuid-a", "alice@example.com", "refA")
-	run(t, a, "add")
+	mustRun(t, a, "add")
 	login(t, a, "uuid-b", "bob@example.com", "refB")
-	run(t, a, "add")
+	mustRun(t, a, "add")
 
-	run(t, a) // menu lists profiles sorted by name; "1" picks alice
+	mustRun(t, a) // The menu lists profiles sorted by name, so "1" picks alice.
 	if got := liveEmail(t, a); got != "alice@example.com" {
-		t.Fatalf("menu choice 1: live account = %s, want alice", got)
+		t.Fatalf("menu choice 1: live account = %s, want alice@example.com", got)
 	}
 
-	run(t, a, "rm", "alice") // answers "y"
-
+	mustRun(t, a, "rm", "alice") // Answers "y" to the confirmation.
 	if _, err := a.store.Load("alice@example.com"); err == nil {
-		t.Error("alice should be removed after confirming with y")
+		t.Error("alice@example.com still exists after rm was confirmed")
 	}
 }
 
 func TestArgumentErrors(t *testing.T) {
-	cases := map[string][]string{
-		"sai cú pháp":      {"rm"},
-		"tùy chọn":         {"--foo"},
-		"không tồn tại":    {"foo", "bar"},
-		"không có lệnh":    {"help", "nope"},
-		"không hợp lệ":     {"login", "a&b@example.com"},
-		"không có profile": {"nobody"},
+	tests := []struct {
+		name    string
+		args    []string
+		wantErr string
+	}{
+		{"missing argument", []string{"rm"}, "sai cú pháp"},
+		{"unknown option", []string{"--foo"}, "tùy chọn"},
+		{"unknown command", []string{"foo", "bar"}, "không tồn tại"},
+		{"help for unknown command", []string{"help", "nope"}, "không có lệnh"},
+		{"unsafe email", []string{"login", "a&b@example.com"}, "không hợp lệ"},
+		{"unknown profile", []string{"nobody"}, "không có profile"},
 	}
-	for want, args := range cases {
-		a, _ := newTestApp(t, "")
-		err := a.Run(args)
-		if err == nil || !strings.Contains(err.Error(), want) {
-			t.Errorf("ccs %v: err = %v, want it to contain %q", args, err, want)
-		}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			a, _ := newTestApp(t, "")
+			err := a.Run(t.Context(), tt.args)
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Errorf("Run(%q) error = %v, want it to contain %q", tt.args, err, tt.wantErr)
+			}
+		})
 	}
 }
 
 func TestHelpAndVersion(t *testing.T) {
 	a, out := newTestApp(t, "")
 
-	run(t, a, "--version")
-	if out.String() != "ccs test\n" {
-		t.Errorf("version output = %q", out.String())
+	mustRun(t, a, "--version")
+	if got := out.String(); got != "ccs test\n" {
+		t.Errorf("--version output = %q, want %q", got, "ccs test\n")
 	}
 
 	out.Reset()
-	run(t, a, "ls", "-h")
-	if !strings.Contains(out.String(), "BÍ DANH") || !strings.Contains(out.String(), "list") {
-		t.Errorf("ls -h output missing aliases:\n%s", out.String())
+	mustRun(t, a, "ls", "-h")
+	if got := out.String(); !strings.Contains(got, "BÍ DANH") || !strings.Contains(got, "list") {
+		t.Errorf("ls -h output is missing the aliases:\n%s", got)
 	}
 
 	out.Reset()
-	run(t, a, "--help")
-	for _, c := range commands {
-		if !strings.Contains(out.String(), c.Short) {
-			t.Errorf("--help is missing command %q", c.Name)
+	mustRun(t, a, "--help")
+	for i := range commands {
+		if c := &commands[i]; !strings.Contains(out.String(), c.Short) {
+			t.Errorf("--help output is missing command %q", c.Name)
 		}
 	}
 }
@@ -188,24 +198,27 @@ func TestHelpAndVersion(t *testing.T) {
 func TestFormatError(t *testing.T) {
 	got := formatError(claude.ErrNotLoggedIn)
 	if !strings.HasPrefix(got, "Chưa đăng nhập") || !strings.Contains(got, "ccs login") {
-		t.Errorf("formatError(ErrNotLoggedIn) = %q", got)
+		t.Errorf("formatError(ErrNotLoggedIn) = %q, want a capitalized message with a hint", got)
 	}
 }
 
 func TestExpiryOf(t *testing.T) {
 	now := time.Date(2026, 11, 4, 12, 0, 0, 0, time.UTC)
-	cases := []struct {
+	tests := []struct {
+		name    string
 		expires time.Time
 		want    string
 	}{
-		{time.Time{}, "-"},
-		{now.Add(-time.Hour), "2026-11-04 (đã hết hạn)"},
-		{now.Add(time.Hour), "2026-11-04 (hôm nay)"},
-		{now.AddDate(0, 0, 30), "2026-12-04 (còn 30 ngày)"},
+		{"unknown", time.Time{}, "-"},
+		{"expired", now.Add(-time.Hour), "2026-11-04 (đã hết hạn)"},
+		{"today", now.Add(time.Hour), "2026-11-04 (hôm nay)"},
+		{"in 30 days", now.AddDate(0, 0, 30), "2026-12-04 (còn 30 ngày)"},
 	}
-	for _, c := range cases {
-		if got := expiryOf(c.expires, now); got != c.want {
-			t.Errorf("expiryOf(%v) = %q, want %q", c.expires, got, c.want)
-		}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := expiryOf(tt.expires, now); got != tt.want {
+				t.Errorf("expiryOf(%v) = %q, want %q", tt.expires, got, tt.want)
+			}
+		})
 	}
 }

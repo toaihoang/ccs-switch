@@ -6,13 +6,13 @@ import (
 	"testing"
 )
 
-func TestWriteReplacesAndLeavesNoTemp(t *testing.T) {
+func TestWriteReplacesAndLeavesNoTempFile(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "data.json")
 
 	for _, content := range []string{"first", "second"} {
 		if err := Write(path, []byte(content), 0o600); err != nil {
-			t.Fatal(err)
+			t.Fatalf("Write(%q) error = %v", content, err)
 		}
 		got, err := os.ReadFile(path)
 		if err != nil {
@@ -28,13 +28,13 @@ func TestWriteReplacesAndLeavesNoTemp(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(entries) != 1 {
-		t.Errorf("dir has %d entries, want only the target file", len(entries))
+		t.Errorf("directory has %d entries, want only the target file", len(entries))
 	}
 }
 
 func TestWriteFailsWhenDirMissing(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "missing", "data.json")
 	if err := Write(path, []byte("x"), 0o600); err == nil {
-		t.Error("expected an error for a missing directory")
+		t.Error("Write() error = nil, want an error for a missing directory")
 	}
 }

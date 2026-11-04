@@ -11,16 +11,21 @@ import (
 	"claude-switch/internal/atomicfile"
 )
 
-const oauthAccountKey = "oauthAccount"
+const (
+	oauthAccountKey = "oauthAccount"
+	filePerm        = 0o600
+)
 
-// ErrNotLoggedIn means Claude Code has no login on this machine.
+// ErrNotLoggedIn reports that Claude Code has no login on this machine.
 var ErrNotLoggedIn = errors.New("chưa đăng nhập Claude Code")
 
-// Session is one Claude Code login: the token file and the matching account record.
-// Both are kept as raw JSON so that fields ccs does not know survive a round trip.
+// Session is one Claude Code login: the token file and the matching account
+// record, both kept as raw JSON.
 type Session struct {
-	Credentials []byte          // raw .credentials.json
-	Account     json.RawMessage // raw "oauthAccount" value from .claude.json
+	// Credentials is the raw content of .credentials.json.
+	Credentials []byte
+	// Account is the raw "oauthAccount" value from .claude.json.
+	Account json.RawMessage
 }
 
 // AccountInfo returns the readable account fields of s.
@@ -33,7 +38,8 @@ func (s Session) TokenInfo() Token {
 	return ParseToken(s.Credentials)
 }
 
-// ReadSession returns the login Claude Code is using now, or ErrNotLoggedIn.
+// ReadSession returns the login Claude Code is using now.
+// It returns [ErrNotLoggedIn] when either half of the login is missing.
 func ReadSession(p Paths) (Session, error) {
 	creds, err := os.ReadFile(p.Credentials)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -69,15 +75,15 @@ func WriteSession(p Paths, s Session) error {
 		return err
 	}
 
-	if err := atomicfile.Write(p.Credentials, s.Credentials, 0o600); err != nil {
+	if err := atomicfile.Write(p.Credentials, s.Credentials, filePerm); err != nil {
 		return err
 	}
-	return atomicfile.Write(p.Config, data, 0o600)
+	return atomicfile.Write(p.Config, data, filePerm)
 }
 
-// readConfig parses .claude.json into raw values so unknown keys survive a rewrite.
-// Keys that differ only in case (seen in real files) stay separate. A missing file
-// yields an empty map.
+// readConfig parses .claude.json into raw values so unknown keys survive a
+// rewrite. Keys that differ only in case, which occur in real files, stay
+// separate. A missing file yields an empty map.
 func readConfig(path string) (map[string]json.RawMessage, error) {
 	cfg := map[string]json.RawMessage{}
 
@@ -95,6 +101,7 @@ func readConfig(path string) (map[string]json.RawMessage, error) {
 	return cfg, nil
 }
 
+// encodeJSON indents like Claude Code does and keeps <, > and & unescaped.
 func encodeJSON(v any) ([]byte, error) {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
@@ -106,6 +113,7 @@ func encodeJSON(v any) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+// isEmptyJSON reports whether raw is absent or the JSON literal null.
 func isEmptyJSON(raw json.RawMessage) bool {
 	trimmed := bytes.TrimSpace(raw)
 	return len(trimmed) == 0 || string(trimmed) == "null"

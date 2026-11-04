@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"strconv"
@@ -11,7 +12,7 @@ import (
 )
 
 // cmdUse switches Claude Code to the profile that input resolves to.
-func (a *App) cmdUse(input string) error {
+func (a *App) cmdUse(ctx context.Context, input string) error {
 	name, err := a.store.Resolve(input)
 	if err != nil {
 		return err
@@ -30,7 +31,7 @@ func (a *App) cmdUse(input string) error {
 		return err
 	}
 	if alreadyActive {
-		a.printf("Đang dùng %q (%s) rồi\n", name, target.AccountInfo().Email)
+		a.writef("Đang dùng %q (%s) rồi\n", name, target.AccountInfo().Email)
 		return nil
 	}
 
@@ -38,14 +39,14 @@ func (a *App) cmdUse(input string) error {
 		return err
 	}
 
-	a.printf("Đã chuyển sang %q (%s)\n", name, target.AccountInfo().Email)
-	a.printReloadHint()
+	a.writef("Đã chuyển sang %q (%s)\n", name, target.AccountInfo().Email)
+	a.printReloadHint(ctx)
 	return nil
 }
 
-// syncLiveBack saves the live (possibly refreshed) tokens into the profile that
-// owns them, so that profile never goes stale. It reports whether target is the
-// account already in use.
+// syncLiveBack saves the live, possibly refreshed, tokens into the profile
+// that owns them, so that profile never goes stale. It reports whether target
+// is the account already in use.
 func (a *App) syncLiveBack(target string) (bool, error) {
 	live, err := claude.ReadSession(a.paths)
 	if errors.Is(err, claude.ErrNotLoggedIn) {
@@ -73,7 +74,7 @@ func (a *App) syncLiveBack(target string) (bool, error) {
 	return owner == target, nil
 }
 
-// cmdAdd saves the logged-in account; an empty name means "use the account's email".
+// cmdAdd saves the logged-in account. An empty name means "use the email".
 func (a *App) cmdAdd(name string) error {
 	live, err := claude.ReadSession(a.paths)
 	if err != nil {
@@ -98,25 +99,27 @@ func (a *App) cmdAdd(name string) error {
 		return err
 	}
 
-	a.printf("Đã lưu %q (%s)\n", name, acct.Email)
+	a.writef("Đã lưu %q (%s)\n", name, acct.Email)
 	return nil
 }
 
+// cmdList prints all saved profiles as a table.
 func (a *App) cmdList() error {
 	list, err := a.store.List()
 	if err != nil {
 		return err
 	}
 	if len(list) == 0 {
-		a.println("Chưa có tài khoản nào. Thêm bằng 'ccs login <email>'.")
+		a.writeln("Chưa có tài khoản nào. Thêm bằng 'ccs login <email>'.")
 		return nil
 	}
 
-	a.printf("Có %d tài khoản:\n", len(list))
+	a.writef("Có %d tài khoản:\n", len(list))
 	a.printProfiles(list, false)
 	return nil
 }
 
+// cmdCurrent prints the profile, email and plan of the account in use.
 func (a *App) cmdCurrent() error {
 	live, err := claude.ReadSession(a.paths)
 	if err != nil {
@@ -128,29 +131,31 @@ func (a *App) cmdCurrent() error {
 	if !ok {
 		name = "(Chưa lưu)"
 	}
-	a.printf("%s\t%s\t%s\n", name, acct.Email, capitalize(acct.Plan))
+	a.writef("%s\t%s\t%s\n", name, acct.Email, capitalize(acct.Plan))
 	return nil
 }
 
+// cmdRemove deletes a saved profile after confirmation.
 func (a *App) cmdRemove(input string) error {
 	name, err := a.store.Resolve(input)
 	if err != nil {
 		return err
 	}
 	if !a.confirm(fmt.Sprintf("Xóa profile %q? [y/N] ", name)) {
-		a.println("Đã hủy")
+		a.writeln("Đã hủy")
 		return nil
 	}
 	if err := a.store.Remove(name); err != nil {
 		return err
 	}
 
-	a.printf("Đã xóa %q (tài khoản đang đăng nhập không bị ảnh hưởng)\n", name)
+	a.writef("Đã xóa %q (tài khoản đang đăng nhập không bị ảnh hưởng)\n", name)
 	return nil
 }
 
-// cmdLogin signs in through "claude auth login" and saves the new account as a profile.
-func (a *App) cmdLogin(email string) error {
+// cmdLogin signs in through "claude auth login" and saves the new account as
+// a profile.
+func (a *App) cmdLogin(ctx context.Context, email string) error {
 	if email != "" && !claude.IsValidEmail(email) {
 		return fmt.Errorf("email %q không hợp lệ", email)
 	}
@@ -163,7 +168,7 @@ func (a *App) cmdLogin(email string) error {
 		return err
 	}
 
-	if err := claude.Login(email); err != nil {
+	if err := claude.Login(ctx, email); err != nil {
 		return err
 	}
 
@@ -172,14 +177,14 @@ func (a *App) cmdLogin(email string) error {
 		return err
 	}
 
-	a.printf("Đã đăng nhập và lưu profile %q\n", name)
-	a.printReloadHint()
+	a.writef("Đã đăng nhập và lưu profile %q\n", name)
+	a.printReloadHint(ctx)
 	return nil
 }
 
 // cmdLogout signs out through "claude auth logout" and forgets the account's
 // profile, because logging out may revoke the saved tokens.
-func (a *App) cmdLogout() error {
+func (a *App) cmdLogout(ctx context.Context) error {
 	live, err := claude.ReadSession(a.paths)
 	if err != nil {
 		return err
@@ -193,14 +198,14 @@ func (a *App) cmdLogout() error {
 		prompt = fmt.Sprintf("Đăng xuất %s khỏi Claude Code và xóa profile %q? [y/N] ", acct.Email, name)
 	}
 	if !a.confirm(prompt) {
-		a.println("Đã hủy")
+		a.writeln("Đã hủy")
 		return nil
 	}
 
 	if err := a.store.BackupOnce(a.paths); err != nil {
 		return err
 	}
-	if err := claude.Logout(); err != nil {
+	if err := claude.Logout(ctx); err != nil {
 		return err
 	}
 	if saved {
@@ -209,12 +214,13 @@ func (a *App) cmdLogout() error {
 		}
 	}
 
-	a.printf("Đã đăng xuất %s. Dùng 'ccs <tên>' hoặc 'ccs login' để vào tài khoản khác.\n", acct.Email)
+	a.writef("Đã đăng xuất %s. Dùng 'ccs <tên>' hoặc 'ccs login' để vào tài khoản khác.\n", acct.Email)
 	return nil
 }
 
-// saveLive stores the logged-in account: it updates the profile that already
-// owns the account, or creates one named after the email.
+// saveLive stores the logged-in account and returns the profile name. It
+// updates the profile that already owns the account, or creates one named
+// after the email.
 func (a *App) saveLive() (string, error) {
 	live, err := claude.ReadSession(a.paths)
 	if err != nil {
@@ -239,14 +245,15 @@ func (a *App) saveLive() (string, error) {
 	return name, nil
 }
 
-func (a *App) cmdMenu() error {
+// cmdMenu shows a numbered table and switches to the chosen profile.
+func (a *App) cmdMenu(ctx context.Context) error {
 	list, err := a.store.List()
 	if err != nil {
 		return err
 	}
 	if len(list) == 0 {
-		a.println("Chưa có tài khoản nào. Thêm bằng 'ccs login <email>'.")
-		a.println()
+		a.writeln("Chưa có tài khoản nào. Thêm bằng 'ccs login <email>'.")
+		a.writeln()
 		a.printHelp()
 		return nil
 	}
@@ -260,9 +267,10 @@ func (a *App) cmdMenu() error {
 	if err != nil || n < 1 || n > len(list) {
 		return fmt.Errorf("lựa chọn không hợp lệ: %q", input)
 	}
-	return a.cmdUse(list[n-1].Name)
+	return a.cmdUse(ctx, list[n-1].Name)
 }
 
+// cmdHelp prints general help, or the help of one command when topic is set.
 func (a *App) cmdHelp(topic string) error {
 	if topic == "" {
 		a.printHelp()
@@ -277,8 +285,8 @@ func (a *App) cmdHelp(topic string) error {
 	return nil
 }
 
-// checkProfileName adds the CLI rule to profile.ValidateName: "ccs <name>" must
-// not be mistaken for a command.
+// checkProfileName adds the CLI rule to [profile.ValidateName]: "ccs <name>"
+// must not be mistaken for a command.
 func checkProfileName(name string) error {
 	if err := profile.ValidateName(name); err != nil {
 		return err

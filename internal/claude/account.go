@@ -14,12 +14,13 @@ type Account struct {
 
 // Token is the human-readable part of a .credentials.json file.
 type Token struct {
-	Subscription   string
-	RefreshExpires time.Time // zero when unknown
+	Subscription string
+	// RefreshExpires is when the refresh token stops working; zero when unknown.
+	RefreshExpires time.Time
 }
 
 // ParseAccount extracts the fields ccs shows from a raw "oauthAccount" value.
-// Unknown or malformed input yields an empty Account.
+// Unknown or malformed input yields the zero Account.
 func ParseAccount(raw json.RawMessage) Account {
 	var m map[string]any
 	_ = json.Unmarshal(raw, &m)
@@ -32,7 +33,7 @@ func ParseAccount(raw json.RawMessage) Account {
 }
 
 // ParseToken extracts the fields ccs shows from a raw .credentials.json file.
-// Unknown or malformed input yields an empty Token.
+// Unknown or malformed input yields the zero Token.
 func ParseToken(raw []byte) Token {
 	var c struct {
 		ClaudeAiOauth struct {
@@ -49,6 +50,7 @@ func ParseToken(raw []byte) Token {
 	return t
 }
 
+// stringField returns m[key] when it is a string, and "" otherwise.
 func stringField(m map[string]any, key string) string {
 	s, _ := m[key].(string)
 	return s

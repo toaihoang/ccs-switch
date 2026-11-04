@@ -1,6 +1,7 @@
 package claude
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"os"
@@ -43,11 +44,11 @@ func TestWriteSessionKeepsOtherKeys(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(got.Credentials) != string(want.Credentials) {
-		t.Errorf("credentials = %s, want %s", got.Credentials, want.Credentials)
+	if !bytes.Equal(got.Credentials, want.Credentials) {
+		t.Errorf("Credentials = %s, want %s", got.Credentials, want.Credentials)
 	}
-	if got.AccountInfo().UUID != "new" {
-		t.Errorf("oauthAccount not replaced: %s", got.Account)
+	if uuid := got.AccountInfo().UUID; uuid != "new" {
+		t.Errorf("AccountInfo().UUID = %q, want %q", uuid, "new")
 	}
 
 	cfg, err := readConfig(p.Config)
@@ -63,49 +64,69 @@ func TestWriteSessionKeepsOtherKeys(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(projects) != 2 {
-		t.Errorf("case-different project keys merged: %v", projects)
+		t.Errorf("project keys differing only in case were merged: %v", projects)
 	}
 
 	var html string
 	if err := json.Unmarshal(cfg["html"], &html); err != nil || html != "<b>&</b>" {
-		t.Errorf("html = %q, err %v", html, err)
+		t.Errorf("html = %q (err %v), want %q", html, err, "<b>&</b>")
 	}
-	if string(cfg["numStartups"]) != "42" {
-		t.Errorf("numStartups = %s", cfg["numStartups"])
+	if got := string(cfg["numStartups"]); got != "42" {
+		t.Errorf("numStartups = %s, want 42", got)
 	}
 }
 
 func TestReadSessionNotLoggedIn(t *testing.T) {
 	if _, err := ReadSession(tempPaths(t)); !errors.Is(err, ErrNotLoggedIn) {
-		t.Errorf("err = %v, want ErrNotLoggedIn", err)
+		t.Errorf("ReadSession() error = %v, want %v", err, ErrNotLoggedIn)
 	}
 }
 
 func TestParseToken(t *testing.T) {
-	tok := ParseToken([]byte(`{"claudeAiOauth":{"subscriptionType":"max","refreshTokenExpiresAt":1800000000000}}`))
-	if tok.Subscription != "max" {
-		t.Errorf("subscription = %q", tok.Subscription)
+	tests := []struct {
+		name    string
+		raw     string
+		wantSub string
+		wantExp time.Time
+	}{
+		{
+			name:    "full",
+			raw:     `{"claudeAiOauth":{"subscriptionType":"max","refreshTokenExpiresAt":1800000000000}}`,
+			wantSub: "max",
+			wantExp: time.UnixMilli(1800000000000),
+		},
+		{name: "no expiry", raw: `{"claudeAiOauth":{"subscriptionType":"pro"}}`, wantSub: "pro"},
+		{name: "malformed", raw: `not json`},
 	}
-	if !tok.RefreshExpires.Equal(time.UnixMilli(1800000000000)) {
-		t.Errorf("refresh expires = %v", tok.RefreshExpires)
-	}
-
-	if empty := ParseToken([]byte(`not json`)); !empty.RefreshExpires.IsZero() {
-		t.Errorf("malformed input should give zero time, got %v", empty.RefreshExpires)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := ParseToken([]byte(tt.raw))
+			if got.Subscription != tt.wantSub {
+				t.Errorf("Subscription = %q, want %q", got.Subscription, tt.wantSub)
+			}
+			if !got.RefreshExpires.Equal(tt.wantExp) {
+				t.Errorf("RefreshExpires = %v, want %v", got.RefreshExpires, tt.wantExp)
+			}
+		})
 	}
 }
 
 func TestIsValidEmail(t *testing.T) {
-	cases := map[string]bool{
-		"alice@example.com":      true,
-		"a.b+tag@sub.example.io": true,
-		"a&calc@example.com":     false,
-		"alice@example":          false,
-		`"alice"@example.com`:    false,
+	tests := []struct {
+		in   string
+		want bool
+	}{
+		{"alice@example.com", true},
+		{"a.b+tag@sub.example.io", true},
+		{"a&calc@example.com", false},
+		{"alice@example", false},
+		{`"alice"@example.com`, false},
 	}
-	for in, want := range cases {
-		if got := IsValidEmail(in); got != want {
-			t.Errorf("IsValidEmail(%q) = %v, want %v", in, got, want)
-		}
+	for _, tt := range tests {
+		t.Run(tt.in, func(t *testing.T) {
+			if got := IsValidEmail(tt.in); got != tt.want {
+				t.Errorf("IsValidEmail(%q) = %v, want %v", tt.in, got, tt.want)
+			}
+		})
 	}
 }

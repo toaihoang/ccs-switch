@@ -2,9 +2,11 @@ package cli
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
+// Help groups, in display order.
 const (
 	groupSwitch = "CHUYỂN TÀI KHOẢN"
 	groupAuth   = "ĐĂNG NHẬP"
@@ -13,17 +15,20 @@ const (
 
 var groups = []string{groupSwitch, groupAuth, groupOther}
 
+// example is one line of a command's examples in help output.
 type example struct {
 	Line    string
 	Comment string
 }
 
-// command describes one sub-command; help, argument checks and reserved
-// profile names are all generated from this list.
+// command describes one sub-command. Help, argument checks and reserved
+// profile names are all generated from the commands table.
 type command struct {
-	Name     string
-	Aliases  []string
-	Args     string // "" = none, "[x]" = optional, "<x>" = required
+	Name    string
+	Aliases []string
+	// Args is "" for no argument, "[x]" for an optional one and "<x>" for a
+	// required one.
+	Args     string
 	Group    string
 	Short    string
 	Long     string
@@ -115,32 +120,31 @@ var commands = []command{
 	},
 }
 
-func findCommand(name string) (command, bool) {
-	for _, c := range commands {
-		if c.Name == name {
+// findCommand returns the command whose name or alias is name.
+func findCommand(name string) (*command, bool) {
+	for i := range commands {
+		c := &commands[i]
+		if c.Name == name || slices.Contains(c.Aliases, name) {
 			return c, true
 		}
-		for _, alias := range c.Aliases {
-			if alias == name {
-				return c, true
-			}
-		}
 	}
-	return command{}, false
+	return nil, false
 }
 
+// isCommandName reports whether name is a command name or alias.
 func isCommandName(name string) bool {
 	_, ok := findCommand(name)
 	return ok
 }
 
-// usageLine is "ccs <name> <args>", e.g. "ccs use <tên>".
-func (c command) usageLine() string {
+// usageLine returns "ccs <name> <args>", for example "ccs use <tên>".
+func (c *command) usageLine() string {
 	return strings.TrimSpace("ccs " + c.Name + " " + c.Args)
 }
 
-// checkArgs validates the argument count against Args and returns the single argument, if any.
-func (c command) checkArgs(rest []string) (string, error) {
+// checkArgs validates the number of arguments against Args and returns the
+// single argument, if any.
+func (c *command) checkArgs(rest []string) (string, error) {
 	minArgs, maxArgs := 0, 0
 	switch {
 	case strings.HasPrefix(c.Args, "<"):

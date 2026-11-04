@@ -1,35 +1,45 @@
-// Package cli implements the ccs command line: argument parsing, help and the
-// user-facing commands built on top of the profile and claude packages.
 package cli
 
 import (
 	"bufio"
+	"context"
 	"errors"
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
 	"strings"
 
 	"claude-switch/internal/claude"
 	"claude-switch/internal/profile"
 )
 
-// App holds everything a command needs; tests build one with temp dirs and buffers.
+// byteOrderMark is dropped from input because PowerShell adds one when piping.
+const byteOrderMark = string(rune(0xFEFF))
+
+// App holds everything a command needs. Tests build one with temp
+// directories and in-memory input and output.
 type App struct {
-	paths     claude.Paths
-	store     *profile.Store
-	version   string
-	in        *bufio.Scanner
-	out       io.Writer
-	color     bool
-	isRunning func() bool // reports a running Claude Code process
+	paths   claude.Paths
+	store   *profile.Store
+	version string
+	in      *bufio.Scanner
+	out     io.Writer
+	// color enables bold section titles in help output.
+	color bool
+	// isRunning reports whether a Claude Code process is running.
+	isRunning func(context.Context) bool
 }
 
 // Main runs ccs with the given arguments and returns the process exit code.
+// Ctrl+C cancels a running "claude auth" command.
 func Main(args []string, version string) int {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+
 	app, err := newDefaultApp(version)
 	if err == nil {
-		err = app.Run(args)
+		err = app.Run(ctx, args)
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "ccs:", formatError(err))
@@ -38,6 +48,8 @@ func Main(args []string, version string) int {
 	return 0
 }
 
+// newDefaultApp returns an App wired to the real Claude Code files, the
+// default profile store and the process's standard streams.
 func newDefaultApp(version string) (*App, error) {
 	paths, err := claude.DefaultPaths()
 	if err != nil {
@@ -59,8 +71,9 @@ func newDefaultApp(version string) (*App, error) {
 	}, nil
 }
 
-// formatError capitalizes the message for display (Go errors are lower-case by
-// convention) and adds the next step for errors the user can fix.
+// formatError capitalizes the message for display, since Go error strings
+// are lower-case by convention, and adds the next step for errors the user
+// can fix.
 func formatError(err error) string {
 	msg := capitalize(err.Error())
 	switch {
@@ -72,10 +85,10 @@ func formatError(err error) string {
 	return msg
 }
 
-// Run executes one ccs invocation.
-func (a *App) Run(args []string) error {
+// Run executes one ccs invocation with args excluding the program name.
+func (a *App) Run(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return a.cmdMenu()
+		return a.cmdMenu(ctx)
 	}
 
 	first, rest := args[0], args[1:]
@@ -90,7 +103,7 @@ func (a *App) Run(args []string) error {
 
 	c, ok := findCommand(first)
 	if !ok {
-		return a.runShortcut(first, rest)
+		return a.runShortcut(ctx, first, rest)
 	}
 	if hasHelpFlag(rest) {
 		a.printCommandHelp(c)
@@ -101,24 +114,25 @@ func (a *App) Run(args []string) error {
 	if err != nil {
 		return err
 	}
-	return a.runCommand(c, arg)
+	return a.runCommand(ctx, c, arg)
 }
 
 // runShortcut handles "ccs <tên>", the short form of "ccs use <tên>".
-func (a *App) runShortcut(first string, rest []string) error {
+func (a *App) runShortcut(ctx context.Context, first string, rest []string) error {
 	if strings.HasPrefix(first, "-") {
 		return fmt.Errorf("tùy chọn %q không hợp lệ — xem 'ccs --help'", first)
 	}
 	if len(rest) > 0 {
 		return fmt.Errorf("lệnh %q không tồn tại — xem 'ccs --help'", first)
 	}
-	return a.cmdUse(first)
+	return a.cmdUse(ctx, first)
 }
 
-func (a *App) runCommand(c command, arg string) error {
+// runCommand dispatches a parsed command to its implementation.
+func (a *App) runCommand(ctx context.Context, c *command, arg string) error {
 	switch c.Name {
 	case "use":
-		return a.cmdUse(arg)
+		return a.cmdUse(ctx, arg)
 	case "ls":
 		return a.cmdList()
 	case "current":
@@ -128,9 +142,9 @@ func (a *App) runCommand(c command, arg string) error {
 	case "rm":
 		return a.cmdRemove(arg)
 	case "login":
-		return a.cmdLogin(arg)
+		return a.cmdLogin(ctx, arg)
 	case "logout":
-		return a.cmdLogout()
+		return a.cmdLogout(ctx)
 	case "help":
 		return a.cmdHelp(arg)
 	case "version":
@@ -140,6 +154,7 @@ func (a *App) runCommand(c command, arg string) error {
 	return fmt.Errorf("lệnh %q chưa được cài đặt", c.Name)
 }
 
+// hasHelpFlag reports whether args ask for help.
 func hasHelpFlag(args []string) bool {
 	for _, arg := range args {
 		if arg == "-h" || arg == "--help" {
@@ -149,32 +164,36 @@ func hasHelpFlag(args []string) bool {
 	return false
 }
 
-// printf writes to the app's output; write errors to a terminal are not actionable.
-func (a *App) printf(format string, args ...any) {
+// writef writes formatted text to the app's output. Write errors to a
+// terminal are not actionable, so they are ignored.
+func (a *App) writef(format string, args ...any) {
 	fmt.Fprintf(a.out, format, args...)
 }
 
-func (a *App) println(args ...any) {
+// writeln writes args and a newline to the app's output.
+func (a *App) writeln(args ...any) {
 	fmt.Fprintln(a.out, args...)
 }
 
-// readLine prints prompt and returns one trimmed input line ("" on EOF).
-// A leading BOM is dropped because PowerShell adds one when piping input.
+// readLine prints prompt and returns one trimmed line of input, or "" at EOF.
 func (a *App) readLine(prompt string) string {
-	a.printf("%s", prompt)
+	a.writef("%s", prompt)
 	if !a.in.Scan() {
 		return ""
 	}
-	return strings.TrimSpace(strings.TrimPrefix(a.in.Text(), "\ufeff"))
+	return strings.TrimSpace(strings.TrimPrefix(a.in.Text(), byteOrderMark))
 }
 
+// confirm asks a yes/no question; only "y" or "yes" count as yes.
 func (a *App) confirm(prompt string) bool {
 	answer := strings.ToLower(a.readLine(prompt))
 	return answer == "y" || answer == "yes"
 }
 
-func (a *App) printReloadHint() {
-	if a.isRunning() {
-		a.println("Lưu ý: Claude Code đang chạy — mở session mới hoặc 'Developer: Reload Window' trong VS Code để áp dụng.")
+// printReloadHint reminds the user to restart running Claude Code sessions,
+// which still hold the previous account's token.
+func (a *App) printReloadHint(ctx context.Context) {
+	if a.isRunning(ctx) {
+		a.writeln("Lưu ý: Claude Code đang chạy — mở session mới hoặc 'Developer: Reload Window' trong VS Code để áp dụng.")
 	}
 }

@@ -12,7 +12,8 @@ import (
 	"claude-switch/internal/profile"
 )
 
-// printProfiles shows the profiles as a table; numbered adds a "#" column for the menu.
+// printProfiles shows the profiles as a table. When numbered is true, a "#"
+// column is added for the menu.
 func (a *App) printProfiles(list []profile.Profile, numbered bool) {
 	active := a.activeUUID()
 
@@ -36,12 +37,12 @@ func (a *App) printProfiles(list []profile.Profile, numbered bool) {
 	}
 
 	renderTable(a.out, headers, rows)
-	a.println("(*) Đang dùng")
+	a.writeln("(*) Đang dùng")
 }
 
-// renderTable writes a header row and data rows as a box-drawn table.
-// Widths are counted in runes, which is right for precomposed Vietnamese text
-// and ASCII emails.
+// renderTable writes a header row and data rows as a box-drawn table. Widths
+// are counted in runes, which is right for precomposed Vietnamese text and
+// ASCII emails.
 func renderTable(w io.Writer, headers []string, rows [][]string) {
 	widths := make([]int, len(headers))
 	for i, h := range headers {
@@ -62,6 +63,7 @@ func renderTable(w io.Writer, headers []string, rows [][]string) {
 	fmt.Fprintln(w, border(widths, "└", "┴", "┘"))
 }
 
+// border returns a horizontal table line using the given corner pieces.
 func border(widths []int, left, mid, right string) string {
 	parts := make([]string, len(widths))
 	for i, width := range widths {
@@ -70,6 +72,7 @@ func border(widths []int, left, mid, right string) string {
 	return left + strings.Join(parts, mid) + right
 }
 
+// tableRow returns one table row with each cell padded to its column width.
 func tableRow(widths []int, cells []string) string {
 	parts := make([]string, len(widths))
 	for i, width := range widths {
@@ -79,6 +82,7 @@ func tableRow(widths []int, cells []string) string {
 	return "│" + strings.Join(parts, "│") + "│"
 }
 
+// planOf returns the plan name, falling back to the token's subscription type.
 func planOf(p profile.Profile) string {
 	if p.Account.Plan != "" {
 		return capitalize(p.Account.Plan)
@@ -86,13 +90,14 @@ func planOf(p profile.Profile) string {
 	return capitalize(p.Token.Subscription)
 }
 
-// expiryOf shows when a saved refresh token runs out, e.g. "2026-12-04 (còn 30 ngày)".
+// expiryOf describes when a saved refresh token runs out relative to now, for
+// example "2026-12-04 (còn 30 ngày)".
 func expiryOf(expires, now time.Time) string {
 	if expires.IsZero() {
 		return "-"
 	}
 
-	date := expires.Format("2006-01-02")
+	date := expires.Format(time.DateOnly)
 	days := int(expires.Sub(now).Hours() / 24)
 	switch {
 	case now.After(expires):
@@ -103,7 +108,8 @@ func expiryOf(expires, now time.Time) string {
 	return fmt.Sprintf("%s (còn %d ngày)", date, days)
 }
 
-// capitalize upper-cases the first letter so text reads alike: "max" -> "Max".
+// capitalize upper-cases the first letter so that text reads alike, for
+// example "max" becomes "Max".
 func capitalize(s string) string {
 	if s == "" {
 		return s

@@ -37,17 +37,20 @@ var validName = regexp.MustCompile(`^[A-Za-z0-9._@+-]{1,64}$`)
 
 // Profile is a saved login as shown to the user.
 type Profile struct {
+	// Name is the directory name of the profile, often the account's email.
 	Name    string
 	Account claude.Account
 	Token   claude.Token
 }
 
 // Store reads and writes profiles under one root directory.
+// The zero value is not usable; create one with [NewStore] or [DefaultStore].
 type Store struct {
 	root string
 }
 
-// NewStore returns a Store rooted at root. The directory is created on first save.
+// NewStore returns a Store rooted at root. The directory is created on the
+// first save.
 func NewStore(root string) *Store {
 	return &Store{root: root}
 }
@@ -61,7 +64,8 @@ func DefaultStore() (*Store, error) {
 	return NewStore(filepath.Join(home, ".claude-switch")), nil
 }
 
-// ValidateName reports whether name can be used as a profile (and directory) name.
+// ValidateName returns an error unless name can be used as a profile name,
+// which is also a directory name inside the store.
 func ValidateName(name string) error {
 	// "." and ".." would point at the store itself; a leading "-" looks like an option.
 	if !validName.MatchString(name) || strings.HasPrefix(name, "-") || strings.Trim(name, ".") == "" {
@@ -87,7 +91,7 @@ func (s *Store) List() ([]Profile, error) {
 		}
 		sess, err := s.Load(e.Name())
 		if err != nil {
-			continue // skip half-written or foreign directories
+			continue // Skip half-written or foreign directories.
 		}
 		list = append(list, Profile{
 			Name:    e.Name(),

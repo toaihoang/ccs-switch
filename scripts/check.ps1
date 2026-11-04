@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Kiểm tra và build ccs: gofmt -> go vet -> golangci-lint -> go test -> go build.
+    Kiểm tra và build ccs: gofmt -> go vet -> golangci-lint -> govulncheck -> go test -> go build.
 
 .EXAMPLE
     .\scripts\check.ps1            # chạy tất cả, dừng ở bước đầu tiên lỗi
@@ -65,6 +65,14 @@ if ($lint) {
 } else {
     Write-Host "==> golangci-lint: chưa cài, bỏ qua. Cài bằng:" -ForegroundColor Yellow
     Write-Host "    go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest"
+}
+
+$vuln = Find-Tool 'govulncheck'
+if ($vuln) {
+    Step 'govulncheck' { & $vuln ./... }
+} else {
+    Write-Host "==> govulncheck: chưa cài, bỏ qua. Cài bằng:" -ForegroundColor Yellow
+    Write-Host "    go install golang.org/x/vuln/cmd/govulncheck@latest"
 }
 
 Step 'go test' { go test -count=1 ./... }

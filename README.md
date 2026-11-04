@@ -74,19 +74,44 @@ Phụ thuộc một chiều: `cli` → `profile` → `claude` → `atomicfile`. 
 
 Thêm lệnh mới: khai báo trong `internal/cli/commands.go` (help, kiểm tra tham số và tên cấm tự sinh từ đây), viết hàm `cmdXxx` trong `internal/cli/actions.go`, nối vào `runCommand` trong `internal/cli/app.go`.
 
-### Kiểm tra code
+### Convention
 
-Dùng [golangci-lint v2](https://golangci-lint.run) với cấu hình `.golangci.yml` (errcheck, govet, staticcheck, gosec, revive, gocritic, errorlint, ... + gofmt/goimports).
+Code theo các chuẩn chung của cộng đồng Go:
+
+- [Effective Go](https://go.dev/doc/effective_go)
+- [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments)
+- [Google Go Style Guide](https://google.github.io/styleguide/go/)
+- [Go Doc Comments](https://go.dev/doc/comment)
+
+Tóm tắt các quy tắc chính:
+
+- **Format:** `gofumpt` (chặt hơn `gofmt`) + `goimports`. Import chia 2 nhóm: thư viện chuẩn, rồi `claude-switch/...`.
+- **Doc comment:** mọi định danh (kể cả unexported) có comment là câu hoàn chỉnh, bắt đầu bằng chính tên đó, kết thúc bằng dấu chấm. Package nhiều file đặt mô tả trong `doc.go`.
+- **Lỗi:** chuỗi lỗi viết thường, không chấm câu; bọc bằng `%w`; so sánh bằng `errors.Is`; lỗi sentinel tên `ErrXxx`. Chỉ khi in ra màn hình mới viết hoa (`formatError`).
+- **Context:** hàm chạy tiến trình ngoài nhận `ctx context.Context` làm tham số đầu; Ctrl+C hủy được.
+- **Test:** dạng bảng với `t.Run`, thông báo kiểu `Hàm(input) = got, want want`, helper gọi `t.Helper()`, dùng `t.TempDir()`/`t.Context()`.
+- **Không có biến toàn cục có trạng thái:** mọi phụ thuộc đi qua struct `App`.
+
+### Công cụ kiểm tra
+
+| Công cụ | Kiểm tra gì | Lệnh |
+|---|---|---|
+| `gofmt` / `gofumpt` / `goimports` | Format, thứ tự import | `golangci-lint fmt` |
+| `go vet` | Lỗi thường gặp (printf sai, copy lock, ...) | `go vet ./...` |
+| [golangci-lint](https://golangci-lint.run) | ~25 linter: staticcheck, revive (golint), godot, godoclint, gocritic, gosec, errorlint, errname, ... — cấu hình trong `.golangci.yml` | `golangci-lint run` |
+| [govulncheck](https://go.dev/doc/security/vuln/) | Lỗ hổng đã công bố trong std/dependency | `govulncheck ./...` |
+| `go test` | Unit + end-to-end test (thư mục tạm, không đụng đăng nhập thật) | `go test ./...` |
+| `go doc` | Xem doc comment như người dùng package thấy | `go doc -all ./internal/profile` |
 
 ```powershell
 go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest   # một lần
-.\scripts\check.ps1             # toàn bộ
+go install golang.org/x/vuln/cmd/govulncheck@latest                        # một lần
+.\scripts\check.ps1             # chạy tất cả theo thứ tự trên rồi build
 .\scripts\check.ps1 -Fix        # tự sửa format trước
 .\scripts\check.ps1 -SkipBuild  # chỉ kiểm tra
-go test ./...                   # chỉ test
 ```
 
-Test chạy hoàn toàn trong thư mục tạm, không đụng đăng nhập thật. Mọi `//nolint` phải ghi rõ linter và lý do (nolintlint).
+Mọi `//nolint` phải ghi rõ linter và lý do (nolintlint).
 
 ### Phát hành
 
