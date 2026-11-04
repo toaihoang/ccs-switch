@@ -44,6 +44,8 @@ export interface Content {
     disclaimer: string;
   };
   toTop: string;
+  language: string;
+  /** Shown to visitors who prefer this language while they read the other one. */
   suggest: { text: string; action: string; dismiss: string };
 }
 
@@ -163,7 +165,8 @@ export const ui: Record<Lang, Content> = {
         'ccs is an independent tool. It is not affiliated with, endorsed by or supported by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.',
     },
     toTop: 'Back to top',
-    suggest: { text: 'This page is also available in Vietnamese.', action: 'Xem bằng tiếng Việt', dismiss: 'Close' },
+    language: 'Language',
+    suggest: { text: 'This page is available in English.', action: 'View in English', dismiss: 'Not now' },
   },
 
   vi: {
@@ -280,7 +283,8 @@ export const ui: Record<Lang, Content> = {
         'ccs là công cụ độc lập, không liên kết, không được bảo trợ hay hỗ trợ bởi Anthropic. Claude và Claude Code là nhãn hiệu của Anthropic, PBC.',
     },
     toTop: 'Lên đầu trang',
-    suggest: { text: 'Trang này cũng có bản tiếng Anh.', action: 'View in English', dismiss: 'Đóng' },
+    language: 'Ngôn ngữ',
+    suggest: { text: 'Trang này có phiên bản tiếng Việt.', action: 'Xem bằng tiếng Việt', dismiss: 'Để sau' },
   },
 };
 

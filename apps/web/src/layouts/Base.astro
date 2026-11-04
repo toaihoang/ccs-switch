@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import LanguageBanner from '../components/LanguageBanner.astro';
+import LanguagePicker from '../components/LanguagePicker.astro';
 import release from '../data/release.json';
 import { author, homePath, languages, ui, type Lang } from '../i18n/ui';
 
@@ -37,11 +39,7 @@ const year = new Date().getFullYear();
     </script>
   </head>
   <body id="top">
-    <div id="lang-suggest" class="lang-suggest" data-target={other} hidden>
-      <span>{ui[lang].suggest.text}</span>
-      <a href={homePath(other)} data-lang-link={other}>{t.suggest.action}</a>
-      <button type="button" data-dismiss aria-label={t.suggest.dismiss}>×</button>
-    </div>
+    <LanguageBanner lang={lang} />
 
     <header class="site-header">
       <div class="container header-inner">
@@ -55,19 +53,7 @@ const year = new Date().getFullYear();
           <a href="#download">{t.nav.download}</a>
           <a href="#faq">{t.nav.faq}</a>
         </nav>
-        <div class="lang-switch" role="group" aria-label="Language">
-          {
-            (Object.entries(languages) as [Lang, string][]).map(([code, name]) =>
-              code === lang ? (
-                <span aria-current="true">{name}</span>
-              ) : (
-                <a href={homePath(code)} hreflang={code} lang={code} data-lang-link={code}>
-                  {name}
-                </a>
-              ),
-            )
-          }
-        </div>
+        <LanguagePicker lang={lang} />
       </div>
     </header>
 
@@ -141,8 +127,25 @@ const year = new Date().getFullYear();
           } catch {}
         };
 
+        // Switching language keeps the section the visitor is reading.
         document.querySelectorAll('[data-lang-link]').forEach((link) => {
-          link.addEventListener('click', () => remember(link.dataset.langLink));
+          link.addEventListener('click', () => {
+            remember(link.dataset.langLink);
+            if (location.hash && location.hash !== '#top') link.hash = location.hash;
+          });
+        });
+
+        // The picker is a <details> element, so it works without JavaScript;
+        // this only adds closing on Escape and on clicks outside it.
+        const picker = document.querySelector('[data-lang-picker]');
+        document.addEventListener('click', (event) => {
+          if (picker.open && !picker.contains(event.target)) picker.open = false;
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && picker.open) {
+            picker.open = false;
+            picker.querySelector('summary').focus();
+          }
         });
         banner.querySelector('[data-dismiss]').addEventListener('click', () => {
           remember(page);

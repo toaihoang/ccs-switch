@@ -146,34 +146,123 @@ h3 {
   color: var(--text);
 }
 
-.lang-switch {
-  display: flex;
-  gap: 4px;
-  font-size: 0.85rem;
+/* Language picker */
+
+.globe,
+.chevron,
+.check {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
 }
 
-.lang-switch > * {
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  text-decoration: none;
-  color: var(--muted);
+.lang-picker {
+  position: relative;
 }
 
-.lang-switch [aria-current] {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--bg);
-}
-
-.lang-suggest {
+.lang-picker summary {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 8px 16px;
-  background: var(--accent);
-  color: var(--accent-text);
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: border-color 0.15s ease;
+}
+
+.lang-picker summary::-webkit-details-marker {
+  display: none;
+}
+
+.lang-picker summary:hover,
+.lang-picker[open] summary {
+  border-color: var(--muted);
+}
+
+.lang-picker summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lang-picker .chevron {
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.lang-picker[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 200px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.3);
+}
+
+.lang-menu a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.lang-menu a:hover,
+.lang-menu a:focus-visible {
+  background: var(--bg-alt);
+  outline: none;
+}
+
+.lang-menu .lang-name {
+  flex: 1;
+}
+
+.lang-menu .lang-tag {
+  color: var(--muted);
+  font: 0.72rem var(--mono);
+}
+
+.lang-menu .check {
+  color: var(--accent);
+  visibility: hidden;
+}
+
+.lang-menu [aria-current] {
+  font-weight: 600;
+}
+
+.lang-menu [aria-current] .check {
+  visibility: visible;
+}
+
+/* Language suggestion banner */
+
+.lang-suggest {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
   font-size: 0.9rem;
 }
 
@@ -181,18 +270,28 @@ h3 {
   display: none;
 }
 
-.lang-suggest a {
-  color: inherit;
-  font-weight: 700;
+.lang-suggest-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 0;
 }
 
-.lang-suggest button {
-  background: none;
-  border: 0;
-  color: inherit;
-  font-size: 1.2rem;
-  line-height: 1;
+.lang-suggest .globe {
+  color: var(--accent);
+}
+
+.lang-suggest p {
+  margin: 0 auto 0 0;
+}
+
+.button.small {
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
   cursor: pointer;
+  font-family: inherit;
 }
 
 /* Hero */
@@ -721,7 +820,7 @@ details p {
     display: none;
   }
 
-  .lang-switch {
+  .lang-picker {
     margin-left: auto;
   }
 }
