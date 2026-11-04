@@ -8,9 +8,13 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"path/filepath"
+	"slices"
 	"strings"
 
 	"claude-switch/internal/claude"
+	"claude-switch/internal/config"
+	"claude-switch/internal/i18n"
 	"claude-switch/internal/install"
 	"claude-switch/internal/profile"
 )
@@ -18,20 +22,29 @@ import (
 // byteOrderMark is dropped from input because PowerShell adds one when piping.
 const byteOrderMark = string(rune(0xFEFF))
 
+// yesAnswers accepts English and Vietnamese ("có") answers to [y/N] prompts.
+var yesAnswers = []string{"y", "yes", "c", "co", "có"}
+
 // App runs ccs commands against injectable paths and streams.
 type App struct {
-	paths   claude.Paths
-	store   *profile.Store
-	version string
-	in      *bufio.Scanner
-	out     io.Writer
-	color   bool
+	paths      claude.Paths
+	store      *profile.Store
+	configPath string
+	version    string
+	in         *bufio.Scanner
+	out        io.Writer
+	color      bool
+	lang       i18n.Lang
+	langSource langSource
 
-	// System hooks, replaced in tests so they never spawn processes or edit the registry.
+	// System hooks, replaced in tests so they never spawn processes, edit the
+	// registry or depend on the machine's language.
 	isRunning   func(context.Context) bool
 	isInstalled func() bool
 	install     func() (install.Result, error)
 	uninstall   func() error
+	getenv      func(string) string
+	detectLang  func() i18n.Lang
 }
 
 // Main runs ccs and returns the process exit code.
@@ -39,14 +52,15 @@ func Main(args []string, version string) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
+	app, err := newDefaultApp(version)
+
 	// Explorer closes the console window as soon as ccs exits, so a
 	// double-clicked ccs pauses before exiting to let the user read the output.
 	doubleClicked := len(args) == 0 && startedByDoubleClick()
-	if doubleClicked {
-		defer waitForEnter()
+	if doubleClicked && app != nil {
+		defer app.waitForEnter()
 	}
 
-	app, err := newDefaultApp(version)
 	if err == nil {
 		if doubleClicked {
 			err = app.runDoubleClick(ctx)
@@ -55,15 +69,14 @@ func Main(args []string, version string) int {
 		}
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "ccs:", formatError(err))
+		msg := err.Error()
+		if app != nil {
+			msg = app.formatError(err)
+		}
+		fmt.Fprintln(os.Stderr, "ccs:", msg)
 		return 1
 	}
 	return 0
-}
-
-func waitForEnter() {
-	fmt.Print("\nPress Enter to close this window.")
-	_, _ = bufio.NewReader(os.Stdin).ReadString('\n')
 }
 
 func newDefaultApp(version string) (*App, error) {
@@ -76,9 +89,10 @@ func newDefaultApp(version string) (*App, error) {
 		return nil, err
 	}
 
-	return &App{
+	a := &App{
 		paths:       paths,
 		store:       store,
+		configPath:  filepath.Join(store.Root(), "config.json"),
 		version:     version,
 		in:          bufio.NewScanner(os.Stdin),
 		out:         os.Stdout,
@@ -87,19 +101,41 @@ func newDefaultApp(version string) (*App, error) {
 		isInstalled: install.IsInstalled,
 		install:     install.Install,
 		uninstall:   install.Uninstall,
-	}, nil
+		getenv:      os.Getenv,
+		detectLang:  i18n.Detect,
+	}
+
+	// A broken config file must not lock the user out; it only loses the
+	// saved language until 'ccs lang' rewrites it.
+	cfg, _ := config.Load(a.configPath)
+	a.lang, a.langSource = resolveLang(a.getenv(langEnv), cfg.Language, a.detectLang)
+	return a, nil
 }
 
-// formatError capitalizes only for display: Go error strings are lower-case by convention.
-func formatError(err error) string {
-	msg := capitalize(err.Error())
+// formatError translates the errors users can act on and capitalizes the
+// rest for display, since Go error strings are lower-case by convention.
+func (a *App) formatError(err error) string {
+	var (
+		notFound  *profile.NotFoundError
+		invalid   *profile.InvalidNameError
+		ambiguous *profile.AmbiguousNameError
+		failed    *claude.CommandError
+	)
 	switch {
 	case errors.Is(err, claude.ErrNotLoggedIn):
-		msg += "; run 'ccs login [email]' or 'ccs <name>'"
-	case errors.Is(err, profile.ErrNotFound):
-		msg += "; see 'ccs ls'"
+		return a.t(msgErrNotLoggedIn)
+	case errors.Is(err, claude.ErrCLINotFound):
+		return a.t(msgErrClaudeMissing)
+	case errors.As(err, &notFound):
+		return a.t(msgErrNoProfile, notFound.Name)
+	case errors.As(err, &invalid):
+		return a.t(msgErrInvalidName, invalid.Name)
+	case errors.As(err, &ambiguous):
+		return a.t(msgErrAmbiguous, ambiguous.Input, strings.Join(ambiguous.Matches, ", "))
+	case errors.As(err, &failed):
+		return a.t(msgErrClaudeFailed, strings.Join(failed.Args, " "), failed.Err)
 	}
-	return msg
+	return capitalize(err.Error())
 }
 
 // Run executes one ccs invocation; args excludes the program name.
@@ -127,7 +163,7 @@ func (a *App) Run(ctx context.Context, args []string) error {
 		return nil
 	}
 
-	arg, err := c.checkArgs(rest)
+	arg, err := a.checkArgs(c, rest)
 	if err != nil {
 		return err
 	}
@@ -137,10 +173,10 @@ func (a *App) Run(ctx context.Context, args []string) error {
 // runShortcut handles "ccs <name>", the short form of "ccs use <name>".
 func (a *App) runShortcut(ctx context.Context, first string, rest []string) error {
 	if strings.HasPrefix(first, "-") {
-		return fmt.Errorf("unknown flag %q; see 'ccs --help'", first)
+		return errors.New(a.t(msgErrUnknownFlag, first))
 	}
 	if len(rest) > 0 {
-		return fmt.Errorf("unknown command %q; see 'ccs --help'", first)
+		return errors.New(a.t(msgErrUnknownCommand, first))
 	}
 	return a.cmdUse(ctx, first)
 }
@@ -165,6 +201,8 @@ func (a *App) runCommand(ctx context.Context, c *command, arg string) error {
 		return a.cmdInstall()
 	case "uninstall":
 		return a.cmdUninstall()
+	case "lang":
+		return a.cmdLang(arg)
 	case "help":
 		return a.cmdHelp(arg)
 	case "version":
@@ -200,17 +238,20 @@ func (a *App) readLine(prompt string) string {
 }
 
 func (a *App) confirm(prompt string) bool {
-	answer := strings.ToLower(a.readLine(prompt))
-	return answer == "y" || answer == "yes"
+	return slices.Contains(yesAnswers, strings.ToLower(a.readLine(prompt)))
 }
 
 func (a *App) confirmDefaultYes(prompt string) bool {
 	answer := strings.ToLower(a.readLine(prompt))
-	return answer == "" || answer == "y" || answer == "yes"
+	return answer == "" || slices.Contains(yesAnswers, answer)
+}
+
+func (a *App) waitForEnter() {
+	a.readLine("\n" + a.t(msgPressEnter))
 }
 
 func (a *App) printReloadHint(ctx context.Context) {
 	if a.isRunning(ctx) {
-		a.writeln("Note: Claude Code is running. Start a new session, or run 'Developer: Reload Window' in VS Code, to use the new account.")
+		a.writeln(a.t(msgReloadHint))
 	}
 }

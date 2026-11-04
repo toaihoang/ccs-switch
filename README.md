@@ -1,5 +1,7 @@
 # ccs - Claude Code account switcher
 
+English | [Tiếng Việt](README.vi.md)
+
 `ccs` saves the logins of several Claude accounts and switches Claude Code (CLI and VS Code) between them instantly. One account is active at a time; settings, skills and memory stay shared.
 
 ## Installation
@@ -57,12 +59,24 @@ Repeat for each account.
 | `ccs logout` | Log out of the active account (`claude auth logout`) and delete its profile |
 | `ccs install` | Install or update ccs for the current user (same as double-clicking `ccs.exe`) |
 | `ccs uninstall` | Remove ccs; saved accounts are kept |
+| `ccs lang [en\|vi\|auto]` | Show or change the display language |
 | `ccs --help`, `ccs help <command>`, `ccs <command> -h` | Show general or per-command help |
 | `ccs -v`, `ccs version` | Show the version |
 
-Aliases: `list` = `ls`, `whoami` = `current`, `save` = `add`, `remove` = `rm`.
+Aliases: `list` = `ls`, `whoami` = `current`, `save` = `add`, `remove` = `rm`, `language` = `lang`.
 
 After switching, start a new Claude Code session, or run **Developer: Reload Window** in VS Code.
+
+## Language
+
+ccs speaks English and Vietnamese. It picks the language in this order:
+
+1. The `CCS_LANG` environment variable (`en` or `vi`), for one run or one machine.
+2. The choice saved with `ccs lang vi` or `ccs lang en` (stored in `~/.claude-switch/config.json`).
+3. The system language. On Windows, ccs uses Vietnamese when either the display language or the regional format is Vietnamese; on Linux it reads `LC_ALL`, `LC_MESSAGES` and `LANG`.
+4. English.
+
+Run `ccs lang` to see the current language and where it comes from, and `ccs lang auto` to follow the system again.
 
 ## How it works
 
@@ -91,10 +105,13 @@ Share `dist\windows-amd64\ccs.exe` with Windows users (`dist\windows-arm64\ccs.e
 ```
 cmd/ccs/              Entry point: main() and the version set at build time with -ldflags
 internal/
-  cli/                Command line: argument parsing, help, tables, menu and commands
+  cli/                Command line: argument parsing, help, tables, menu, commands and
+                      the English/Vietnamese message catalogs (messages_en.go, messages_vi.go)
   profile/            Profile store in ~/.claude-switch (save, load, resolve, back up)
   claude/             Claude Code login files and 'claude auth ...' calls
   install/            Per-user install: copy the executable, edit the user PATH
+  i18n/               Supported languages and system language detection
+  config/             Settings file (~/.claude-switch/config.json)
   atomicfile/         Crash-safe file writes (temporary file plus rename)
 scripts/check.ps1     gofmt -> go vet -> golangci-lint -> govulncheck -> go test -> build
 scripts/release.ps1   Release binaries for Windows and Linux with checksums
@@ -104,6 +121,8 @@ scripts/release.ps1   Release binaries for Windows and Linux with checksums
 Dependencies point one way: `cli` -> `profile` / `install` -> `claude` / `atomicfile`. Packages under `internal/` cannot be imported by other modules.
 
 To add a command, declare it in `internal/cli/commands.go` (help, argument checks and reserved names are generated from that table), implement a `cmdXxx` method in `internal/cli/actions.go`, and add a case to `runCommand` in `internal/cli/app.go`.
+
+All user-facing text goes through `a.t(msgKey, args...)`. To add a text, declare a key in `internal/cli/messages.go` and add it to both `messages_en.go` and `messages_vi.go`. `TestCatalogsAreComplete` fails if a key is missing in either language or if a translation uses different format verbs than English. Errors from lower packages are typed (`profile.NotFoundError`, `claude.CommandError`, ...) so that `formatError` can translate them.
 
 ### Conventions
 

@@ -23,8 +23,33 @@ const (
 	filePerm        = 0o600
 )
 
-// ErrNotFound means no profile matches a name.
-var ErrNotFound = errors.New("no such profile")
+// NotFoundError reports that no profile matches Name.
+type NotFoundError struct {
+	Name string
+}
+
+func (e *NotFoundError) Error() string {
+	return fmt.Sprintf("no such profile %q", e.Name)
+}
+
+// InvalidNameError reports a name that cannot be used as a profile name.
+type InvalidNameError struct {
+	Name string
+}
+
+func (e *InvalidNameError) Error() string {
+	return fmt.Sprintf("invalid name %q: use up to 64 letters, digits or . _ - @ +, not starting with -", e.Name)
+}
+
+// AmbiguousNameError reports a prefix that matches more than one profile.
+type AmbiguousNameError struct {
+	Input   string
+	Matches []string
+}
+
+func (e *AmbiguousNameError) Error() string {
+	return fmt.Sprintf("%q matches several profiles (%s); type more characters", e.Input, strings.Join(e.Matches, ", "))
+}
 
 var validName = regexp.MustCompile(`^[A-Za-z0-9._@+-]{1,64}$`)
 
@@ -63,7 +88,7 @@ func DefaultStore() (*Store, error) {
 func ValidateName(name string) error {
 	// "." and ".." would point at the store itself; a leading "-" looks like an option.
 	if !validName.MatchString(name) || strings.HasPrefix(name, "-") || strings.Trim(name, ".") == "" {
-		return fmt.Errorf("invalid name %q: use up to 64 letters, digits or . _ - @ +, not starting with -", name)
+		return &InvalidNameError{Name: name}
 	}
 	return nil
 }
@@ -98,13 +123,13 @@ func (s *Store) List() ([]Profile, error) {
 	return list, nil
 }
 
-// Load returns the saved login or an error wrapping [ErrNotFound].
+// Load returns the saved login or a [*NotFoundError].
 func (s *Store) Load(name string) (claude.Session, error) {
 	dir := s.profileDir(name)
 
 	creds, err := os.ReadFile(filepath.Join(dir, credentialsFile))
 	if errors.Is(err, fs.ErrNotExist) {
-		return claude.Session{}, fmt.Errorf("%w %q", ErrNotFound, name)
+		return claude.Session{}, &NotFoundError{Name: name}
 	}
 	if err != nil {
 		return claude.Session{}, err
@@ -179,11 +204,11 @@ func (s *Store) Resolve(input string) (string, error) {
 
 	switch len(matches) {
 	case 0:
-		return "", fmt.Errorf("%w %q", ErrNotFound, input)
+		return "", &NotFoundError{Name: input}
 	case 1:
 		return matches[0], nil
 	}
-	return "", fmt.Errorf("%q matches several profiles (%s); type more characters", input, strings.Join(matches, ", "))
+	return "", &AmbiguousNameError{Input: input, Matches: matches}
 }
 
 // BackupOnce copies the live login the first time it runs, so the original can be restored by hand.

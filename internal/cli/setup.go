@@ -2,7 +2,7 @@ package cli
 
 import (
 	"context"
-	"fmt"
+	"errors"
 
 	"claude-switch/internal/claude"
 )
@@ -16,10 +16,10 @@ func (a *App) runDoubleClick(ctx context.Context) error {
 		return a.cmdMenu(ctx)
 	}
 
-	a.writeln("Welcome to ccs, the Claude Code account switcher.")
+	a.writeln(a.t(msgWelcome))
 	a.writeln()
-	if !a.confirmDefaultYes("Install ccs for your user account? [Y/n] ") {
-		a.writeln("Canceled")
+	if !a.confirmDefaultYes(a.t(msgInstallPrompt)) {
+		a.writeln(a.t(msgCanceled))
 		return nil
 	}
 	a.writeln()
@@ -27,30 +27,31 @@ func (a *App) runDoubleClick(ctx context.Context) error {
 }
 
 func (a *App) cmdInstall() error {
-	a.writeln("Installing ccs for your user account...")
+	a.writeln(a.t(msgInstalling))
 	res, err := a.install()
 	if err != nil {
-		return fmt.Errorf("installation failed: %w", err)
+		return errors.New(a.t(msgErrInstallFailed, err))
 	}
 
-	a.writef("  Installed %s\n", res.Exe)
+	a.writeln(a.t(msgInstalledAt, res.Exe))
 	switch {
 	case res.PathChanged:
-		a.writef("  Added %s to your PATH\n", res.Dir)
+		a.writeln(a.t(msgAddedToPath, res.Dir))
 	case !res.OnPath:
-		a.writef("  Add %s to your PATH to run ccs from any terminal\n", res.Dir)
+		a.writeln(a.t(msgAddToPath, res.Dir))
 	}
 	a.writeln()
 
 	if !claude.IsCLIInstalled() {
-		a.writef("Claude Code is not installed yet. Install it first: %s\n\n", claudeCodeURL)
+		a.writeln(a.t(msgClaudeMissing, claudeCodeURL))
+		a.writeln()
 	}
 	a.offerToSaveCurrentAccount()
 
-	a.writeln("Next steps:")
-	a.writeln("  1. Open a new terminal window (PowerShell, Command Prompt or the VS Code terminal).")
-	a.writeln("  2. Run 'ccs login <email>' once for each Claude account.")
-	a.writeln("  3. Run 'ccs' at any time to switch accounts.")
+	a.writeln(a.t(msgNextSteps))
+	for _, step := range []msgKey{msgStep1, msgStep2, msgStep3, msgStep4} {
+		a.writeln(a.t(step))
+	}
 	return nil
 }
 
@@ -64,24 +65,23 @@ func (a *App) offerToSaveCurrentAccount() {
 		return
 	}
 
-	if a.confirmDefaultYes(fmt.Sprintf("Save the account you are logged in with (%s) now? [Y/n] ", acct.Email)) {
+	if a.confirmDefaultYes(a.t(msgSaveCurrentPrompt, acct.Email)) {
 		if err := a.cmdAdd(""); err != nil {
-			a.writef("Could not save it: %s\n", formatError(err))
+			a.writeln(a.t(msgCouldNotSave, a.formatError(err)))
 		}
 	}
 	a.writeln()
 }
 
 func (a *App) cmdUninstall() error {
-	prompt := fmt.Sprintf("Remove ccs from this computer? Saved accounts in %s are kept. [y/N] ", a.store.Root())
-	if !a.confirm(prompt) {
-		a.writeln("Canceled")
+	if !a.confirm(a.t(msgUninstallPrompt, a.store.Root())) {
+		a.writeln(a.t(msgCanceled))
 		return nil
 	}
 	if err := a.uninstall(); err != nil {
-		return fmt.Errorf("uninstall failed: %w", err)
+		return errors.New(a.t(msgErrUninstallFailed, err))
 	}
 
-	a.writef("ccs was removed. To delete the saved accounts as well, delete %s.\n", a.store.Root())
+	a.writeln(a.t(msgUninstalled, a.store.Root()))
 	return nil
 }

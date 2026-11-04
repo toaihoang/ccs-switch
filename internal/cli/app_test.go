@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"claude-switch/internal/claude"
+	"claude-switch/internal/i18n"
 	"claude-switch/internal/install"
 	"claude-switch/internal/profile"
 )
@@ -26,15 +27,20 @@ func newTestApp(t *testing.T, stdin string) (*App, *bytes.Buffer) {
 	}
 
 	out := &bytes.Buffer{}
+	store := profile.NewStore(filepath.Join(dir, "store"))
 	return &App{
 		paths: claude.Paths{
 			Credentials: filepath.Join(live, ".credentials.json"),
 			Config:      filepath.Join(live, ".claude.json"),
 		},
-		store:       profile.NewStore(filepath.Join(dir, "store")),
+		store:       store,
+		configPath:  filepath.Join(store.Root(), "config.json"),
 		version:     "test",
 		in:          bufio.NewScanner(strings.NewReader(stdin)),
 		out:         out,
+		lang:        i18n.English,
+		getenv:      func(string) string { return "" },
+		detectLang:  func() i18n.Lang { return i18n.English },
 		isRunning:   func(context.Context) bool { return false },
 		isInstalled: func() bool { return false },
 		install: func() (install.Result, error) {
@@ -113,7 +119,7 @@ func TestUseRefusesWhenLiveAccountIsNotSaved(t *testing.T) {
 	login(t, a, "uuid-x", "unsaved@example.com", "refX")
 
 	err := a.Run(t.Context(), []string{"alice"})
-	if err == nil || !strings.Contains(err.Error(), "is not saved") {
+	if err == nil || !strings.Contains(a.formatError(err), "is not saved") {
 		t.Fatalf("Run(alice) error = %v, want refusal for an unsaved account", err)
 	}
 	if got := liveEmail(t, a); got != "unsaved@example.com" {
@@ -158,19 +164,20 @@ func TestArgumentErrors(t *testing.T) {
 		args    []string
 		wantErr string
 	}{
-		{"missing argument", []string{"rm"}, "wrong number of arguments"},
-		{"unknown flag", []string{"--foo"}, "unknown flag"},
-		{"unknown command", []string{"foo", "bar"}, "unknown command"},
-		{"help for unknown command", []string{"help", "nope"}, "unknown command"},
-		{"unsafe email", []string{"login", "a&b@example.com"}, "invalid email"},
-		{"unknown profile", []string{"nobody"}, "no such profile"},
+		{"missing argument", []string{"rm"}, "Wrong number of arguments; usage: ccs rm <name>"},
+		{"unknown flag", []string{"--foo"}, `Unknown flag "--foo"`},
+		{"unknown command", []string{"foo", "bar"}, `Unknown command "foo"`},
+		{"help for unknown command", []string{"help", "nope"}, `Unknown command "nope"`},
+		{"unsafe email", []string{"login", "a&b@example.com"}, "Invalid email"},
+		{"unknown profile", []string{"nobody"}, `No such profile "nobody"; see 'ccs ls'`},
+		{"invalid language", []string{"lang", "fr"}, `Unknown language "fr"`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			a, _ := newTestApp(t, "")
 			err := a.Run(t.Context(), tt.args)
-			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
-				t.Errorf("Run(%q) error = %v, want it to contain %q", tt.args, err, tt.wantErr)
+			if err == nil || !strings.Contains(a.formatError(err), tt.wantErr) {
+				t.Errorf("Run(%q) error = %v, want a message containing %q", tt.args, err, tt.wantErr)
 			}
 		})
 	}
@@ -193,14 +200,15 @@ func TestHelpAndVersion(t *testing.T) {
 	out.Reset()
 	mustRun(t, a, "--help")
 	for i := range commands {
-		if c := &commands[i]; !strings.Contains(out.String(), c.Short) {
+		if c := &commands[i]; !strings.Contains(out.String(), a.t(c.Short)) {
 			t.Errorf("--help output is missing command %q", c.Name)
 		}
 	}
 }
 
 func TestFormatError(t *testing.T) {
-	got := formatError(claude.ErrNotLoggedIn)
+	a, _ := newTestApp(t, "")
+	got := a.formatError(claude.ErrNotLoggedIn)
 	if !strings.HasPrefix(got, "Not logged in") || !strings.Contains(got, "ccs login") {
 		t.Errorf("formatError(ErrNotLoggedIn) = %q, want a capitalized message with a hint", got)
 	}
@@ -219,9 +227,10 @@ func TestExpiryOf(t *testing.T) {
 		{"one day", now.AddDate(0, 0, 1), "2026-11-05 (in 1 day)"},
 		{"thirty days", now.AddDate(0, 0, 30), "2026-12-04 (in 30 days)"},
 	}
+	a, _ := newTestApp(t, "")
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := expiryOf(tt.expires, now); got != tt.want {
+			if got := a.expiryOf(tt.expires, now); got != tt.want {
 				t.Errorf("expiryOf(%v) = %q, want %q", tt.expires, got, tt.want)
 			}
 		})

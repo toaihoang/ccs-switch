@@ -15,7 +15,7 @@ import (
 func (a *App) printProfiles(list []profile.Profile, numbered bool) {
 	active := a.activeUUID()
 
-	headers := []string{"", "Profile", "Email", "Plan", "Login expires"}
+	headers := []string{"", a.t(msgColProfile), a.t(msgColEmail), a.t(msgColPlan), a.t(msgColExpires)}
 	if numbered {
 		headers = append([]string{"#"}, headers...)
 	}
@@ -27,7 +27,7 @@ func (a *App) printProfiles(list []profile.Profile, numbered bool) {
 			mark = "*"
 		}
 
-		row := []string{mark, p.Name, p.Account.Email, planOf(p), expiryOf(p.Token.RefreshExpires, time.Now())}
+		row := []string{mark, p.Name, p.Account.Email, planOf(p), a.expiryOf(p.Token.RefreshExpires, time.Now())}
 		if numbered {
 			row = append([]string{strconv.Itoa(i + 1)}, row...)
 		}
@@ -35,7 +35,7 @@ func (a *App) printProfiles(list []profile.Profile, numbered bool) {
 	}
 
 	renderTable(a.out, headers, rows)
-	a.writeln("(*) Active")
+	a.writeln(a.t(msgLegendActive))
 }
 
 // renderTable counts runes: exact for ASCII and precomposed accented text, not for wide CJK characters.
@@ -84,7 +84,7 @@ func planOf(p profile.Profile) string {
 	return capitalize(p.Token.Subscription)
 }
 
-func expiryOf(expires, now time.Time) string {
+func (a *App) expiryOf(expires, now time.Time) string {
 	if expires.IsZero() {
 		return "-"
 	}
@@ -93,19 +93,13 @@ func expiryOf(expires, now time.Time) string {
 	days := int(expires.Sub(now).Hours() / 24)
 	switch {
 	case now.After(expires):
-		return date + " (expired)"
+		return a.t(msgExpired, date)
 	case days == 0:
-		return date + " (today)"
+		return a.t(msgToday, date)
+	case days == 1:
+		return a.t(msgInOneDay, date)
 	}
-	return fmt.Sprintf("%s (in %s)", date, countNoun(days, "day"))
-}
-
-// countNoun returns, for example, "1 day" or "3 days".
-func countNoun(n int, noun string) string {
-	if n == 1 {
-		return "1 " + noun
-	}
-	return fmt.Sprintf("%d %ss", n, noun)
+	return a.t(msgInDays, date, days)
 }
 
 func capitalize(s string) string {

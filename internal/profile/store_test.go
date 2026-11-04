@@ -43,8 +43,9 @@ func TestSaveLoadRoundTrip(t *testing.T) {
 		t.Errorf("Load() = %+v, want %+v", got, want)
 	}
 
-	if _, err := s.Load("nobody"); !errors.Is(err, ErrNotFound) {
-		t.Errorf("Load(nobody) error = %v, want %v", err, ErrNotFound)
+	var notFound *NotFoundError
+	if _, err := s.Load("nobody"); !errors.As(err, &notFound) || notFound.Name != "nobody" {
+		t.Errorf("Load(nobody) error = %v, want *NotFoundError for nobody", err)
 	}
 }
 

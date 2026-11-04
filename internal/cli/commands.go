@@ -1,133 +1,137 @@
 package cli
 
 import (
-	"fmt"
+	"errors"
 	"slices"
 	"strings"
 )
 
-const (
-	groupAccounts = "ACCOUNT COMMANDS"
-	groupAuth     = "AUTHENTICATION COMMANDS"
-	groupSetup    = "SETUP COMMANDS"
-	groupOther    = "OTHER COMMANDS"
-)
-
-var groups = []string{groupAccounts, groupAuth, groupSetup, groupOther}
+var groups = []msgKey{msgGroupAccounts, msgGroupAuth, msgGroupSetup, msgGroupOther}
 
 type example struct {
 	Line    string
-	Comment string
+	Comment msgKey
 }
 
 type command struct {
-	Name     string
-	Aliases  []string
-	Args     string // "" none, "[x]" optional, "<x>" required; checkArgs relies on this.
-	Group    string
-	Short    string
-	Long     string
-	Examples []example
+	Name        string
+	Aliases     []string
+	Arg         msgKey // Placeholder shown in usage; msgNone when the command takes no argument.
+	ArgRequired bool
+	Group       msgKey
+	Short       msgKey
+	Long        msgKey
+	Examples    []example
 }
 
 var commands = []command{
 	{
-		Name:  "use",
-		Args:  "<name>",
-		Group: groupAccounts,
-		Short: "Switch to a saved account",
-		Long: "Saves the current account's latest tokens to its profile, then makes Claude Code use profile <name>.\n" +
-			"You can also run 'ccs <name>', and a unique prefix of the name is enough (case-insensitive).\n" +
-			"After switching, start a new Claude Code session or run 'Developer: Reload Window' in VS Code.",
+		Name:        "use",
+		Arg:         msgArgName,
+		ArgRequired: true,
+		Group:       msgGroupAccounts,
+		Short:       msgUseShort,
+		Long:        msgUseLong,
 		Examples: []example{
-			{"ccs use alice@example.com", "Full name"},
-			{"ccs alice", "Short form with a prefix"},
+			{"ccs use alice@example.com", msgUseExFull},
+			{"ccs alice", msgUseExPrefix},
 		},
 	},
 	{
 		Name:     "ls",
 		Aliases:  []string{"list"},
-		Group:    groupAccounts,
-		Short:    "List saved accounts",
-		Long:     "Shows a table of saved accounts with profile name, email, plan and login expiration date. * marks the active account.",
-		Examples: []example{{"ccs ls", ""}},
+		Group:    msgGroupAccounts,
+		Short:    msgLsShort,
+		Long:     msgLsLong,
+		Examples: []example{{"ccs ls", msgNone}},
 	},
 	{
 		Name:     "current",
 		Aliases:  []string{"whoami"},
-		Group:    groupAccounts,
-		Short:    "Show the active account",
-		Long:     "Prints the profile name, email and plan of the account Claude Code is logged in with.",
-		Examples: []example{{"ccs current", ""}},
+		Group:    msgGroupAccounts,
+		Short:    msgCurrentShort,
+		Long:     msgCurrentLong,
+		Examples: []example{{"ccs current", msgNone}},
 	},
 	{
 		Name:    "add",
 		Aliases: []string{"save"},
-		Args:    "[name]",
-		Group:   groupAccounts,
-		Short:   "Save the logged-in account as a profile",
-		Long:    "Saves the account Claude Code is logged in with. Without [name], the email is used as the profile name.",
+		Arg:     msgArgName,
+		Group:   msgGroupAccounts,
+		Short:   msgAddShort,
+		Long:    msgAddLong,
 		Examples: []example{
-			{"ccs add", "Profile name = email"},
-			{"ccs add work", "Custom profile name"},
+			{"ccs add", msgAddExEmail},
+			{"ccs add work", msgAddExCustom},
 		},
 	},
 	{
-		Name:     "rm",
-		Aliases:  []string{"remove"},
-		Args:     "<name>",
-		Group:    groupAccounts,
-		Short:    "Delete a saved account",
-		Long:     "Deletes a saved profile after confirmation. The account Claude Code is logged in with is not affected.",
-		Examples: []example{{"ccs rm bob", ""}},
+		Name:        "rm",
+		Aliases:     []string{"remove"},
+		Arg:         msgArgName,
+		ArgRequired: true,
+		Group:       msgGroupAccounts,
+		Short:       msgRmShort,
+		Long:        msgRmLong,
+		Examples:    []example{{"ccs rm bob", msgNone}},
 	},
 	{
-		Name:  "login",
-		Args:  "[email]",
-		Group: groupAuth,
-		Short: "Log in to a new account and save it",
-		Long: "Saves the current account, runs 'claude auth login' (opens the browser with [email] pre-filled), then saves the new account as a profile named after its email.\n" +
-			"Check the account in the browser before you click Authorize. If claude.ai is signed in to another account, open the link in a private window.",
-		Examples: []example{{"ccs login bob@example.com", ""}},
+		Name:     "login",
+		Arg:      msgArgEmail,
+		Group:    msgGroupAuth,
+		Short:    msgLoginShort,
+		Long:     msgLoginLong,
+		Examples: []example{{"ccs login bob@example.com", msgNone}},
 	},
 	{
-		Name:  "logout",
-		Group: groupAuth,
-		Short: "Log out of the active account and delete its profile",
-		Long: "Runs 'claude auth logout', then deletes the account's profile, because logging out may revoke the saved tokens.\n" +
-			"You do not need it to switch accounts; use 'ccs <name>' or 'ccs login' instead.",
-		Examples: []example{{"ccs logout", ""}},
+		Name:     "logout",
+		Group:    msgGroupAuth,
+		Short:    msgLogoutShort,
+		Long:     msgLogoutLong,
+		Examples: []example{{"ccs logout", msgNone}},
 	},
 	{
-		Name:  "install",
-		Group: groupSetup,
-		Short: "Install ccs for the current user",
-		Long: "Copies ccs to a per-user folder (%LOCALAPPDATA%\\Programs\\ccs on Windows, ~/.local/bin on Linux) and adds it to your PATH. No administrator rights are needed.\n" +
-			"Double-clicking ccs.exe does the same. Run it again to update an installed copy.",
-		Examples: []example{{"ccs install", ""}},
+		Name:     "install",
+		Group:    msgGroupSetup,
+		Short:    msgInstallShort,
+		Long:     msgInstallLong,
+		Examples: []example{{"ccs install", msgNone}},
 	},
 	{
-		Name:  "uninstall",
-		Group: groupSetup,
-		Short: "Remove ccs from this computer",
-		Long: "Removes ccs from your PATH and deletes the installed copy. Saved accounts in ~/.claude-switch are kept;\n" +
-			"delete that folder to remove them as well.",
-		Examples: []example{{"ccs uninstall", ""}},
+		Name:     "uninstall",
+		Group:    msgGroupSetup,
+		Short:    msgUninstallShort,
+		Long:     msgUninstallLong,
+		Examples: []example{{"ccs uninstall", msgNone}},
+	},
+	{
+		Name:    "lang",
+		Aliases: []string{"language"},
+		Arg:     msgArgLanguage,
+		Group:   msgGroupSetup,
+		Short:   msgLangShort,
+		Long:    msgLangLong,
+		Examples: []example{
+			{"ccs lang", msgLangExShow},
+			{"ccs lang vi", msgLangExVi},
+			{"ccs lang en", msgLangExEn},
+			{"ccs lang auto", msgLangExAuto},
+		},
 	},
 	{
 		Name:     "help",
-		Args:     "[command]",
-		Group:    groupOther,
-		Short:    "Show help for ccs or for a command",
-		Long:     "Without [command], shows the general help. With [command], shows that command's help (same as 'ccs <command> --help').",
-		Examples: []example{{"ccs help login", ""}},
+		Arg:      msgArgCommand,
+		Group:    msgGroupOther,
+		Short:    msgHelpShort,
+		Long:     msgHelpLong,
+		Examples: []example{{"ccs help login", msgNone}},
 	},
 	{
 		Name:     "version",
-		Group:    groupOther,
-		Short:    "Show the version",
-		Long:     "Prints the ccs version.",
-		Examples: []example{{"ccs version", ""}},
+		Group:    msgGroupOther,
+		Short:    msgVersionShort,
+		Long:     msgVersionLong,
+		Examples: []example{{"ccs version", msgNone}},
 	},
 }
 
@@ -146,21 +150,32 @@ func isCommandName(name string) bool {
 	return ok
 }
 
-func (c *command) usageLine() string {
-	return strings.TrimSpace("ccs " + c.Name + " " + c.Args)
+// argLabel returns, for example, "<name>" or "[email]" in the app's language.
+func (a *App) argLabel(c *command) string {
+	if c.Arg == msgNone {
+		return ""
+	}
+	if c.ArgRequired {
+		return "<" + a.t(c.Arg) + ">"
+	}
+	return "[" + a.t(c.Arg) + "]"
 }
 
-func (c *command) checkArgs(rest []string) (string, error) {
+func (a *App) usageLine(c *command) string {
+	return strings.TrimSpace("ccs " + c.Name + " " + a.argLabel(c))
+}
+
+func (a *App) checkArgs(c *command, rest []string) (string, error) {
 	minArgs, maxArgs := 0, 0
 	switch {
-	case strings.HasPrefix(c.Args, "<"):
+	case c.ArgRequired:
 		minArgs, maxArgs = 1, 1
-	case strings.HasPrefix(c.Args, "["):
+	case c.Arg != msgNone:
 		maxArgs = 1
 	}
 
 	if len(rest) < minArgs || len(rest) > maxArgs {
-		return "", fmt.Errorf("wrong number of arguments; usage: %s (see 'ccs %s --help')", c.usageLine(), c.Name)
+		return "", errors.New(a.t(msgErrWrongArgs, a.usageLine(c), c.Name))
 	}
 	if len(rest) == 1 {
 		return rest[0], nil

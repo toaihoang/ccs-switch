@@ -10,6 +10,23 @@ import (
 	"strings"
 )
 
+// ErrCLINotFound means the Claude Code CLI is not on PATH.
+var ErrCLINotFound = errors.New("'claude' not found in PATH; install the Claude Code CLI first")
+
+// CommandError reports a failed Claude Code CLI command.
+type CommandError struct {
+	Args []string
+	Err  error
+}
+
+func (e *CommandError) Error() string {
+	return fmt.Sprintf("'claude %s' failed: %v", strings.Join(e.Args, " "), e.Err)
+}
+
+func (e *CommandError) Unwrap() error {
+	return e.Err
+}
+
 // validEmail is strict because on Windows the email reaches a cmd.exe command
 // line (claude.cmd), where shell metacharacters would run commands.
 var validEmail = regexp.MustCompile(`^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$`)
@@ -45,7 +62,7 @@ func Logout(ctx context.Context) error {
 func run(ctx context.Context, args ...string) error {
 	bin, err := exec.LookPath("claude")
 	if err != nil {
-		return errors.New("'claude' not found in PATH; install the Claude Code CLI first")
+		return ErrCLINotFound
 	}
 
 	cmd := exec.CommandContext(ctx, bin, args...) //nolint:gosec // G204: args are constants or an email checked by IsValidEmail.
@@ -53,7 +70,7 @@ func run(ctx context.Context, args ...string) error {
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("'claude %s' failed: %w", strings.Join(args, " "), err)
+		return &CommandError{Args: args, Err: err}
 	}
 	return nil
 }

@@ -1,0 +1,170 @@
+package cli
+
+import (
+	"fmt"
+
+	"claude-switch/internal/i18n"
+)
+
+// msgKey identifies a user-facing text in the message catalogs.
+type msgKey int
+
+const (
+	msgNone msgKey = iota // Empty text, e.g. an example without a comment.
+
+	// General help.
+	msgHelpTitle
+	msgSecUsage
+	msgSecAliases
+	msgSecDescription
+	msgSecFlags
+	msgSecExamples
+	msgUsageMenu
+	msgUsageSwitch
+	msgUsageRun
+	msgFlagHelp
+	msgFlagVersion
+	msgExMenu
+	msgExSwitch
+	msgExLogin
+	msgExList
+	msgExLang
+	msgHelpFooter
+	msgGroupAccounts
+	msgGroupAuth
+	msgGroupSetup
+	msgGroupOther
+	msgArgName
+	msgArgEmail
+	msgArgCommand
+	msgArgArgument
+	msgArgLanguage
+
+	// Command help.
+	msgUseShort
+	msgUseLong
+	msgUseExFull
+	msgUseExPrefix
+	msgLsShort
+	msgLsLong
+	msgCurrentShort
+	msgCurrentLong
+	msgAddShort
+	msgAddLong
+	msgAddExEmail
+	msgAddExCustom
+	msgRmShort
+	msgRmLong
+	msgLoginShort
+	msgLoginLong
+	msgLogoutShort
+	msgLogoutLong
+	msgInstallShort
+	msgInstallLong
+	msgUninstallShort
+	msgUninstallLong
+	msgLangShort
+	msgLangLong
+	msgLangExShow
+	msgLangExVi
+	msgLangExEn
+	msgLangExAuto
+	msgHelpShort
+	msgHelpLong
+	msgVersionShort
+	msgVersionLong
+
+	// Command output.
+	msgAlreadyUsing
+	msgSwitched
+	msgSaved
+	msgNoAccounts
+	msgSavedAccountsOne
+	msgSavedAccountsMany
+	msgNotSaved
+	msgDeletePrompt
+	msgCanceled
+	msgDeleted
+	msgLoggedInSaved
+	msgLogoutPrompt
+	msgLogoutDeletePrompt
+	msgLoggedOut
+	msgMenuPrompt
+	msgReloadHint
+	msgColProfile
+	msgColEmail
+	msgColPlan
+	msgColExpires
+	msgLegendActive
+	msgExpired
+	msgToday
+	msgInOneDay
+	msgInDays
+
+	// Installation.
+	msgWelcome
+	msgInstallPrompt
+	msgInstalling
+	msgInstalledAt
+	msgAddedToPath
+	msgAddToPath
+	msgClaudeMissing
+	msgSaveCurrentPrompt
+	msgCouldNotSave
+	msgNextSteps
+	msgStep1
+	msgStep2
+	msgStep3
+	msgStep4
+	msgUninstallPrompt
+	msgUninstalled
+	msgPressEnter
+
+	// Language.
+	msgLangCurrent
+	msgLangSourceEnv
+	msgLangSourceConfig
+	msgLangSourceSystem
+	msgLangSet
+	msgLangAuto
+	msgLangEnvOverride
+
+	// Errors.
+	msgErrNotLoggedIn
+	msgErrNoProfile
+	msgErrInvalidName
+	msgErrAmbiguous
+	msgErrClaudeMissing
+	msgErrClaudeFailed
+	msgErrInvalidEmail
+	msgErrWrongArgs
+	msgErrUnknownFlag
+	msgErrUnknownCommand
+	msgErrNotSaved
+	msgErrAlreadySavedAs
+	msgErrProfileTaken
+	msgErrInvalidChoice
+	msgErrNameIsCommand
+	msgErrInstallFailed
+	msgErrUninstallFailed
+	msgErrInvalidLang
+
+	msgCount // Must stay last; the catalog test uses it.
+)
+
+var catalogs = map[i18n.Lang]map[msgKey]string{
+	i18n.English:    catalogEN,
+	i18n.Vietnamese: catalogVI,
+}
+
+// t returns the text for key in the app's language, falling back to English.
+func (a *App) t(key msgKey, args ...any) string {
+	text, ok := catalogs[a.lang][key]
+	if !ok {
+		text = catalogEN[key]
+	}
+	if len(args) == 0 {
+		return text
+	}
+	return fmt.Sprintf(text, args...)
+}
