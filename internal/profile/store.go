@@ -24,7 +24,7 @@ const (
 )
 
 // ErrNotFound means no profile matches a name.
-var ErrNotFound = errors.New("không có profile")
+var ErrNotFound = errors.New("no such profile")
 
 var validName = regexp.MustCompile(`^[A-Za-z0-9._@+-]{1,64}$`)
 
@@ -58,7 +58,7 @@ func DefaultStore() (*Store, error) {
 func ValidateName(name string) error {
 	// "." and ".." would point at the store itself; a leading "-" looks like an option.
 	if !validName.MatchString(name) || strings.HasPrefix(name, "-") || strings.Trim(name, ".") == "" {
-		return fmt.Errorf("tên %q không hợp lệ — chỉ dùng chữ, số, . _ - @ + (tối đa 64 ký tự, không bắt đầu bằng -)", name)
+		return fmt.Errorf("invalid name %q: use up to 64 letters, digits or . _ - @ +, not starting with -", name)
 	}
 	return nil
 }
@@ -178,7 +178,7 @@ func (s *Store) Resolve(input string) (string, error) {
 	case 1:
 		return matches[0], nil
 	}
-	return "", fmt.Errorf("%q khớp nhiều profile (%s) — gõ dài hơn", input, strings.Join(matches, ", "))
+	return "", fmt.Errorf("%q matches several profiles (%s); type more characters", input, strings.Join(matches, ", "))
 }
 
 // BackupOnce copies the live login the first time it runs, so the original can be restored by hand.

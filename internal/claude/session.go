@@ -17,7 +17,7 @@ const (
 )
 
 // ErrNotLoggedIn means Claude Code has no login on this machine.
-var ErrNotLoggedIn = errors.New("chưa đăng nhập Claude Code")
+var ErrNotLoggedIn = errors.New("not logged in to Claude Code")
 
 // Session is one Claude Code login, kept as raw JSON so unknown fields survive a rewrite.
 type Session struct {
@@ -90,7 +90,7 @@ func readConfig(path string) (map[string]json.RawMessage, error) {
 	}
 
 	if err := json.Unmarshal(data, &cfg); err != nil {
-		return nil, fmt.Errorf("%s: JSON không hợp lệ: %w", path, err)
+		return nil, fmt.Errorf("%s: invalid JSON: %w", path, err)
 	}
 	return cfg, nil
 }

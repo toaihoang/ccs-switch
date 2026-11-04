@@ -24,7 +24,7 @@ func Login(ctx context.Context, email string) error {
 	args := []string{"auth", "login"}
 	if email != "" {
 		if !IsValidEmail(email) {
-			return fmt.Errorf("email %q không hợp lệ", email)
+			return fmt.Errorf("invalid email %q", email)
 		}
 		args = append(args, "--email", email)
 	}
@@ -39,7 +39,7 @@ func Logout(ctx context.Context) error {
 func run(ctx context.Context, args ...string) error {
 	bin, err := exec.LookPath("claude")
 	if err != nil {
-		return errors.New("không tìm thấy lệnh 'claude' trong PATH — hãy cài Claude Code CLI trước")
+		return errors.New("'claude' not found in PATH; install the Claude Code CLI first")
 	}
 
 	cmd := exec.CommandContext(ctx, bin, args...) //nolint:gosec // G204: args are constants or an email checked by IsValidEmail.
@@ -47,7 +47,7 @@ func run(ctx context.Context, args ...string) error {
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("'claude %s' thất bại: %w", strings.Join(args, " "), err)
+		return fmt.Errorf("'claude %s' failed: %w", strings.Join(args, " "), err)
 	}
 	return nil
 }

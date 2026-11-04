@@ -1,125 +1,127 @@
-# ccs — chuyển tài khoản Claude Code
+# ccs - Claude Code account switcher
 
-Lưu đăng nhập của nhiều tài khoản Claude và hoán đổi tức thì cho Claude Code (CLI + VS Code). Mỗi lúc một tài khoản; settings, skills, memory dùng chung.
+`ccs` saves the logins of several Claude accounts and switches Claude Code (CLI and VS Code) between them instantly. One account is active at a time; settings, skills and memory stay shared.
 
-## Cài đặt
+## Installation
 
-Cần [Go](https://go.dev/dl/) 1.22+ (`winget install GoLang.Go`).
-
-```powershell
-cd <thư mục mã nguồn ccs>
-.\scripts\check.ps1          # kiểm tra + build ra bin\ccs.exe
-```
-
-Hoặc build tay:
+Requires [Go](https://go.dev/dl/) 1.24 or later (`winget install GoLang.Go` on Windows).
 
 ```powershell
-go build -trimpath -ldflags "-s -w -X main.version=1.2.0" -o bin\ccs.exe .\cmd\ccs
+cd <ccs source directory>
+.\scripts\check.ps1          # check, test and build bin\ccs.exe
 ```
 
-Thêm thư mục `bin` vào PATH user để gọi `ccs` từ mọi nơi. `-trimpath` để exe không chứa đường dẫn máy build.
+Or build manually:
 
-## Thêm tài khoản (làm cho từng tài khoản)
+```powershell
+go build -trimpath -ldflags "-s -w -X main.version=1.3.0" -o bin\ccs.exe .\cmd\ccs
+```
 
-**Cách nhanh:** `ccs login <email>` — mở trình duyệt (email điền sẵn), đăng nhập xong tự lưu profile tên = email. Tài khoản đang dùng được lưu lại trước khi đăng nhập.
+Add the `bin` directory to your user `PATH` to run `ccs` from anywhere. `-trimpath` keeps local build paths out of the executable.
 
-**Hoặc thủ công:**
+## Adding accounts
 
-1. Trong Claude Code: `/login` bằng tài khoản đó
-2. `ccs add` (lấy email làm tên, vd. `alice@example.com`) hoặc `ccs add <tên>` để tự đặt tên
+Repeat for each account.
 
-## Dùng
+**Quick way:** run `ccs login <email>`. It opens the browser with the email pre-filled and, after you log in, saves a profile named after the email. The account that was active before is saved first.
 
-| Lệnh | Việc làm |
+**Manual way:**
+
+1. In Claude Code, run `/login` with the account.
+2. Run `ccs add` to save it under its email (for example `alice@example.com`), or `ccs add <name>` to choose a name.
+
+## Usage
+
+| Command | Description |
 |---|---|
-| `ccs` | Menu: gõ số để chuyển, Enter để thoát |
-| `ccs alice@example.com` hoặc `ccs alice` | Chuyển ngay (gõ phần đầu tên là đủ nếu không trùng) |
-| `ccs ls` | Danh sách (`*` = đang dùng) |
-| `ccs current` | Tài khoản đang dùng |
-| `ccs rm alice` | Xóa tài khoản đã lưu |
-| `ccs login [email]` | Đăng nhập tài khoản mới qua `claude auth login`, tự lưu profile |
-| `ccs logout` | Đăng xuất tài khoản đang dùng (`claude auth logout`) và xóa profile của nó |
-| `ccs --help`, `ccs help <lệnh>`, `ccs <lệnh> -h` | Hướng dẫn chung / chi tiết từng lệnh |
-| `ccs -v`, `ccs version` | Phiên bản |
+| `ccs` | Open the menu: type a number to switch, or press Enter to quit |
+| `ccs alice@example.com` or `ccs alice` | Switch immediately (a unique prefix of the name is enough) |
+| `ccs ls` | List saved accounts (`*` marks the active one) |
+| `ccs current` | Show the active account |
+| `ccs rm alice` | Delete a saved account |
+| `ccs login [email]` | Log in to a new account through `claude auth login` and save it |
+| `ccs logout` | Log out of the active account (`claude auth logout`) and delete its profile |
+| `ccs --help`, `ccs help <command>`, `ccs <command> -h` | Show general or per-command help |
+| `ccs -v`, `ccs version` | Show the version |
 
-Bí danh: `list` = `ls`, `whoami` = `current`, `save` = `add`, `remove` = `rm`.
+Aliases: `list` = `ls`, `whoami` = `current`, `save` = `add`, `remove` = `rm`.
 
-Sau khi chuyển: mở session Claude Code mới, hoặc trong VS Code chạy **Developer: Reload Window**.
+After switching, start a new Claude Code session, or run **Developer: Reload Window** in VS Code.
 
-## Cách hoạt động
+## How it works
 
-- Đăng nhập của Claude Code gồm `~/.claude/.credentials.json` (token) và khóa `oauthAccount` trong `~/.claude.json` (email, tổ chức). Nếu đặt `CLAUDE_CONFIG_DIR` thì cả hai nằm trong thư mục đó.
-- `ccs add` sao chép hai thứ này vào `~/.claude-switch/profiles/<tên>/`.
-- `ccs <tên>` trước tiên lưu token đang dùng về profile của nó (Claude Code tự làm mới token, nên bản lưu phải được cập nhật), rồi ghi profile đích vào. Chỉ khóa `oauthAccount` của `.claude.json` bị thay; các khóa khác giữ nguyên. Mọi file được ghi atomic (file tạm + rename).
-- Lần đầu chạy, bản gốc được sao lưu vào `~/.claude-switch/backup/`.
-- `ccs login` / `ccs logout` gọi `claude auth login` / `claude auth logout` của Claude Code CLI (cần lệnh `claude` trong PATH). Trên trình duyệt, kiểm tra đúng tài khoản trước khi bấm Authorize — nếu claude.ai đang đăng nhập tài khoản khác, dán link vào cửa sổ ẩn danh.
-- Không cần `ccs logout` trước `ccs login`. Logout có thể thu hồi token nên profile của tài khoản đó bị xóa luôn; chỉ dùng khi muốn bỏ hẳn tài khoản khỏi máy.
+- A Claude Code login consists of `~/.claude/.credentials.json` (tokens) and the `oauthAccount` key in `~/.claude.json` (email, organization). If `CLAUDE_CONFIG_DIR` is set, both live in that directory instead.
+- `ccs add` copies both into `~/.claude-switch/profiles/<name>/`.
+- `ccs <name>` first saves the active tokens back to their own profile (Claude Code rotates refresh tokens, so the saved copy must stay current), then writes the target profile. Only the `oauthAccount` key of `.claude.json` is replaced; all other keys are preserved. Every file is written atomically (temporary file plus rename).
+- On first use, the original login is backed up to `~/.claude-switch/backup/`.
+- `ccs login` and `ccs logout` run `claude auth login` and `claude auth logout` from the Claude Code CLI, which must be in `PATH`. Check the account in the browser before you click **Authorize**; if claude.ai is signed in to a different account, open the link in a private window.
+- You do not need `ccs logout` before `ccs login`. Logging out may revoke the account's tokens, so `ccs logout` also deletes its profile; use it only to remove an account from the machine for good.
 
-## Phát triển
+## Development
 
-### Cấu trúc
+### Project layout
 
 ```
-cmd/ccs/              Điểm vào: main() + version (gắn lúc build bằng -ldflags)
+cmd/ccs/              Entry point: main() and the version set at build time with -ldflags
 internal/
-  cli/                Giao diện dòng lệnh: phân tích lệnh, help, bảng, menu, các lệnh
-  profile/            Kho profile trong ~/.claude-switch (lưu, đọc, tìm, sao lưu)
-  claude/             Đăng nhập Claude Code trên đĩa + gọi 'claude auth ...'
-  atomicfile/         Ghi file an toàn (file tạm + rename)
-scripts/check.ps1     gofmt -> go vet -> golangci-lint -> go test -> build
-.golangci.yml         Cấu hình lint
+  cli/                Command line: argument parsing, help, tables, menu and commands
+  profile/            Profile store in ~/.claude-switch (save, load, resolve, back up)
+  claude/             Claude Code login files and 'claude auth ...' calls
+  atomicfile/         Crash-safe file writes (temporary file plus rename)
+scripts/check.ps1     gofmt -> go vet -> golangci-lint -> govulncheck -> go test -> build
+.golangci.yml         Linter configuration
 ```
 
-Phụ thuộc một chiều: `cli` → `profile` → `claude` → `atomicfile`. Package trong `internal/` không import được từ module khác.
+Dependencies point one way: `cli` -> `profile` -> `claude` -> `atomicfile`. Packages under `internal/` cannot be imported by other modules.
 
-Thêm lệnh mới: khai báo trong `internal/cli/commands.go` (help, kiểm tra tham số và tên cấm tự sinh từ đây), viết hàm `cmdXxx` trong `internal/cli/actions.go`, nối vào `runCommand` trong `internal/cli/app.go`.
+To add a command, declare it in `internal/cli/commands.go` (help, argument checks and reserved names are generated from that table), implement a `cmdXxx` method in `internal/cli/actions.go`, and add a case to `runCommand` in `internal/cli/app.go`.
 
-### Convention
+### Conventions
 
-Code theo các chuẩn chung của cộng đồng Go:
+The code follows the common Go community guidelines:
 
 - [Effective Go](https://go.dev/doc/effective_go)
 - [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments)
 - [Google Go Style Guide](https://google.github.io/styleguide/go/)
 - [Go Doc Comments](https://go.dev/doc/comment)
 
-Tóm tắt các quy tắc chính:
+Key rules:
 
-- **Format:** `gofumpt` (chặt hơn `gofmt`) + `goimports`. Import chia 2 nhóm: thư viện chuẩn, rồi `claude-switch/...`.
-- **Doc comment:** bắt buộc cho mọi định danh **exported** và mọi package (`doc.go` cho package nhiều file). Là câu hoàn chỉnh, bắt đầu bằng chính tên đó, kết thúc bằng dấu chấm.
-- **Comment nội bộ:** chỉ viết khi nói được điều code không tự nói — *vì sao*, ràng buộc, trường hợp đặc biệt. Không diễn đạt lại tên hàm (`// hasHelpFlag reports whether args ask for help` là thừa).
-- **Lỗi:** chuỗi lỗi viết thường, không chấm câu; bọc bằng `%w`; so sánh bằng `errors.Is`; lỗi sentinel tên `ErrXxx`. Chỉ khi in ra màn hình mới viết hoa (`formatError`).
-- **Context:** hàm chạy tiến trình ngoài nhận `ctx context.Context` làm tham số đầu; Ctrl+C hủy được.
-- **Test:** dạng bảng với `t.Run`, thông báo kiểu `Hàm(input) = got, want want`, helper gọi `t.Helper()`, dùng `t.TempDir()`/`t.Context()`.
-- **Không có biến toàn cục có trạng thái:** mọi phụ thuộc đi qua struct `App`.
+- **Formatting:** `gofumpt` (a stricter `gofmt`) and `goimports`. Imports form two groups: standard library, then `claude-switch/...`.
+- **Doc comments:** required on every exported identifier and every package. They are complete sentences that start with the identifier and end with a period.
+- **Other comments:** only when they say something the code cannot: why, a constraint or an edge case. Never restate the name (`// hasHelpFlag reports whether args ask for help` adds nothing).
+- **Errors:** lower-case strings without trailing punctuation, wrapped with `%w`, compared with `errors.Is`, sentinels named `ErrXxx`. Messages are capitalized only when printed (`formatError`).
+- **Context:** functions that run external processes take `ctx context.Context` as the first parameter, so Ctrl+C cancels them.
+- **Tests:** table-driven with `t.Run`, failure messages in the form `Func(input) = got, want want`, helpers call `t.Helper()`, and tests use `t.TempDir()` and `t.Context()`.
+- **No mutable globals:** every dependency goes through the `App` struct.
 
-### Công cụ kiểm tra
+### Tools
 
-| Công cụ | Kiểm tra gì | Lệnh |
+| Tool | Checks | Command |
 |---|---|---|
-| `gofmt` / `gofumpt` / `goimports` | Format, thứ tự import | `golangci-lint fmt` |
-| `go vet` | Lỗi thường gặp (printf sai, copy lock, ...) | `go vet ./...` |
-| [golangci-lint](https://golangci-lint.run) | ~25 linter: staticcheck, revive (golint), godot, godoclint, gocritic, gosec, errorlint, errname, ... — cấu hình trong `.golangci.yml` | `golangci-lint run` |
-| [govulncheck](https://go.dev/doc/security/vuln/) | Lỗ hổng đã công bố trong std/dependency | `govulncheck ./...` |
-| `go test` | Unit + end-to-end test (thư mục tạm, không đụng đăng nhập thật) | `go test ./...` |
-| `go doc` | Xem doc comment như người dùng package thấy | `go doc -all ./internal/profile` |
+| `gofmt` / `gofumpt` / `goimports` | Formatting and import order | `golangci-lint fmt` |
+| `go vet` | Common mistakes (bad printf verbs, copied locks, ...) | `go vet ./...` |
+| [golangci-lint](https://golangci-lint.run) | About 25 linters, including staticcheck, revive (golint), godot, godoclint, gocritic, gosec, errorlint and errname; configured in `.golangci.yml` | `golangci-lint run` |
+| [govulncheck](https://go.dev/doc/security/vuln/) | Known vulnerabilities in the standard library and dependencies | `govulncheck ./...` |
+| `go test` | Unit and end-to-end tests (temporary directories only; never touches the real login) | `go test ./...` |
+| `go doc` | Doc comments as package users see them | `go doc -all ./internal/profile` |
 
 ```powershell
-go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest   # một lần
-go install golang.org/x/vuln/cmd/govulncheck@latest                        # một lần
-.\scripts\check.ps1             # chạy tất cả theo thứ tự trên rồi build
-.\scripts\check.ps1 -Fix        # tự sửa format trước
-.\scripts\check.ps1 -SkipBuild  # chỉ kiểm tra
+go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest   # once
+go install golang.org/x/vuln/cmd/govulncheck@latest                        # once
+.\scripts\check.ps1             # run every step above, then build
+.\scripts\check.ps1 -Fix        # apply formatting first
+.\scripts\check.ps1 -SkipBuild  # check only
 ```
 
-Mọi `//nolint` phải ghi rõ linter và lý do (nolintlint).
+Every `//nolint` directive must name the linter and give a reason (enforced by nolintlint).
 
-### Phát hành
+### Releasing
 
-Phiên bản lấy từ git tag: `git tag v1.3.0` rồi `.\scripts\check.ps1` → `ccs -v` in `v1.3.0`.
+The version comes from the latest git tag: run `git tag v1.4.0`, then `.\scripts\check.ps1`, and `ccs -v` prints `v1.4.0`.
 
-## Giới hạn
+## Limitations
 
-- Windows / Linux. macOS lưu token trong Keychain nên không hỗ trợ.
-- Token được lưu dạng file thường, cùng mức bảo vệ với `.credentials.json` gốc.
-- Session Claude Code đang chạy vẫn giữ token cũ trong bộ nhớ và có thể ghi lại khi làm mới — vì vậy hãy mở session mới sau khi chuyển.
+- Windows and Linux only. macOS stores the tokens in the Keychain, which ccs does not support.
+- Saved tokens are plain files with the same protection as the original `.credentials.json`.
+- A running Claude Code session keeps the previous token in memory and may write it back when it refreshes, so start a new session after switching.

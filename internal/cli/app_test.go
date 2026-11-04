@@ -103,7 +103,7 @@ func TestUseRefusesWhenLiveAccountIsNotSaved(t *testing.T) {
 	login(t, a, "uuid-x", "unsaved@example.com", "refX")
 
 	err := a.Run(t.Context(), []string{"alice"})
-	if err == nil || !strings.Contains(err.Error(), "chưa được lưu") {
+	if err == nil || !strings.Contains(err.Error(), "is not saved") {
 		t.Fatalf("Run(alice) error = %v, want refusal for an unsaved account", err)
 	}
 	if got := liveEmail(t, a); got != "unsaved@example.com" {
@@ -148,12 +148,12 @@ func TestArgumentErrors(t *testing.T) {
 		args    []string
 		wantErr string
 	}{
-		{"missing argument", []string{"rm"}, "sai cú pháp"},
-		{"unknown option", []string{"--foo"}, "tùy chọn"},
-		{"unknown command", []string{"foo", "bar"}, "không tồn tại"},
-		{"help for unknown command", []string{"help", "nope"}, "không có lệnh"},
-		{"unsafe email", []string{"login", "a&b@example.com"}, "không hợp lệ"},
-		{"unknown profile", []string{"nobody"}, "không có profile"},
+		{"missing argument", []string{"rm"}, "wrong number of arguments"},
+		{"unknown flag", []string{"--foo"}, "unknown flag"},
+		{"unknown command", []string{"foo", "bar"}, "unknown command"},
+		{"help for unknown command", []string{"help", "nope"}, "unknown command"},
+		{"unsafe email", []string{"login", "a&b@example.com"}, "invalid email"},
+		{"unknown profile", []string{"nobody"}, "no such profile"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -176,7 +176,7 @@ func TestHelpAndVersion(t *testing.T) {
 
 	out.Reset()
 	mustRun(t, a, "ls", "-h")
-	if got := out.String(); !strings.Contains(got, "BÍ DANH") || !strings.Contains(got, "list") {
+	if got := out.String(); !strings.Contains(got, "ALIASES") || !strings.Contains(got, "list") {
 		t.Errorf("ls -h output is missing the aliases:\n%s", got)
 	}
 
@@ -191,7 +191,7 @@ func TestHelpAndVersion(t *testing.T) {
 
 func TestFormatError(t *testing.T) {
 	got := formatError(claude.ErrNotLoggedIn)
-	if !strings.HasPrefix(got, "Chưa đăng nhập") || !strings.Contains(got, "ccs login") {
+	if !strings.HasPrefix(got, "Not logged in") || !strings.Contains(got, "ccs login") {
 		t.Errorf("formatError(ErrNotLoggedIn) = %q, want a capitalized message with a hint", got)
 	}
 }
@@ -204,9 +204,10 @@ func TestExpiryOf(t *testing.T) {
 		want    string
 	}{
 		{"unknown", time.Time{}, "-"},
-		{"expired", now.Add(-time.Hour), "2026-11-04 (đã hết hạn)"},
-		{"today", now.Add(time.Hour), "2026-11-04 (hôm nay)"},
-		{"in 30 days", now.AddDate(0, 0, 30), "2026-12-04 (còn 30 ngày)"},
+		{"expired", now.Add(-time.Hour), "2026-11-04 (expired)"},
+		{"today", now.Add(time.Hour), "2026-11-04 (today)"},
+		{"one day", now.AddDate(0, 0, 1), "2026-11-05 (in 1 day)"},
+		{"thirty days", now.AddDate(0, 0, 30), "2026-12-04 (in 30 days)"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

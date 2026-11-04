@@ -11,15 +11,15 @@ type helpSection struct {
 }
 
 func (a *App) printHelp() {
-	a.writeln("ccs — Chuyển nhanh giữa các tài khoản Claude Code (CLI + VS Code)")
+	a.writeln("ccs - switch Claude Code (CLI and VS Code) between saved accounts")
 	a.writeln()
 
 	sections := []helpSection{{
-		Title: "CÁCH DÙNG",
+		Title: "USAGE",
 		Pairs: [][2]string{
-			{"ccs", "Mở menu chọn tài khoản"},
-			{"ccs <tên>", "Chuyển nhanh sang tài khoản <tên>"},
-			{"ccs <lệnh> [tham số]", "Chạy một lệnh"},
+			{"ccs", "Open the account menu"},
+			{"ccs <name>", "Switch to account <name>"},
+			{"ccs <command> [argument]", "Run a command"},
 		},
 	}}
 
@@ -35,19 +35,19 @@ func (a *App) printHelp() {
 
 	sections = append(sections,
 		helpSection{
-			Title: "TÙY CHỌN",
+			Title: "FLAGS",
 			Pairs: [][2]string{
-				{"-h, --help", "Xem hướng dẫn"},
-				{"-v, --version", "Xem phiên bản"},
+				{"-h, --help", "Show help"},
+				{"-v, --version", "Show the version"},
 			},
 		},
 		helpSection{
-			Title: "VÍ DỤ",
+			Title: "EXAMPLES",
 			Pairs: [][2]string{
-				{"ccs", "Chọn tài khoản từ menu"},
-				{"ccs alice", "Chuyển sang alice@example.com"},
-				{"ccs login bob@example.com", "Đăng nhập và lưu tài khoản mới"},
-				{"ccs ls", "Xem các tài khoản đã lưu"},
+				{"ccs", "Pick an account from the menu"},
+				{"ccs alice", "Switch to alice@example.com"},
+				{"ccs login bob@example.com", "Log in and save a new account"},
+				{"ccs ls", "List saved accounts"},
 			},
 		},
 	)
@@ -62,34 +62,34 @@ func (a *App) printHelp() {
 		a.printPairs(s.Pairs, width)
 	}
 
-	a.writeln("Xem chi tiết từng lệnh: 'ccs help <lệnh>' hoặc 'ccs <lệnh> --help'.")
+	a.writeln("Run 'ccs help <command>' or 'ccs <command> --help' for details on a command.")
 }
 
 func (a *App) printCommandHelp(c *command) {
 	a.writeln(c.Short)
 	a.writeln()
 
-	a.section("CÁCH DÙNG")
+	a.section("USAGE")
 	a.writeln("  " + c.usageLine())
 	if c.Name == "use" {
-		a.writeln("  ccs <tên>")
+		a.writeln("  ccs <name>")
 	}
 	a.writeln()
 
 	if len(c.Aliases) > 0 {
-		a.section("BÍ DANH")
+		a.section("ALIASES")
 		a.writeln("  " + strings.Join(c.Aliases, ", "))
 		a.writeln()
 	}
 
-	a.section("MÔ TẢ")
+	a.section("DESCRIPTION")
 	for _, line := range strings.Split(c.Long, "\n") {
 		a.writeln("  " + line)
 	}
 	a.writeln()
 
 	if len(c.Examples) > 0 {
-		a.section("VÍ DỤ")
+		a.section("EXAMPLES")
 		pairs := make([][2]string, 0, len(c.Examples))
 		for _, ex := range c.Examples {
 			pairs = append(pairs, [2]string{ex.Line, ex.Comment})

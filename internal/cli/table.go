@@ -15,7 +15,7 @@ import (
 func (a *App) printProfiles(list []profile.Profile, numbered bool) {
 	active := a.activeUUID()
 
-	headers := []string{"", "Tên profile", "Email", "Gói", "Đăng nhập hết hạn"}
+	headers := []string{"", "Profile", "Email", "Plan", "Login expires"}
 	if numbered {
 		headers = append([]string{"#"}, headers...)
 	}
@@ -35,10 +35,10 @@ func (a *App) printProfiles(list []profile.Profile, numbered bool) {
 	}
 
 	renderTable(a.out, headers, rows)
-	a.writeln("(*) Đang dùng")
+	a.writeln("(*) Active")
 }
 
-// renderTable counts runes: exact for Vietnamese and ASCII, not for wide CJK characters.
+// renderTable counts runes: exact for ASCII and precomposed accented text, not for wide CJK characters.
 func renderTable(w io.Writer, headers []string, rows [][]string) {
 	widths := make([]int, len(headers))
 	for i, h := range headers {
@@ -93,11 +93,19 @@ func expiryOf(expires, now time.Time) string {
 	days := int(expires.Sub(now).Hours() / 24)
 	switch {
 	case now.After(expires):
-		return date + " (đã hết hạn)"
+		return date + " (expired)"
 	case days == 0:
-		return date + " (hôm nay)"
+		return date + " (today)"
 	}
-	return fmt.Sprintf("%s (còn %d ngày)", date, days)
+	return fmt.Sprintf("%s (in %s)", date, countNoun(days, "day"))
+}
+
+// countNoun returns, for example, "1 day" or "3 days".
+func countNoun(n int, noun string) string {
+	if n == 1 {
+		return "1 " + noun
+	}
+	return fmt.Sprintf("%d %ss", n, noun)
 }
 
 func capitalize(s string) string {

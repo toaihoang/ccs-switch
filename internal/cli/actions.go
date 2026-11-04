@@ -30,7 +30,7 @@ func (a *App) cmdUse(ctx context.Context, input string) error {
 		return err
 	}
 	if alreadyActive {
-		a.writef("Đang dùng %q (%s) rồi\n", name, target.AccountInfo().Email)
+		a.writef("Already using %q (%s)\n", name, target.AccountInfo().Email)
 		return nil
 	}
 
@@ -38,7 +38,7 @@ func (a *App) cmdUse(ctx context.Context, input string) error {
 		return err
 	}
 
-	a.writef("Đã chuyển sang %q (%s)\n", name, target.AccountInfo().Email)
+	a.writef("Switched to %q (%s)\n", name, target.AccountInfo().Email)
 	a.printReloadHint(ctx)
 	return nil
 }
@@ -56,7 +56,7 @@ func (a *App) syncLiveBack(target string) (bool, error) {
 	acct := live.AccountInfo()
 	owner, ok := a.store.FindByUUID(acct.UUID)
 	if !ok {
-		return false, fmt.Errorf("tài khoản đang đăng nhập (%s) chưa được lưu — chạy 'ccs add' trước để không mất đăng nhập", acct.Email)
+		return false, fmt.Errorf("the logged-in account (%s) is not saved; run 'ccs add' first so you do not lose that login", acct.Email)
 	}
 
 	saved, err := a.store.Load(owner)
@@ -85,7 +85,7 @@ func (a *App) cmdAdd(name string) error {
 		return err
 	}
 	if owner, ok := a.store.FindByUUID(acct.UUID); ok && owner != name {
-		return fmt.Errorf("tài khoản %s đã được lưu với tên %q (dùng 'ccs rm %s' nếu muốn đổi tên)", acct.Email, owner, owner)
+		return fmt.Errorf("account %s is already saved as %q (run 'ccs rm %s' to rename it)", acct.Email, owner, owner)
 	}
 
 	if err := a.store.BackupOnce(a.paths); err != nil {
@@ -95,7 +95,7 @@ func (a *App) cmdAdd(name string) error {
 		return err
 	}
 
-	a.writef("Đã lưu %q (%s)\n", name, acct.Email)
+	a.writef("Saved %q (%s)\n", name, acct.Email)
 	return nil
 }
 
@@ -105,11 +105,11 @@ func (a *App) cmdList() error {
 		return err
 	}
 	if len(list) == 0 {
-		a.writeln("Chưa có tài khoản nào. Thêm bằng 'ccs login <email>'.")
+		a.writeln("No saved accounts. Add one with 'ccs login <email>'.")
 		return nil
 	}
 
-	a.writef("Có %d tài khoản:\n", len(list))
+	a.writef("%s:\n", countNoun(len(list), "saved account"))
 	a.printProfiles(list, false)
 	return nil
 }
@@ -123,7 +123,7 @@ func (a *App) cmdCurrent() error {
 	acct := live.AccountInfo()
 	name, ok := a.store.FindByUUID(acct.UUID)
 	if !ok {
-		name = "(Chưa lưu)"
+		name = "(Not saved)"
 	}
 	a.writef("%s\t%s\t%s\n", name, acct.Email, capitalize(acct.Plan))
 	return nil
@@ -134,21 +134,21 @@ func (a *App) cmdRemove(input string) error {
 	if err != nil {
 		return err
 	}
-	if !a.confirm(fmt.Sprintf("Xóa profile %q? [y/N] ", name)) {
-		a.writeln("Đã hủy")
+	if !a.confirm(fmt.Sprintf("Delete profile %q? [y/N] ", name)) {
+		a.writeln("Canceled")
 		return nil
 	}
 	if err := a.store.Remove(name); err != nil {
 		return err
 	}
 
-	a.writef("Đã xóa %q (tài khoản đang đăng nhập không bị ảnh hưởng)\n", name)
+	a.writef("Deleted %q (the logged-in account is not affected)\n", name)
 	return nil
 }
 
 func (a *App) cmdLogin(ctx context.Context, email string) error {
 	if email != "" && !claude.IsValidEmail(email) {
-		return fmt.Errorf("email %q không hợp lệ", email)
+		return fmt.Errorf("invalid email %q", email)
 	}
 	if err := a.store.BackupOnce(a.paths); err != nil {
 		return err
@@ -168,7 +168,7 @@ func (a *App) cmdLogin(ctx context.Context, email string) error {
 		return err
 	}
 
-	a.writef("Đã đăng nhập và lưu profile %q\n", name)
+	a.writef("Logged in and saved profile %q\n", name)
 	a.printReloadHint(ctx)
 	return nil
 }
@@ -183,12 +183,12 @@ func (a *App) cmdLogout(ctx context.Context) error {
 	acct := live.AccountInfo()
 	name, saved := a.store.FindByUUID(acct.UUID)
 
-	prompt := fmt.Sprintf("Đăng xuất %s khỏi Claude Code? [y/N] ", acct.Email)
+	prompt := fmt.Sprintf("Log %s out of Claude Code? [y/N] ", acct.Email)
 	if saved {
-		prompt = fmt.Sprintf("Đăng xuất %s khỏi Claude Code và xóa profile %q? [y/N] ", acct.Email, name)
+		prompt = fmt.Sprintf("Log %s out of Claude Code and delete profile %q? [y/N] ", acct.Email, name)
 	}
 	if !a.confirm(prompt) {
-		a.writeln("Đã hủy")
+		a.writeln("Canceled")
 		return nil
 	}
 
@@ -204,7 +204,7 @@ func (a *App) cmdLogout(ctx context.Context) error {
 		}
 	}
 
-	a.writef("Đã đăng xuất %s. Dùng 'ccs <tên>' hoặc 'ccs login' để vào tài khoản khác.\n", acct.Email)
+	a.writef("Logged out %s. Run 'ccs <name>' or 'ccs login' to use another account.\n", acct.Email)
 	return nil
 }
 
@@ -222,7 +222,7 @@ func (a *App) saveLive() (string, error) {
 			return "", err
 		}
 		if _, err := a.store.Load(name); err == nil {
-			return "", fmt.Errorf("profile %q đã tồn tại nhưng thuộc tài khoản khác", name)
+			return "", fmt.Errorf("profile %q already exists for a different account", name)
 		}
 	}
 
@@ -238,20 +238,20 @@ func (a *App) cmdMenu(ctx context.Context) error {
 		return err
 	}
 	if len(list) == 0 {
-		a.writeln("Chưa có tài khoản nào. Thêm bằng 'ccs login <email>'.")
+		a.writeln("No saved accounts. Add one with 'ccs login <email>'.")
 		a.writeln()
 		a.printHelp()
 		return nil
 	}
 
 	a.printProfiles(list, true)
-	input := a.readLine("Chọn số (Enter để thoát): ")
+	input := a.readLine("Choose a number (Enter to quit): ")
 	if input == "" {
 		return nil
 	}
 	n, err := strconv.Atoi(input)
 	if err != nil || n < 1 || n > len(list) {
-		return fmt.Errorf("lựa chọn không hợp lệ: %q", input)
+		return fmt.Errorf("invalid choice %q", input)
 	}
 	return a.cmdUse(ctx, list[n-1].Name)
 }
@@ -264,7 +264,7 @@ func (a *App) cmdHelp(topic string) error {
 
 	c, ok := findCommand(topic)
 	if !ok {
-		return fmt.Errorf("không có lệnh %q — xem 'ccs --help'", topic)
+		return fmt.Errorf("unknown command %q; see 'ccs --help'", topic)
 	}
 	a.printCommandHelp(c)
 	return nil
@@ -276,7 +276,7 @@ func checkProfileName(name string) error {
 		return err
 	}
 	if isCommandName(name) {
-		return fmt.Errorf("tên %q trùng với lệnh của ccs, hãy chọn tên khác", name)
+		return fmt.Errorf("name %q is a ccs command; choose another name", name)
 	}
 	return nil
 }

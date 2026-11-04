@@ -11,7 +11,7 @@ type Paths struct {
 	Config      string
 }
 
-// DefaultPaths honours CLAUDE_CONFIG_DIR the same way Claude Code does.
+// DefaultPaths honors CLAUDE_CONFIG_DIR the same way Claude Code does.
 func DefaultPaths() (Paths, error) {
 	if dir := os.Getenv("CLAUDE_CONFIG_DIR"); dir != "" {
 		return Paths{

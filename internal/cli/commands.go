@@ -7,12 +7,12 @@ import (
 )
 
 const (
-	groupSwitch = "CHUYỂN TÀI KHOẢN"
-	groupAuth   = "ĐĂNG NHẬP"
-	groupOther  = "KHÁC"
+	groupAccounts = "ACCOUNT COMMANDS"
+	groupAuth     = "AUTHENTICATION COMMANDS"
+	groupOther    = "OTHER COMMANDS"
 )
 
-var groups = []string{groupSwitch, groupAuth, groupOther}
+var groups = []string{groupAccounts, groupAuth, groupOther}
 
 type example struct {
 	Line    string
@@ -32,84 +32,84 @@ type command struct {
 var commands = []command{
 	{
 		Name:  "use",
-		Args:  "<tên>",
-		Group: groupSwitch,
-		Short: "Chuyển sang tài khoản đã lưu",
-		Long: "Lưu token mới nhất của tài khoản đang dùng về profile của nó, rồi nạp tài khoản <tên> cho Claude Code.\n" +
-			"Có thể gõ thẳng 'ccs <tên>' và chỉ cần phần đầu tên nếu không trùng profile khác (không phân biệt hoa/thường).\n" +
-			"Sau khi chuyển: mở session Claude Code mới, hoặc chạy 'Developer: Reload Window' trong VS Code.",
+		Args:  "<name>",
+		Group: groupAccounts,
+		Short: "Switch to a saved account",
+		Long: "Saves the current account's latest tokens to its profile, then makes Claude Code use profile <name>.\n" +
+			"You can also run 'ccs <name>', and a unique prefix of the name is enough (case-insensitive).\n" +
+			"After switching, start a new Claude Code session or run 'Developer: Reload Window' in VS Code.",
 		Examples: []example{
-			{"ccs use alice@example.com", "Gõ đủ tên"},
-			{"ccs alice", "Gõ tắt, không cần chữ use"},
+			{"ccs use alice@example.com", "Full name"},
+			{"ccs alice", "Short form with a prefix"},
 		},
 	},
 	{
 		Name:     "ls",
 		Aliases:  []string{"list"},
-		Group:    groupSwitch,
-		Short:    "Liệt kê tài khoản đã lưu",
-		Long:     "Hiện bảng tài khoản đã lưu: tên profile, email, gói và ngày đăng nhập hết hạn. Dấu * là tài khoản đang dùng.",
+		Group:    groupAccounts,
+		Short:    "List saved accounts",
+		Long:     "Shows a table of saved accounts with profile name, email, plan and login expiration date. * marks the active account.",
 		Examples: []example{{"ccs ls", ""}},
 	},
 	{
 		Name:     "current",
 		Aliases:  []string{"whoami"},
-		Group:    groupSwitch,
-		Short:    "Hiện tài khoản đang dùng",
-		Long:     "In tên profile, email và gói của tài khoản Claude Code đang đăng nhập.",
+		Group:    groupAccounts,
+		Short:    "Show the active account",
+		Long:     "Prints the profile name, email and plan of the account Claude Code is logged in with.",
 		Examples: []example{{"ccs current", ""}},
 	},
 	{
 		Name:    "add",
 		Aliases: []string{"save"},
-		Args:    "[tên]",
-		Group:   groupSwitch,
-		Short:   "Lưu tài khoản đang đăng nhập thành profile",
-		Long:    "Lưu tài khoản Claude Code đang đăng nhập. Bỏ trống [tên] thì dùng email làm tên profile.",
+		Args:    "[name]",
+		Group:   groupAccounts,
+		Short:   "Save the logged-in account as a profile",
+		Long:    "Saves the account Claude Code is logged in with. Without [name], the email is used as the profile name.",
 		Examples: []example{
-			{"ccs add", "Tên profile = email"},
-			{"ccs add work", "Tự đặt tên"},
+			{"ccs add", "Profile name = email"},
+			{"ccs add work", "Custom profile name"},
 		},
 	},
 	{
 		Name:     "rm",
 		Aliases:  []string{"remove"},
-		Args:     "<tên>",
-		Group:    groupSwitch,
-		Short:    "Xóa tài khoản đã lưu",
-		Long:     "Xóa profile đã lưu (có hỏi xác nhận). Tài khoản đang đăng nhập trong Claude Code không bị ảnh hưởng.",
+		Args:     "<name>",
+		Group:    groupAccounts,
+		Short:    "Delete a saved account",
+		Long:     "Deletes a saved profile after confirmation. The account Claude Code is logged in with is not affected.",
 		Examples: []example{{"ccs rm bob", ""}},
 	},
 	{
 		Name:  "login",
 		Args:  "[email]",
 		Group: groupAuth,
-		Short: "Đăng nhập tài khoản mới và tự lưu profile",
-		Long: "Lưu tài khoản đang dùng, chạy 'claude auth login' (mở trình duyệt, điền sẵn [email]) rồi lưu tài khoản mới thành profile tên = email.\n" +
-			"Trên trình duyệt, kiểm tra đúng tài khoản trước khi bấm Authorize; nếu claude.ai đang đăng nhập tài khoản khác, dán link vào cửa sổ ẩn danh.",
+		Short: "Log in to a new account and save it",
+		Long: "Saves the current account, runs 'claude auth login' (opens the browser with [email] pre-filled), then saves the new account as a profile named after its email.\n" +
+			"Check the account in the browser before you click Authorize. If claude.ai is signed in to another account, open the link in a private window.",
 		Examples: []example{{"ccs login bob@example.com", ""}},
 	},
 	{
 		Name:  "logout",
 		Group: groupAuth,
-		Short: "Đăng xuất tài khoản đang dùng và xóa profile",
-		Long: "Chạy 'claude auth logout' rồi xóa profile của tài khoản đó, vì đăng xuất có thể thu hồi token đã lưu.\n" +
-			"Không cần dùng khi chỉ muốn đổi tài khoản — dùng 'ccs <tên>' hoặc 'ccs login'.",
+		Short: "Log out of the active account and delete its profile",
+		Long: "Runs 'claude auth logout', then deletes the account's profile, because logging out may revoke the saved tokens.\n" +
+			"You do not need it to switch accounts; use 'ccs <name>' or 'ccs login' instead.",
 		Examples: []example{{"ccs logout", ""}},
 	},
 	{
 		Name:     "help",
-		Args:     "[lệnh]",
+		Args:     "[command]",
 		Group:    groupOther,
-		Short:    "Xem hướng dẫn chung hoặc của một lệnh",
-		Long:     "Không có [lệnh]: hướng dẫn chung. Có [lệnh]: hướng dẫn chi tiết lệnh đó (tương đương 'ccs <lệnh> --help').",
+		Short:    "Show help for ccs or for a command",
+		Long:     "Without [command], shows the general help. With [command], shows that command's help (same as 'ccs <command> --help').",
 		Examples: []example{{"ccs help login", ""}},
 	},
 	{
 		Name:     "version",
 		Group:    groupOther,
-		Short:    "Xem phiên bản",
-		Long:     "In phiên bản của ccs.",
+		Short:    "Show the version",
+		Long:     "Prints the ccs version.",
 		Examples: []example{{"ccs version", ""}},
 	},
 }
@@ -143,7 +143,7 @@ func (c *command) checkArgs(rest []string) (string, error) {
 	}
 
 	if len(rest) < minArgs || len(rest) > maxArgs {
-		return "", fmt.Errorf("sai cú pháp — cách dùng: %s (xem 'ccs %s --help')", c.usageLine(), c.Name)
+		return "", fmt.Errorf("wrong number of arguments; usage: %s (see 'ccs %s --help')", c.usageLine(), c.Name)
 	}
 	if len(rest) == 1 {
 		return rest[0], nil

@@ -70,9 +70,9 @@ func formatError(err error) string {
 	msg := capitalize(err.Error())
 	switch {
 	case errors.Is(err, claude.ErrNotLoggedIn):
-		msg += " — chạy 'ccs login [email]' hoặc 'ccs <tên>'"
+		msg += "; run 'ccs login [email]' or 'ccs <name>'"
 	case errors.Is(err, profile.ErrNotFound):
-		msg += " — xem danh sách bằng 'ccs ls'"
+		msg += "; see 'ccs ls'"
 	}
 	return msg
 }
@@ -109,13 +109,13 @@ func (a *App) Run(ctx context.Context, args []string) error {
 	return a.runCommand(ctx, c, arg)
 }
 
-// runShortcut handles "ccs <tên>", the short form of "ccs use <tên>".
+// runShortcut handles "ccs <name>", the short form of "ccs use <name>".
 func (a *App) runShortcut(ctx context.Context, first string, rest []string) error {
 	if strings.HasPrefix(first, "-") {
-		return fmt.Errorf("tùy chọn %q không hợp lệ — xem 'ccs --help'", first)
+		return fmt.Errorf("unknown flag %q; see 'ccs --help'", first)
 	}
 	if len(rest) > 0 {
-		return fmt.Errorf("lệnh %q không tồn tại — xem 'ccs --help'", first)
+		return fmt.Errorf("unknown command %q; see 'ccs --help'", first)
 	}
 	return a.cmdUse(ctx, first)
 }
@@ -142,7 +142,7 @@ func (a *App) runCommand(ctx context.Context, c *command, arg string) error {
 		a.printVersion()
 		return nil
 	}
-	return fmt.Errorf("lệnh %q chưa được cài đặt", c.Name)
+	return fmt.Errorf("command %q is not implemented", c.Name)
 }
 
 func hasHelpFlag(args []string) bool {
@@ -177,6 +177,6 @@ func (a *App) confirm(prompt string) bool {
 
 func (a *App) printReloadHint(ctx context.Context) {
 	if a.isRunning(ctx) {
-		a.writeln("Lưu ý: Claude Code đang chạy — mở session mới hoặc 'Developer: Reload Window' trong VS Code để áp dụng.")
+		a.writeln("Note: Claude Code is running. Start a new session, or run 'Developer: Reload Window' in VS Code, to use the new account.")
 	}
 }

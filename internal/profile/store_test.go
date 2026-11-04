@@ -105,7 +105,7 @@ func TestValidateName(t *testing.T) {
 		{"../evil", true},
 		{`a\b`, true},
 		{"a b", true},
-		{"có-dấu", true},
+		{"café", true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
