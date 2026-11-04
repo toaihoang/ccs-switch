@@ -16,13 +16,13 @@ const (
 	filePerm        = 0o600
 )
 
-// ErrNotLoggedIn reports that Claude Code has no login on this machine.
+// ErrNotLoggedIn means Claude Code has no login on this machine.
 var ErrNotLoggedIn = errors.New("chưa đăng nhập Claude Code")
 
-// Session is one Claude Code login, kept as raw JSON.
+// Session is one Claude Code login, kept as raw JSON so unknown fields survive a rewrite.
 type Session struct {
-	Credentials []byte          // Content of .credentials.json.
-	Account     json.RawMessage // The "oauthAccount" value from .claude.json.
+	Credentials []byte
+	Account     json.RawMessage
 }
 
 // AccountInfo parses s.Account.
@@ -35,8 +35,7 @@ func (s Session) TokenInfo() Token {
 	return ParseToken(s.Credentials)
 }
 
-// ReadSession returns the login Claude Code is using now, or [ErrNotLoggedIn]
-// when either half of it is missing.
+// ReadSession returns the current login or [ErrNotLoggedIn].
 func ReadSession(p Paths) (Session, error) {
 	creds, err := os.ReadFile(p.Credentials)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -58,8 +57,7 @@ func ReadSession(p Paths) (Session, error) {
 	return Session{Credentials: creds, Account: acct}, nil
 }
 
-// WriteSession makes Claude Code use s. Only the "oauthAccount" key of
-// .claude.json is replaced; every other key is preserved.
+// WriteSession makes Claude Code use s; other keys in .claude.json are kept.
 func WriteSession(p Paths, s Session) error {
 	cfg, err := readConfig(p.Config)
 	if err != nil {
@@ -78,8 +76,8 @@ func WriteSession(p Paths, s Session) error {
 	return atomicfile.Write(p.Config, data, filePerm)
 }
 
-// readConfig keeps every value raw so unknown keys survive a rewrite. Real
-// files contain keys that differ only in case; a map keeps them apart.
+// readConfig uses a map, not a struct, because real files contain keys that
+// differ only in case and struct decoding would merge them.
 func readConfig(path string) (map[string]json.RawMessage, error) {
 	cfg := map[string]json.RawMessage{}
 
@@ -97,7 +95,7 @@ func readConfig(path string) (map[string]json.RawMessage, error) {
 	return cfg, nil
 }
 
-// encodeJSON matches Claude Code's own output: 2-space indent, no HTML escaping.
+// encodeJSON matches Claude Code's own formatting.
 func encodeJSON(v any) ([]byte, error) {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)

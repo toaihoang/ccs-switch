@@ -10,18 +10,16 @@ import (
 	"strings"
 )
 
-// validEmail is deliberately strict: on Windows the email ends up on a cmd.exe
-// command line (claude.cmd), so shell metacharacters must never get through.
+// validEmail is strict because on Windows the email reaches a cmd.exe command
+// line (claude.cmd), where shell metacharacters would run commands.
 var validEmail = regexp.MustCompile(`^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$`)
 
-// IsValidEmail reports whether s is an email address that is safe to pass to
-// the Claude Code CLI.
+// IsValidEmail reports whether s is safe to pass to the Claude Code CLI.
 func IsValidEmail(s string) bool {
 	return validEmail.MatchString(s)
 }
 
-// Login runs "claude auth login", pre-filling email when it is not empty. The
-// browser flow and all messages go through the current terminal.
+// Login runs "claude auth login" in the current terminal.
 func Login(ctx context.Context, email string) error {
 	args := []string{"auth", "login"}
 	if email != "" {

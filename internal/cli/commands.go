@@ -12,7 +12,6 @@ const (
 	groupOther  = "KHÁC"
 )
 
-// groups lists the help sections in display order.
 var groups = []string{groupSwitch, groupAuth, groupOther}
 
 type example struct {
@@ -115,7 +114,6 @@ var commands = []command{
 	},
 }
 
-// findCommand matches names and aliases.
 func findCommand(name string) (*command, bool) {
 	for i := range commands {
 		c := &commands[i]
@@ -131,12 +129,10 @@ func isCommandName(name string) bool {
 	return ok
 }
 
-// usageLine returns, for example, "ccs use <tên>".
 func (c *command) usageLine() string {
 	return strings.TrimSpace("ccs " + c.Name + " " + c.Args)
 }
 
-// checkArgs returns the single argument, or "" when there is none.
 func (c *command) checkArgs(rest []string) (string, error) {
 	minArgs, maxArgs := 0, 0
 	switch {

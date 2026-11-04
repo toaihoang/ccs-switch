@@ -11,8 +11,7 @@ const enableVirtualTerminalProcessing = 0x0004
 
 var procSetConsoleMode = syscall.NewLazyDLL("kernel32.dll").NewProc("SetConsoleMode")
 
-// enableANSI turns on escape-code support for a Windows console.
-// It returns false when f is not a console (e.g. redirected to a file).
+// enableANSI returns false when f is not a console, e.g. when output is redirected.
 func enableANSI(f *os.File) bool {
 	handle := syscall.Handle(f.Fd())
 

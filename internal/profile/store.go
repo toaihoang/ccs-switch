@@ -1,10 +1,4 @@
-// Package profile stores snapshots of Claude Code logins ("profiles") on disk.
-//
-// Layout under the store root (default ~/.claude-switch):
-//
-//	profiles/<name>/credentials.json   copy of .credentials.json
-//	profiles/<name>/account.json       copy of the "oauthAccount" value
-//	backup/                            the original login, copied once
+// Package profile stores saved Claude Code logins under ~/.claude-switch.
 package profile
 
 import (
@@ -29,28 +23,24 @@ const (
 	filePerm        = 0o600
 )
 
-// ErrNotFound is returned when no profile matches a name.
+// ErrNotFound means no profile matches a name.
 var ErrNotFound = errors.New("không có profile")
 
-// validName allows plain names and email addresses (e.g. alice@example.com).
 var validName = regexp.MustCompile(`^[A-Za-z0-9._@+-]{1,64}$`)
 
 // Profile is a saved login as shown to the user.
 type Profile struct {
-	// Name is the directory name of the profile, often the account's email.
 	Name    string
 	Account claude.Account
 	Token   claude.Token
 }
 
-// Store reads and writes profiles under one root directory.
-// The zero value is not usable; create one with [NewStore] or [DefaultStore].
+// Store reads and writes profiles; create it with [NewStore] or [DefaultStore].
 type Store struct {
 	root string
 }
 
-// NewStore returns a Store rooted at root. The directory is created on the
-// first save.
+// NewStore returns a Store rooted at root.
 func NewStore(root string) *Store {
 	return &Store{root: root}
 }
@@ -64,8 +54,7 @@ func DefaultStore() (*Store, error) {
 	return NewStore(filepath.Join(home, ".claude-switch")), nil
 }
 
-// ValidateName returns an error unless name can be used as a profile name,
-// which is also a directory name inside the store.
+// ValidateName returns an error unless name is safe to use as a directory name.
 func ValidateName(name string) error {
 	// "." and ".." would point at the store itself; a leading "-" looks like an option.
 	if !validName.MatchString(name) || strings.HasPrefix(name, "-") || strings.Trim(name, ".") == "" {
@@ -104,7 +93,7 @@ func (s *Store) List() ([]Profile, error) {
 	return list, nil
 }
 
-// Load returns the saved login of profile name.
+// Load returns the saved login or an error wrapping [ErrNotFound].
 func (s *Store) Load(name string) (claude.Session, error) {
 	dir := s.profileDir(name)
 
@@ -123,7 +112,7 @@ func (s *Store) Load(name string) (claude.Session, error) {
 	return claude.Session{Credentials: creds, Account: json.RawMessage(acct)}, nil
 }
 
-// Save stores sess as profile name, replacing any previous content.
+// Save creates or replaces profile name.
 func (s *Store) Save(name string, sess claude.Session) error {
 	if err := ValidateName(name); err != nil {
 		return err
@@ -147,7 +136,7 @@ func (s *Store) Remove(name string) error {
 	return os.RemoveAll(s.profileDir(name))
 }
 
-// FindByUUID returns the name of the profile that stores the given account.
+// FindByUUID returns the name of the profile that stores account uuid.
 func (s *Store) FindByUUID(uuid string) (string, bool) {
 	if uuid == "" {
 		return "", false
@@ -165,8 +154,7 @@ func (s *Store) FindByUUID(uuid string) (string, bool) {
 	return "", false
 }
 
-// Resolve returns the profile named input, or the only profile whose name starts
-// with input (case-insensitive), so "alice" finds "alice@example.com".
+// Resolve also accepts a unique, case-insensitive prefix: "alice" finds "alice@example.com".
 func (s *Store) Resolve(input string) (string, error) {
 	list, err := s.List()
 	if err != nil {
@@ -193,8 +181,7 @@ func (s *Store) Resolve(input string) (string, error) {
 	return "", fmt.Errorf("%q khớp nhiều profile (%s) — gõ dài hơn", input, strings.Join(matches, ", "))
 }
 
-// BackupOnce copies the live Claude Code login files the first time it is called,
-// so the original state can always be restored by hand.
+// BackupOnce copies the live login the first time it runs, so the original can be restored by hand.
 func (s *Store) BackupOnce(p claude.Paths) error {
 	dir := filepath.Join(s.root, "backup")
 	if _, err := os.Stat(dir); err == nil {

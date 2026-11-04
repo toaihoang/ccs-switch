@@ -104,12 +104,11 @@ func (a *App) printVersion() {
 
 func (a *App) section(title string) {
 	if a.color {
-		title = "\x1b[1m" + title + "\x1b[0m" // ANSI bold.
+		title = "\x1b[1m" + title + "\x1b[0m"
 	}
 	a.writeln(title)
 }
 
-// printPairs pads the left column to width so descriptions line up.
 func (a *App) printPairs(pairs [][2]string, width int) {
 	for _, p := range pairs {
 		line := "  " + p[0]
@@ -121,13 +120,11 @@ func (a *App) printPairs(pairs [][2]string, width int) {
 	a.writeln()
 }
 
-// commandLabel returns, for example, "add, save [tên]".
 func commandLabel(c *command) string {
 	names := append([]string{c.Name}, c.Aliases...)
 	return strings.TrimSpace(strings.Join(names, ", ") + " " + c.Args)
 }
 
-// labelWidth counts runes, not bytes, so Vietnamese labels align.
 func labelWidth(pairs [][2]string) int {
 	width := 0
 	for _, p := range pairs {

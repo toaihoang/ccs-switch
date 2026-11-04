@@ -12,7 +12,6 @@ import (
 	"claude-switch/internal/profile"
 )
 
-// printProfiles adds a "#" column when numbered, for the menu.
 func (a *App) printProfiles(list []profile.Profile, numbered bool) {
 	active := a.activeUUID()
 
@@ -39,8 +38,7 @@ func (a *App) printProfiles(list []profile.Profile, numbered bool) {
 	a.writeln("(*) Đang dùng")
 }
 
-// renderTable counts widths in runes. That is exact for precomposed (NFC)
-// Vietnamese and ASCII, but would misalign wide CJK characters.
+// renderTable counts runes: exact for Vietnamese and ASCII, not for wide CJK characters.
 func renderTable(w io.Writer, headers []string, rows [][]string) {
 	widths := make([]int, len(headers))
 	for i, h := range headers {
@@ -78,8 +76,7 @@ func tableRow(widths []int, cells []string) string {
 	return "│" + strings.Join(parts, "│") + "│"
 }
 
-// planOf falls back to the token's subscription type, because some accounts
-// have no planDisplayName.
+// planOf falls back to the subscription type: some accounts have no planDisplayName.
 func planOf(p profile.Profile) string {
 	if p.Account.Plan != "" {
 		return capitalize(p.Account.Plan)
@@ -87,8 +84,6 @@ func planOf(p profile.Profile) string {
 	return capitalize(p.Token.Subscription)
 }
 
-// expiryOf returns, for example, "2026-12-04 (còn 30 ngày)". It takes now as
-// a parameter so tests are deterministic.
 func expiryOf(expires, now time.Time) string {
 	if expires.IsZero() {
 		return "-"

@@ -5,14 +5,13 @@ import (
 	"path/filepath"
 )
 
-// Paths locates the two files that together hold a Claude Code login.
+// Paths locates the two files that hold a Claude Code login.
 type Paths struct {
-	Credentials string // OAuth tokens: .credentials.json.
-	Config      string // Global config whose "oauthAccount" key names the account: .claude.json.
+	Credentials string
+	Config      string
 }
 
-// DefaultPaths returns the files Claude Code uses on this machine. When
-// CLAUDE_CONFIG_DIR is set, Claude Code keeps both files in that directory.
+// DefaultPaths honours CLAUDE_CONFIG_DIR the same way Claude Code does.
 func DefaultPaths() (Paths, error) {
 	if dir := os.Getenv("CLAUDE_CONFIG_DIR"); dir != "" {
 		return Paths{

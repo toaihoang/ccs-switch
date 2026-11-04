@@ -5,22 +5,20 @@ import (
 	"time"
 )
 
-// Account is the human-readable part of an "oauthAccount" value.
+// Account is the readable part of an "oauthAccount" value.
 type Account struct {
 	UUID  string
 	Email string
 	Plan  string
 }
 
-// Token is the human-readable part of a .credentials.json file.
+// Token is the readable part of a .credentials.json file.
 type Token struct {
-	Subscription string
-	// RefreshExpires is when the refresh token stops working; zero when unknown.
+	Subscription   string
 	RefreshExpires time.Time
 }
 
-// ParseAccount extracts the fields ccs shows from a raw "oauthAccount" value.
-// Unknown or malformed input yields the zero Account.
+// ParseAccount returns the zero Account for malformed input.
 func ParseAccount(raw json.RawMessage) Account {
 	var m map[string]any
 	_ = json.Unmarshal(raw, &m)
@@ -32,8 +30,7 @@ func ParseAccount(raw json.RawMessage) Account {
 	}
 }
 
-// ParseToken extracts the fields ccs shows from a raw .credentials.json file.
-// Unknown or malformed input yields the zero Token.
+// ParseToken returns the zero Token for malformed input.
 func ParseToken(raw []byte) Token {
 	var c struct {
 		ClaudeAiOauth struct {

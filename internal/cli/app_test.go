@@ -16,7 +16,6 @@ import (
 	"claude-switch/internal/profile"
 )
 
-// newTestApp never touches the real Claude Code login.
 func newTestApp(t *testing.T, stdin string) (*App, *bytes.Buffer) {
 	t.Helper()
 	dir := t.TempDir()
@@ -39,7 +38,6 @@ func newTestApp(t *testing.T, stdin string) (*App, *bytes.Buffer) {
 	}, out
 }
 
-// login stands in for "claude auth login" and for a token refresh.
 func login(t *testing.T, a *App, uuid, email, token string) {
 	t.Helper()
 	sess := claude.Session{
@@ -138,7 +136,7 @@ func TestMenuAndRemove(t *testing.T) {
 		t.Fatalf("menu choice 1: live account = %s, want alice@example.com", got)
 	}
 
-	mustRun(t, a, "rm", "alice") // Answers "y" to the confirmation.
+	mustRun(t, a, "rm", "alice")
 	if _, err := a.store.Load("alice@example.com"); err == nil {
 		t.Error("alice@example.com still exists after rm was confirmed")
 	}

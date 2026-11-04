@@ -43,9 +43,7 @@ func (a *App) cmdUse(ctx context.Context, input string) error {
 	return nil
 }
 
-// syncLiveBack copies the live tokens into the profile that owns them before
-// a switch: Claude Code rotates refresh tokens, so the saved copy would
-// otherwise stop working. It reports whether target is already active.
+// syncLiveBack saves the live tokens first: Claude Code rotates refresh tokens, so the saved copy goes stale.
 func (a *App) syncLiveBack(target string) (bool, error) {
 	live, err := claude.ReadSession(a.paths)
 	if errors.Is(err, claude.ErrNotLoggedIn) {
@@ -73,7 +71,6 @@ func (a *App) syncLiveBack(target string) (bool, error) {
 	return owner == target, nil
 }
 
-// cmdAdd names the profile after the account's email when name is empty.
 func (a *App) cmdAdd(name string) error {
 	live, err := claude.ReadSession(a.paths)
 	if err != nil {
@@ -176,8 +173,7 @@ func (a *App) cmdLogin(ctx context.Context, email string) error {
 	return nil
 }
 
-// cmdLogout also deletes the account's profile, because logging out may
-// revoke the tokens saved in it.
+// cmdLogout also deletes the profile, because logging out may revoke its tokens.
 func (a *App) cmdLogout(ctx context.Context) error {
 	live, err := claude.ReadSession(a.paths)
 	if err != nil {
@@ -212,8 +208,6 @@ func (a *App) cmdLogout(ctx context.Context) error {
 	return nil
 }
 
-// saveLive updates the profile that owns the logged-in account, or creates
-// one named after its email, and returns the profile name.
 func (a *App) saveLive() (string, error) {
 	live, err := claude.ReadSession(a.paths)
 	if err != nil {
@@ -276,8 +270,7 @@ func (a *App) cmdHelp(topic string) error {
 	return nil
 }
 
-// checkProfileName also rejects command names, because "ccs <name>" would
-// run the command instead of switching.
+// checkProfileName rejects command names: "ccs <name>" would run the command instead.
 func checkProfileName(name string) error {
 	if err := profile.ValidateName(name); err != nil {
 		return err
@@ -288,7 +281,6 @@ func checkProfileName(name string) error {
 	return nil
 }
 
-// activeUUID returns "" when Claude Code is logged out.
 func (a *App) activeUUID() string {
 	live, err := claude.ReadSession(a.paths)
 	if err != nil {

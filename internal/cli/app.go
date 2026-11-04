@@ -17,21 +17,19 @@ import (
 // byteOrderMark is dropped from input because PowerShell adds one when piping.
 const byteOrderMark = string(rune(0xFEFF))
 
-// App holds everything a command needs, so tests can run commands against
-// temp directories and in-memory streams.
+// App runs ccs commands against injectable paths and streams.
 type App struct {
 	paths     claude.Paths
 	store     *profile.Store
 	version   string
 	in        *bufio.Scanner
 	out       io.Writer
-	color     bool                       // Bold help titles; off when output is redirected.
+	color     bool
 	isRunning func(context.Context) bool // Replaced in tests to avoid spawning tasklist.
 }
 
 // Main runs ccs and returns the process exit code.
 func Main(args []string, version string) int {
-	// Ctrl+C cancels a running "claude auth" command instead of orphaning it.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
@@ -67,8 +65,7 @@ func newDefaultApp(version string) (*App, error) {
 	}, nil
 }
 
-// formatError capitalizes the message, since Go error strings are lower-case
-// by convention, and tells the user what to do next where possible.
+// formatError capitalizes only for display: Go error strings are lower-case by convention.
 func formatError(err error) string {
 	msg := capitalize(err.Error())
 	switch {
@@ -157,8 +154,6 @@ func hasHelpFlag(args []string) bool {
 	return false
 }
 
-// writef and writeln ignore write errors: there is nothing useful to do when
-// the terminal itself fails.
 func (a *App) writef(format string, args ...any) {
 	fmt.Fprintf(a.out, format, args...)
 }
@@ -167,7 +162,6 @@ func (a *App) writeln(args ...any) {
 	fmt.Fprintln(a.out, args...)
 }
 
-// readLine returns "" at EOF, which callers treat as "cancel".
 func (a *App) readLine(prompt string) string {
 	a.writef("%s", prompt)
 	if !a.in.Scan() {
@@ -176,14 +170,11 @@ func (a *App) readLine(prompt string) string {
 	return strings.TrimSpace(strings.TrimPrefix(a.in.Text(), byteOrderMark))
 }
 
-// confirm defaults to no: anything but "y" or "yes" cancels.
 func (a *App) confirm(prompt string) bool {
 	answer := strings.ToLower(a.readLine(prompt))
 	return answer == "y" || answer == "yes"
 }
 
-// printReloadHint warns that running sessions still hold the previous
-// account's token until they restart.
 func (a *App) printReloadHint(ctx context.Context) {
 	if a.isRunning(ctx) {
 		a.writeln("Lưu ý: Claude Code đang chạy — mở session mới hoặc 'Developer: Reload Window' trong VS Code để áp dụng.")
