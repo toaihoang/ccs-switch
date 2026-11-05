@@ -55,10 +55,13 @@ const year = new Date().getFullYear();
           <a href="#download">{t.nav.download}</a>
           <a href="#faq">{t.nav.faq}</a>
         </nav>
-        <ExternalLink class="icon-link" href={repo.url} locale={lang} label={t.github.source}>
-          <GitHubIcon size={20} />
-        </ExternalLink>
-        <LanguagePicker lang={lang} />
+        <div class="header-actions">
+          <ExternalLink class="header-github" href={repo.url} locale={lang} label={t.github.source}>
+            <GitHubIcon size={18} />
+            <span class="header-github-text" aria-hidden="true">GitHub</span>
+          </ExternalLink>
+          <LanguagePicker lang={lang} />
+        </div>
       </div>
     </header>
 
