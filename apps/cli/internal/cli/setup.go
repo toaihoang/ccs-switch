@@ -9,8 +9,9 @@ import (
 
 const claudeCodeURL = "https://claude.com/claude-code"
 
-// runDoubleClick serves users who open toa.exe from File Explorer: the first
-// time it offers to install, afterward it shows the account menu.
+// runDoubleClick serves people who never open a terminal. The first time, it
+// installs toa and walks through adding accounts in the same window; after
+// that (File Explorer or the Start menu shortcut) it shows the account menu.
 func (a *App) runDoubleClick(ctx context.Context) error {
 	if a.isInstalled() {
 		return a.cmdMenu(ctx)
@@ -23,7 +24,26 @@ func (a *App) runDoubleClick(ctx context.Context) error {
 		return nil
 	}
 	a.writeln()
-	return a.cmdInstall()
+
+	if err := a.cmdInstall(); err != nil {
+		return err
+	}
+	a.addAccounts(ctx)
+	a.writeln(a.t(msgAllSet))
+	return nil
+}
+
+// runInstallCommand is "toa install" from a terminal: install, then point to
+// the commands instead of asking questions.
+func (a *App) runInstallCommand() error {
+	if err := a.cmdInstall(); err != nil {
+		return err
+	}
+	a.writeln(a.t(msgNextSteps))
+	for _, step := range []msgKey{msgStep1, msgStep2, msgStep3, msgStep4} {
+		a.writeln(a.t(step))
+	}
+	return nil
 }
 
 func (a *App) cmdInstall() error {
@@ -40,18 +60,19 @@ func (a *App) cmdInstall() error {
 	case !res.OnPath:
 		a.writeln(a.t(msgAddToPath, res.Dir))
 	}
+	if res.StartMenu {
+		a.writeln(a.t(msgAddedToStartMenu))
+	}
+	if res.AppsList {
+		a.writeln(a.t(msgAddedToApps))
+	}
 	a.writeln()
 
-	if !claude.IsCLIInstalled() {
+	if !a.hasClaudeCLI() {
 		a.writeln(a.t(msgClaudeMissing, claudeCodeURL))
 		a.writeln()
 	}
 	a.offerToSaveCurrentAccount()
-
-	a.writeln(a.t(msgNextSteps))
-	for _, step := range []msgKey{msgStep1, msgStep2, msgStep3, msgStep4} {
-		a.writeln(a.t(step))
-	}
 	return nil
 }
 
@@ -71,6 +92,40 @@ func (a *App) offerToSaveCurrentAccount() {
 		}
 	}
 	a.writeln()
+}
+
+// addAccounts offers to add accounts one after another. The first offer
+// defaults to yes, later ones to no, so pressing Enter never loops.
+func (a *App) addAccounts(ctx context.Context) {
+	if !a.hasClaudeCLI() {
+		return
+	}
+	for {
+		list, _ := a.store.List()
+		if len(list) == 0 {
+			if !a.confirmDefaultYes(a.t(msgAddFirstPrompt)) {
+				return
+			}
+		} else if !a.confirm(a.t(msgAddAnotherPrompt)) {
+			a.writeln()
+			return
+		}
+
+		if err := a.addAccountInteractive(ctx); err != nil {
+			a.writeln(a.formatError(err))
+		}
+		a.writeln()
+	}
+}
+
+// addAccountInteractive asks for an optional email and logs in through the browser.
+func (a *App) addAccountInteractive(ctx context.Context) error {
+	a.writeln(a.t(msgBrowserHint))
+	email := a.readLine(a.t(msgEmailPrompt))
+	if a.eof {
+		return nil
+	}
+	return a.cmdLogin(ctx, email)
 }
 
 func (a *App) cmdUninstall() error {

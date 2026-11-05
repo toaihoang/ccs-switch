@@ -51,6 +51,11 @@ func newTestApp(t *testing.T, stdin string) (*App, *bytes.Buffer) {
 			t.Error("uninstall called unexpectedly")
 			return nil
 		},
+		login: func(context.Context, string) error {
+			t.Error("login called unexpectedly; it would open a browser")
+			return nil
+		},
+		hasClaudeCLI: func() bool { return true },
 	}, out
 }
 

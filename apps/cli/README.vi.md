@@ -8,21 +8,16 @@
 
 Máy cần cài [Claude Code](https://claude.com/claude-code) trước. Không cần công cụ lập trình, không cần quyền quản trị.
 
-### Windows
+### Windows (không cần gõ lệnh)
 
-1. Nhận file `toa.exe` từ người chia sẻ cho bạn.
-2. Nhấp đúp vào `toa.exe`.
-   - Nếu Windows hiện **Windows protected your PC**, bấm **More info**, rồi **Run anyway**. Windows hiện thông báo này với mọi chương trình chưa được ký số.
-3. Nhấn **Enter** để cài. toa tự chép vào `%LOCALAPPDATA%\Programs\toa` và thêm thư mục đó vào `PATH`. Nếu bạn đang đăng nhập Claude Code, toa sẽ hỏi có lưu luôn tài khoản đó không.
-4. Mở một cửa sổ terminal **mới** (PowerShell, Command Prompt hoặc terminal trong VS Code) rồi chạy:
+1. **Tải về và mở** `toa.exe` bằng cách nhấp đúp.
+   Nếu Windows hiện **Windows protected your PC**, bấm **More info**, rồi **Run anyway**. Windows hiện thông báo này với mọi chương trình chưa được ký số.
+2. **Nhấn Enter** để cài, rồi trả lời các câu hỏi ngay trong cửa sổ đó:
+   - Nếu bạn đang đăng nhập Claude Code, nhấn Enter để lưu luôn tài khoản đó.
+   - Nhấn Enter để thêm tài khoản khác. Trình duyệt mở ra; đăng nhập bằng tài khoản đó, bấm **Authorize** rồi quay lại cửa sổ. Làm lại cho từng tài khoản.
+3. **Chuyển tài khoản bất cứ lúc nào:** mở **Toa** trong Start menu rồi gõ số của tài khoản muốn dùng.
 
-   ```
-   toa login ban@example.com
-   ```
-
-   Làm lại cho từng tài khoản. Từ đó trở đi, chỉ cần gõ `toa` để chuyển tài khoản.
-
-Cài xong có thể xóa file `toa.exe` vừa tải về. Muốn cập nhật, nhấp đúp file `toa.exe` mới và cài lại.
+Trình cài đặt chép toa vào `%LOCALAPPDATA%\Programs\toa`, thêm vào `PATH`, tạo lối tắt **Toa** trong Start menu và đưa toa vào **Settings > Apps**. Cài xong có thể xóa file `toa.exe` vừa tải về. Muốn cập nhật, nhấp đúp file `toa.exe` mới hơn và cài lại.
 
 ### Linux
 
@@ -33,7 +28,7 @@ chmod +x toa
 
 ### Gỡ cài đặt
 
-Chạy `toa uninstall`. Các tài khoản đã lưu vẫn nằm trong `~/.toa` (`%USERPROFILE%\.toa` trên Windows); xóa thư mục đó nếu muốn xóa cả chúng.
+Trên Windows, vào **Settings > Apps**, tìm **Toa** và bấm **Uninstall**. Ở mọi hệ điều hành, bạn cũng có thể chạy `toa uninstall`. Các tài khoản đã lưu vẫn nằm trong `~/.toa` (`%USERPROFILE%\.toa` trên Windows); xóa thư mục đó nếu muốn xóa cả chúng.
 
 ## Thêm tài khoản
 
@@ -50,7 +45,7 @@ Làm cho từng tài khoản.
 
 | Lệnh | Tác dụng |
 |---|---|
-| `toa` | Mở menu: gõ số để chuyển, nhấn Enter để thoát |
+| `toa` | Mở menu (cũng là lối tắt **Toa** trong Start menu): gõ số để chuyển, `A` để thêm tài khoản, nhấn Enter để đóng |
 | `toa alice@example.com` hoặc `toa alice` | Chuyển ngay (chỉ cần phần đầu tên nếu không trùng) |
 | `toa ls` | Liệt kê tài khoản đã lưu (`*` là tài khoản đang dùng) |
 | `toa current` | Hiện tài khoản đang dùng |

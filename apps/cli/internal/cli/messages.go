@@ -108,6 +108,13 @@ const (
 	msgInstalledAt
 	msgAddedToPath
 	msgAddToPath
+	msgAddedToStartMenu
+	msgAddedToApps
+	msgAddFirstPrompt
+	msgAddAnotherPrompt
+	msgBrowserHint
+	msgEmailPrompt
+	msgAllSet
 	msgClaudeMissing
 	msgSaveCurrentPrompt
 	msgCouldNotSave

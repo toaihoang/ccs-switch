@@ -21,6 +21,8 @@ type Result struct {
 	Exe         string
 	PathChanged bool
 	OnPath      bool
+	StartMenu   bool // A Start menu shortcut was created (Windows).
+	AppsList    bool // toa is listed in Settings > Apps (Windows).
 }
 
 // Dir returns the per-user install directory.
@@ -41,9 +43,10 @@ func IsInstalled() bool {
 	return samePath(src, filepath.Join(dir, exeName))
 }
 
-// Install copies the running executable into [Dir] and adds [Dir] to the user PATH.
-// Running it again updates the installed copy.
-func Install() (Result, error) {
+// Install copies the running executable into [Dir], adds [Dir] to the user
+// PATH and, on Windows, adds a Start menu shortcut and a Settings > Apps entry
+// showing version. Running it again updates the installed copy.
+func Install(version string) (Result, error) {
 	src, err := currentExe()
 	if err != nil {
 		return Result{}, err
@@ -67,13 +70,20 @@ func Install() (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	return Result{Dir: dir, Exe: dst, PathChanged: changed, OnPath: changed || onPath(dir)}, nil
+
+	res := Result{Dir: dir, Exe: dst, PathChanged: changed, OnPath: changed || onPath(dir)}
+	res.StartMenu, res.AppsList = integrateWithDesktop(dir, dst, version)
+	return res, nil
 }
 
-// Uninstall removes [Dir] from the user PATH and deletes the installed executable.
+// Uninstall undoes [Install]: shortcut, Settings > Apps entry, PATH entry and
+// the installed executable.
 func Uninstall() error {
 	dir, err := Dir()
 	if err != nil {
+		return err
+	}
+	if err := removeDesktopIntegration(); err != nil {
 		return err
 	}
 	if err := removeFromUserPath(dir); err != nil {

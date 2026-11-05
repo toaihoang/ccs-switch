@@ -36,15 +36,18 @@ type App struct {
 	color      bool
 	lang       i18n.Lang
 	langSource langSource
+	eof        bool // Input is exhausted; prompts then mean "no".
 
-	// System hooks, replaced in tests so they never spawn processes, edit the
-	// registry or depend on the machine's language.
-	isRunning   func(context.Context) bool
-	isInstalled func() bool
-	install     func() (install.Result, error)
-	uninstall   func() error
-	getenv      func(string) string
-	detectLang  func() i18n.Lang
+	// System hooks, replaced in tests so they never spawn processes, open a
+	// browser, edit the registry or depend on the machine's language.
+	isRunning    func(context.Context) bool
+	isInstalled  func() bool
+	install      func() (install.Result, error)
+	uninstall    func() error
+	login        func(ctx context.Context, email string) error
+	hasClaudeCLI func() bool
+	getenv       func(string) string
+	detectLang   func() i18n.Lang
 }
 
 // Main runs toa and returns the process exit code.
@@ -54,10 +57,12 @@ func Main(args []string, version string) int {
 
 	app, err := newDefaultApp(version)
 
-	// Explorer closes the console window as soon as toa exits, so a
-	// double-clicked toa pauses before exiting to let the user read the output.
-	doubleClicked := len(args) == 0 && startedByDoubleClick()
-	if doubleClicked && app != nil {
+	// A console that toa owns alone (File Explorer, the Start menu shortcut or
+	// "Uninstall" in Settings) closes as soon as toa exits, so pause first to
+	// let the user read the output.
+	ownConsole := startedByDoubleClick()
+	doubleClicked := len(args) == 0 && ownConsole
+	if ownConsole && app != nil {
 		defer app.waitForEnter()
 	}
 
@@ -90,19 +95,21 @@ func newDefaultApp(version string) (*App, error) {
 	}
 
 	a := &App{
-		paths:       paths,
-		store:       store,
-		configPath:  filepath.Join(store.Root(), "config.json"),
-		version:     version,
-		in:          bufio.NewScanner(os.Stdin),
-		out:         os.Stdout,
-		color:       os.Getenv("NO_COLOR") == "" && enableANSI(os.Stdout),
-		isRunning:   claude.IsRunning,
-		isInstalled: install.IsInstalled,
-		install:     install.Install,
-		uninstall:   install.Uninstall,
-		getenv:      os.Getenv,
-		detectLang:  i18n.Detect,
+		paths:        paths,
+		store:        store,
+		configPath:   filepath.Join(store.Root(), "config.json"),
+		version:      version,
+		in:           bufio.NewScanner(os.Stdin),
+		out:          os.Stdout,
+		color:        os.Getenv("NO_COLOR") == "" && enableANSI(os.Stdout),
+		isRunning:    claude.IsRunning,
+		isInstalled:  install.IsInstalled,
+		install:      func() (install.Result, error) { return install.Install(version) },
+		uninstall:    install.Uninstall,
+		login:        claude.Login,
+		hasClaudeCLI: claude.IsCLIInstalled,
+		getenv:       os.Getenv,
+		detectLang:   i18n.Detect,
 	}
 
 	// A broken config file must not lock the user out; it only loses the
@@ -198,7 +205,7 @@ func (a *App) runCommand(ctx context.Context, c *command, arg string) error {
 	case "logout":
 		return a.cmdLogout(ctx)
 	case "install":
-		return a.cmdInstall()
+		return a.runInstallCommand()
 	case "uninstall":
 		return a.cmdUninstall()
 	case "lang":
@@ -232,6 +239,7 @@ func (a *App) writeln(args ...any) {
 func (a *App) readLine(prompt string) string {
 	a.writef("%s", prompt)
 	if !a.in.Scan() {
+		a.eof = true
 		return ""
 	}
 	return strings.TrimSpace(strings.TrimPrefix(a.in.Text(), byteOrderMark))
@@ -241,8 +249,13 @@ func (a *App) confirm(prompt string) bool {
 	return slices.Contains(yesAnswers, strings.ToLower(a.readLine(prompt)))
 }
 
+// confirmDefaultYes treats Enter as yes but end of input as no, so closed or
+// piped input can never loop through a "yes" prompt.
 func (a *App) confirmDefaultYes(prompt string) bool {
 	answer := strings.ToLower(a.readLine(prompt))
+	if a.eof {
+		return false
+	}
 	return answer == "" || slices.Contains(yesAnswers, answer)
 }
 

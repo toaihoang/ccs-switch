@@ -108,15 +108,24 @@ export const ui: Record<Lang, Content> = {
       ],
     },
     steps: {
-      heading: 'Get started in three steps',
+      heading: 'Get started in three steps, no commands needed',
       items: [
-        { title: 'Install', text: 'Double-click `toa.exe` and press Enter. toa adds itself to your PATH.' },
-        { title: 'Add your accounts', text: 'Open a new terminal and run `toa login you@example.com` once for each account.' },
-        { title: 'Switch', text: 'Run `toa` to pick from a menu, or `toa <name>` to switch directly.' },
+        {
+          title: 'Download and open',
+          text: 'Download `toa.exe` and double-click it. If Windows shows "Windows protected your PC", click More info, then Run anyway.',
+        },
+        {
+          title: 'Press Enter and sign in',
+          text: 'Press Enter to install. toa then opens your browser so you can sign in to each Claude account you use.',
+        },
+        {
+          title: 'Switch any time',
+          text: 'Open Toa from the Start menu and type the number of the account you want. Prefer the terminal? Run `toa`.',
+        },
       ],
     },
     commands: {
-      heading: 'Everyday commands',
+      heading: 'For terminal users',
       rows: [
         ['toa', 'Open the account menu'],
         ['toa alice', 'Switch to the account whose name starts with "alice"'],
@@ -146,6 +155,10 @@ export const ui: Record<Lang, Content> = {
           text: 'Yes. Windows shows it for any program that is not code-signed. Click More info, then Run anyway. You can verify the file against the published SHA-256 checksums.',
         },
         {
+          title: 'Is it safe?',
+          text: 'toa needs no administrator rights and only changes files in your own user folders. It never sends your logins anywhere: it copies local files and runs the official Claude Code sign-in. The source code is public on GitHub.',
+        },
+        {
           title: 'Do I need to restart Claude Code after switching?',
           text: 'Start a new Claude Code session, or run Developer: Reload Window in VS Code. Sessions that are already running keep the previous account until then.',
         },
@@ -159,7 +172,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'How do I uninstall it?',
-          text: 'Run `toa uninstall`. Your saved accounts stay until you delete the `.toa` folder.',
+          text: 'Open Settings > Apps, find Toa and click Uninstall, like any other app. Your saved accounts stay until you delete the `.toa` folder.',
         },
       ],
     },
@@ -233,15 +246,24 @@ export const ui: Record<Lang, Content> = {
       ],
     },
     steps: {
-      heading: 'Bắt đầu với ba bước',
+      heading: 'Bắt đầu với ba bước, không cần gõ lệnh',
       items: [
-        { title: 'Cài đặt', text: 'Nhấp đúp `toa.exe` và nhấn Enter. toa tự thêm vào PATH.' },
-        { title: 'Thêm tài khoản', text: 'Mở terminal mới và chạy `toa login ban@example.com` một lần cho mỗi tài khoản.' },
-        { title: 'Chuyển tài khoản', text: 'Chạy `toa` để chọn từ menu, hoặc `toa <tên>` để chuyển ngay.' },
+        {
+          title: 'Tải về và mở',
+          text: 'Tải `toa.exe` rồi nhấp đúp. Nếu Windows hiện "Windows protected your PC", bấm More info, rồi Run anyway.',
+        },
+        {
+          title: 'Nhấn Enter và đăng nhập',
+          text: 'Nhấn Enter để cài. Sau đó toa mở trình duyệt để bạn đăng nhập từng tài khoản Claude đang dùng.',
+        },
+        {
+          title: 'Chuyển bất cứ lúc nào',
+          text: 'Mở Toa trong Start menu rồi gõ số của tài khoản muốn dùng. Quen dùng terminal? Chạy `toa`.',
+        },
       ],
     },
     commands: {
-      heading: 'Các lệnh hay dùng',
+      heading: 'Dành cho người dùng terminal',
       rows: [
         ['toa', 'Mở menu chọn tài khoản'],
         ['toa alice', 'Chuyển sang tài khoản có tên bắt đầu bằng "alice"'],
@@ -271,6 +293,10 @@ export const ui: Record<Lang, Content> = {
           text: 'Không sao. Windows hiện thông báo này với mọi chương trình chưa được ký số. Bấm More info, rồi Run anyway. Bạn có thể đối chiếu file với mã kiểm tra SHA-256 được công bố.',
         },
         {
+          title: 'Có an toàn không?',
+          text: 'toa không cần quyền quản trị và chỉ thay đổi file trong thư mục của chính bạn. toa không gửi thông tin đăng nhập đi đâu cả: nó chỉ chép file trên máy và dùng cách đăng nhập chính thức của Claude Code. Mã nguồn công khai trên GitHub.',
+        },
+        {
           title: 'Chuyển tài khoản xong có phải khởi động lại Claude Code không?',
           text: 'Hãy mở session Claude Code mới, hoặc chạy Developer: Reload Window trong VS Code. Các session đang chạy vẫn giữ tài khoản cũ cho tới lúc đó.',
         },
@@ -284,7 +310,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Gỡ cài đặt thế nào?',
-          text: 'Chạy `toa uninstall`. Các tài khoản đã lưu vẫn còn cho tới khi bạn xóa thư mục `.toa`.',
+          text: 'Vào Settings > Apps, tìm Toa và bấm Uninstall như mọi ứng dụng khác. Các tài khoản đã lưu vẫn còn cho tới khi bạn xóa thư mục `.toa`.',
         },
       ],
     },

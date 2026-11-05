@@ -8,21 +8,16 @@ English | [Tiếng Việt](README.vi.md)
 
 You need [Claude Code](https://claude.com/claude-code) installed first. No programming tools and no administrator rights are required.
 
-### Windows
+### Windows (no commands needed)
 
-1. Get the file `toa.exe` from the person who shared it with you.
-2. Double-click `toa.exe`.
-   - If Windows shows **Windows protected your PC**, click **More info**, then **Run anyway**. Windows shows this for any program that is not code-signed.
-3. Press **Enter** to install. toa copies itself to `%LOCALAPPDATA%\Programs\toa` and adds that folder to your `PATH`. If you are logged in to Claude Code, it also offers to save that account.
-4. Open a **new** terminal window (PowerShell, Command Prompt or the VS Code terminal) and run:
+1. **Download and open** `toa.exe` by double-clicking it.
+   If Windows shows **Windows protected your PC**, click **More info**, then **Run anyway**. Windows shows this for any program that is not code-signed.
+2. **Press Enter** to install, then follow the questions in the same window:
+   - If you are already logged in to Claude Code, press Enter to save that account.
+   - Press Enter to add another account. Your browser opens; sign in with that account, click **Authorize** and come back to the window. Repeat for each account.
+3. **Switch any time:** open **Toa** from the Start menu and type the number of the account you want.
 
-   ```
-   toa login you@example.com
-   ```
-
-   Repeat for each account. From then on, run `toa` to switch.
-
-You can delete the downloaded `toa.exe` after installing. To update, double-click the new `toa.exe` and install again.
+The installer copies toa to `%LOCALAPPDATA%\Programs\toa`, adds it to your `PATH`, creates the **Toa** Start menu shortcut and lists toa in **Settings > Apps**. You can delete the downloaded `toa.exe` afterwards. To update, double-click a newer `toa.exe` and install again.
 
 ### Linux
 
@@ -33,7 +28,7 @@ chmod +x toa
 
 ### Uninstalling
 
-Run `toa uninstall`. Your saved accounts stay in `~/.toa` (`%USERPROFILE%\.toa` on Windows); delete that folder to remove them as well.
+On Windows, open **Settings > Apps**, find **Toa** and click **Uninstall**. Anywhere, you can also run `toa uninstall`. Your saved accounts stay in `~/.toa` (`%USERPROFILE%\.toa` on Windows); delete that folder to remove them as well.
 
 ## Adding accounts
 
@@ -50,7 +45,7 @@ Repeat for each account.
 
 | Command | Description |
 |---|---|
-| `toa` | Open the menu: type a number to switch, or press Enter to quit |
+| `toa` | Open the menu (also the **Toa** Start menu shortcut): type a number to switch, `A` to add an account, or press Enter to close |
 | `toa alice@example.com` or `toa alice` | Switch immediately (a unique prefix of the name is enough) |
 | `toa ls` | List saved accounts (`*` marks the active one) |
 | `toa current` | Show the active account |

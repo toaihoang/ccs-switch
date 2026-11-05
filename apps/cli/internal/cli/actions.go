@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"strconv"
+	"strings"
 
 	"toa/internal/claude"
 	"toa/internal/profile"
@@ -162,7 +163,7 @@ func (a *App) cmdLogin(ctx context.Context, email string) error {
 		return err
 	}
 
-	if err := claude.Login(ctx, email); err != nil {
+	if err := a.login(ctx, email); err != nil {
 		return err
 	}
 
@@ -242,15 +243,19 @@ func (a *App) cmdMenu(ctx context.Context) error {
 	}
 	if len(list) == 0 {
 		a.writeln(a.t(msgNoAccounts))
-		a.writeln()
-		a.printHelp()
+		if a.hasClaudeCLI() && a.confirmDefaultYes(a.t(msgAddFirstPrompt)) {
+			return a.addAccountInteractive(ctx)
+		}
 		return nil
 	}
 
 	a.printProfiles(list, true)
-	input := a.readLine(a.t(msgMenuPrompt))
-	if input == "" {
+	input := strings.ToLower(a.readLine(a.t(msgMenuPrompt)))
+	switch input {
+	case "":
 		return nil
+	case "a", "+":
+		return a.addAccountInteractive(ctx)
 	}
 	n, err := strconv.Atoi(input)
 	if err != nil || n < 1 || n > len(list) {
