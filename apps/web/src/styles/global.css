@@ -950,10 +950,6 @@ details p {
   word-break: break-all;
 }
 
-.footer-author strong {
-  color: var(--text);
-}
-
 .footer-bottom {
   display: flex;
   flex-wrap: wrap;

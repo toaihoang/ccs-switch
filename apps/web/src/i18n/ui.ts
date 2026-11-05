@@ -1,6 +1,7 @@
 export const languages = { en: 'English', vi: 'Tiếng Việt' } as const;
 
-export const author = { name: 'ToaiHV', email: 'toaihv.tech@gmail.com' } as const;
+/** Inbox for questions, bug reports and feedback, shown in the footer. */
+export const contactEmail = 'toaswitch.app@gmail.com';
 
 /** Copyright holder shown in the footer; must match LICENSE. */
 export const copyrightHolder = 'TH Technology';
@@ -65,7 +66,6 @@ export interface Content {
     resources: string;
     contact: string;
     contactText: string;
-    builtBy: string;
     checksums: string;
     licenseLink: string;
     licensed: string;
@@ -217,7 +217,6 @@ export const ui: Record<Lang, Content> = {
       resources: 'Resources',
       contact: 'Contact',
       contactText: 'Questions, bug reports or feedback:',
-      builtBy: 'Built by',
       checksums: 'SHA-256 checksums',
       licenseLink: 'License (MIT)',
       licensed: 'Released under the MIT License.',
@@ -372,7 +371,6 @@ export const ui: Record<Lang, Content> = {
       resources: 'Tài nguyên',
       contact: 'Liên hệ',
       contactText: 'Câu hỏi, báo lỗi hoặc góp ý:',
-      builtBy: 'Phát triển bởi',
       checksums: 'Mã kiểm tra SHA-256',
       licenseLink: 'Giấy phép (MIT)',
       licensed: 'Phát hành theo giấy phép MIT.',

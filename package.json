@@ -3,7 +3,7 @@
   "private": true,
   "description": "toa - Claude Code account switcher: CLI (Go) and landing page (Astro)",
   "license": "MIT",
-  "author": "ToaiHV <toaihv.tech@gmail.com>",
+  "author": "TH Technology <toaswitch.app@gmail.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/toaihoang/ccs-switch.git"

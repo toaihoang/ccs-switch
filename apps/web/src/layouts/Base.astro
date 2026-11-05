@@ -5,7 +5,7 @@ import ExternalLink from '../components/ExternalLink.astro';
 import GitHubIcon from '../components/GitHubIcon.astro';
 import LanguagePicker from '../components/LanguagePicker.astro';
 import release from '../data/release.json';
-import { author, copyrightHolder, homePath, languages, repo, showSource, ui, type Lang } from '../i18n/ui';
+import { contactEmail, copyrightHolder, homePath, languages, repo, showSource, ui, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -25,7 +25,7 @@ const year = new Date().getFullYear();
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{t.meta.title}</title>
     <meta name="description" content={t.meta.description} />
-    <meta name="author" content={author.name} />
+    <meta name="author" content={copyrightHolder} />
     <link rel="canonical" href={canonical} />
     {Object.keys(languages).map((l) => <link rel="alternate" hreflang={l} href={new URL(homePath(l as Lang), Astro.site)} />)}
     <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site)} />
@@ -116,7 +116,7 @@ const year = new Date().getFullYear();
           <h2>{t.footer.contact}</h2>
           <p>{t.footer.contactText}</p>
           <p>
-            <a class="footer-email" href={`mailto:${author.email}?subject=toa`}>{author.email}</a>
+            <a class="footer-email" href={`mailto:${contactEmail}?subject=toa`}>{contactEmail}</a>
           </p>
           {
             showSource && (
@@ -125,7 +125,6 @@ const year = new Date().getFullYear();
               </p>
             )
           }
-          <p class="footer-author">{t.footer.builtBy} <strong>{author.name}</strong></p>
         </div>
       </div>
 
