@@ -8,7 +8,7 @@ import (
 	"io/fs"
 	"os"
 
-	"claude-switch/internal/atomicfile"
+	"toa/internal/atomicfile"
 )
 
 const (

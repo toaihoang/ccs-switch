@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 
-	"claude-switch/internal/claude"
+	"toa/internal/claude"
 )
 
 func testSession(uuid, email string) claude.Session {
@@ -88,6 +90,50 @@ func TestFindByUUIDAndRemove(t *testing.T) {
 	if _, ok := s.FindByUUID("B"); ok {
 		t.Error("FindByUUID(B) found a profile after Remove")
 	}
+}
+
+func TestMigrateLegacyRoot(t *testing.T) {
+	t.Run("moves the old store", func(t *testing.T) {
+		dir := t.TempDir()
+		legacy, root := filepath.Join(dir, ".claude-switch"), filepath.Join(dir, ".toa")
+		if err := NewStore(legacy).Save("alice@example.com", testSession("A", "alice@example.com")); err != nil {
+			t.Fatal(err)
+		}
+
+		if err := migrateLegacyRoot(legacy, root); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := NewStore(root).Load("alice@example.com"); err != nil {
+			t.Errorf("profile missing after migration: %v", err)
+		}
+		if _, err := os.Stat(legacy); !os.IsNotExist(err) {
+			t.Errorf("legacy store still exists (err = %v)", err)
+		}
+	})
+
+	t.Run("leaves both stores when the new one exists", func(t *testing.T) {
+		dir := t.TempDir()
+		legacy, root := filepath.Join(dir, ".claude-switch"), filepath.Join(dir, ".toa")
+		for _, s := range []*Store{NewStore(legacy), NewStore(root)} {
+			if err := s.Save("alice@example.com", testSession("A", "alice@example.com")); err != nil {
+				t.Fatal(err)
+			}
+		}
+
+		if err := migrateLegacyRoot(legacy, root); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := os.Stat(legacy); err != nil {
+			t.Errorf("legacy store was touched: %v", err)
+		}
+	})
+
+	t.Run("nothing to migrate", func(t *testing.T) {
+		dir := t.TempDir()
+		if err := migrateLegacyRoot(filepath.Join(dir, ".claude-switch"), filepath.Join(dir, ".toa")); err != nil {
+			t.Errorf("migrateLegacyRoot() error = %v, want nil", err)
+		}
+	})
 }
 
 func TestValidateName(t *testing.T) {

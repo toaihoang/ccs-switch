@@ -111,10 +111,10 @@ formatters:
   settings:
     gofumpt:
       # The module path has no dot, so tell gofumpt it is not part of the std library.
-      module-path: claude-switch
+      module-path: toa
       extra:
         group-params: true   # func f(a, b string) instead of (a string, b string)
         clothe-returns: true # no naked returns
     goimports:
       local-prefixes:
-        - claude-switch
+        - toa

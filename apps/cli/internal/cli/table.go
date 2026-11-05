@@ -9,7 +9,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"claude-switch/internal/profile"
+	"toa/internal/profile"
 )
 
 func (a *App) printProfiles(list []profile.Profile, numbered bool) {

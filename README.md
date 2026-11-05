@@ -1,10 +1,10 @@
-# ccs monorepo
+# toa monorepo
 
-`ccs` switches Claude Code (CLI and VS Code) between saved Claude accounts. This repository holds the tool and its website.
+`toa` switches Claude Code (CLI and VS Code) between saved Claude accounts. This repository holds the tool and its website.
 
 Source: <https://github.com/toaihoang/ccs-switch> · Issues: <https://github.com/toaihoang/ccs-switch/issues>
 
-ccs is an independent tool. It is not affiliated with, endorsed by or supported by Anthropic.
+toa is an independent tool. It is not affiliated with, endorsed by or supported by Anthropic.
 
 | Project | Path | Stack | Docs |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Run from the repository root:
 
 ```powershell
 npm install            # once: installs the web dependencies
-npm run cli:check      # format, vet, lint, test and build the CLI (apps/cli/bin/ccs.exe)
+npm run cli:check      # format, vet, lint, test and build the CLI (apps/cli/bin/toa.exe)
 npm run web:dev        # landing page at http://localhost:4321 (uses the last CLI release build)
 npm run build          # build CLI release binaries, then the landing page that serves them
 npm run deploy         # build everything and deploy the landing page to Cloudflare Pages
@@ -36,4 +36,4 @@ npm run deploy         # build everything and deploy the landing page to Cloudfl
 
 ## License
 
-[MIT](LICENSE) © 2026 ToaiHV. You may use, modify and distribute ccs, including commercially, as long as the copyright and license notice are kept. The software comes without warranty.
+[MIT](LICENSE) © 2026 ToaiHV. You may use, modify and distribute toa, including commercially, as long as the copyright and license notice are kept. The software comes without warranty.

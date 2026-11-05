@@ -33,8 +33,8 @@ var commands = []command{
 		Short:       msgUseShort,
 		Long:        msgUseLong,
 		Examples: []example{
-			{"ccs use alice@example.com", msgUseExFull},
-			{"ccs alice", msgUseExPrefix},
+			{"toa use alice@example.com", msgUseExFull},
+			{"toa alice", msgUseExPrefix},
 		},
 	},
 	{
@@ -43,7 +43,7 @@ var commands = []command{
 		Group:    msgGroupAccounts,
 		Short:    msgLsShort,
 		Long:     msgLsLong,
-		Examples: []example{{"ccs ls", msgNone}},
+		Examples: []example{{"toa ls", msgNone}},
 	},
 	{
 		Name:     "current",
@@ -51,7 +51,7 @@ var commands = []command{
 		Group:    msgGroupAccounts,
 		Short:    msgCurrentShort,
 		Long:     msgCurrentLong,
-		Examples: []example{{"ccs current", msgNone}},
+		Examples: []example{{"toa current", msgNone}},
 	},
 	{
 		Name:    "add",
@@ -61,8 +61,8 @@ var commands = []command{
 		Short:   msgAddShort,
 		Long:    msgAddLong,
 		Examples: []example{
-			{"ccs add", msgAddExEmail},
-			{"ccs add work", msgAddExCustom},
+			{"toa add", msgAddExEmail},
+			{"toa add work", msgAddExCustom},
 		},
 	},
 	{
@@ -73,7 +73,7 @@ var commands = []command{
 		Group:       msgGroupAccounts,
 		Short:       msgRmShort,
 		Long:        msgRmLong,
-		Examples:    []example{{"ccs rm bob", msgNone}},
+		Examples:    []example{{"toa rm bob", msgNone}},
 	},
 	{
 		Name:     "login",
@@ -81,28 +81,28 @@ var commands = []command{
 		Group:    msgGroupAuth,
 		Short:    msgLoginShort,
 		Long:     msgLoginLong,
-		Examples: []example{{"ccs login bob@example.com", msgNone}},
+		Examples: []example{{"toa login bob@example.com", msgNone}},
 	},
 	{
 		Name:     "logout",
 		Group:    msgGroupAuth,
 		Short:    msgLogoutShort,
 		Long:     msgLogoutLong,
-		Examples: []example{{"ccs logout", msgNone}},
+		Examples: []example{{"toa logout", msgNone}},
 	},
 	{
 		Name:     "install",
 		Group:    msgGroupSetup,
 		Short:    msgInstallShort,
 		Long:     msgInstallLong,
-		Examples: []example{{"ccs install", msgNone}},
+		Examples: []example{{"toa install", msgNone}},
 	},
 	{
 		Name:     "uninstall",
 		Group:    msgGroupSetup,
 		Short:    msgUninstallShort,
 		Long:     msgUninstallLong,
-		Examples: []example{{"ccs uninstall", msgNone}},
+		Examples: []example{{"toa uninstall", msgNone}},
 	},
 	{
 		Name:    "lang",
@@ -112,10 +112,10 @@ var commands = []command{
 		Short:   msgLangShort,
 		Long:    msgLangLong,
 		Examples: []example{
-			{"ccs lang", msgLangExShow},
-			{"ccs lang vi", msgLangExVi},
-			{"ccs lang en", msgLangExEn},
-			{"ccs lang auto", msgLangExAuto},
+			{"toa lang", msgLangExShow},
+			{"toa lang vi", msgLangExVi},
+			{"toa lang en", msgLangExEn},
+			{"toa lang auto", msgLangExAuto},
 		},
 	},
 	{
@@ -124,14 +124,14 @@ var commands = []command{
 		Group:    msgGroupOther,
 		Short:    msgHelpShort,
 		Long:     msgHelpLong,
-		Examples: []example{{"ccs help login", msgNone}},
+		Examples: []example{{"toa help login", msgNone}},
 	},
 	{
 		Name:     "version",
 		Group:    msgGroupOther,
 		Short:    msgVersionShort,
 		Long:     msgVersionLong,
-		Examples: []example{{"ccs version", msgNone}},
+		Examples: []example{{"toa version", msgNone}},
 	},
 }
 
@@ -162,7 +162,7 @@ func (a *App) argLabel(c *command) string {
 }
 
 func (a *App) usageLine(c *command) string {
-	return strings.TrimSpace("ccs " + c.Name + " " + a.argLabel(c))
+	return strings.TrimSpace("toa " + c.Name + " " + a.argLabel(c))
 }
 
 func (a *App) checkArgs(c *command, rest []string) (string, error) {

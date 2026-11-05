@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	exeName = "ccs.exe"
+	exeName = "toa.exe"
 
 	hwndBroadcast    = 0xFFFF
 	wmSettingChange  = 0x001A
@@ -32,7 +32,7 @@ func defaultDir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(local, "Programs", "ccs"), nil
+	return filepath.Join(local, "Programs", "toa"), nil
 }
 
 func samePath(a, b string) bool {

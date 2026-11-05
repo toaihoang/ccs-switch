@@ -8,7 +8,7 @@ import (
 	"slices"
 )
 
-const exeName = "ccs"
+const exeName = "toa"
 
 func defaultDir() (string, error) {
 	home, err := os.UserHomeDir()

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"claude-switch/internal/i18n"
+	"toa/internal/i18n"
 )
 
 type helpSection struct {
@@ -19,9 +19,9 @@ func (a *App) printHelp() {
 	sections := []helpSection{{
 		Title: a.t(msgSecUsage),
 		Pairs: [][2]string{
-			{"ccs", a.t(msgUsageMenu)},
-			{"ccs <" + a.t(msgArgName) + ">", a.t(msgUsageSwitch)},
-			{"ccs <" + a.t(msgArgCommand) + "> [" + a.t(msgArgArgument) + "]", a.t(msgUsageRun)},
+			{"toa", a.t(msgUsageMenu)},
+			{"toa <" + a.t(msgArgName) + ">", a.t(msgUsageSwitch)},
+			{"toa <" + a.t(msgArgCommand) + "> [" + a.t(msgArgArgument) + "]", a.t(msgUsageRun)},
 		},
 	}}
 
@@ -36,9 +36,9 @@ func (a *App) printHelp() {
 	}
 
 	// Each language's example switches to the other one.
-	langExample := "ccs lang vi"
+	langExample := "toa lang vi"
 	if a.lang == i18n.Vietnamese {
-		langExample = "ccs lang en"
+		langExample = "toa lang en"
 	}
 
 	sections = append(sections,
@@ -52,10 +52,10 @@ func (a *App) printHelp() {
 		helpSection{
 			Title: a.t(msgSecExamples),
 			Pairs: [][2]string{
-				{"ccs", a.t(msgExMenu)},
-				{"ccs alice", a.t(msgExSwitch)},
-				{"ccs login bob@example.com", a.t(msgExLogin)},
-				{"ccs ls", a.t(msgExList)},
+				{"toa", a.t(msgExMenu)},
+				{"toa alice", a.t(msgExSwitch)},
+				{"toa login bob@example.com", a.t(msgExLogin)},
+				{"toa ls", a.t(msgExList)},
 				{langExample, a.t(msgExLang)},
 			},
 		},
@@ -81,7 +81,7 @@ func (a *App) printCommandHelp(c *command) {
 	a.section(a.t(msgSecUsage))
 	a.writeln("  " + a.usageLine(c))
 	if c.Name == "use" {
-		a.writeln("  ccs <" + a.t(msgArgName) + ">")
+		a.writeln("  toa <" + a.t(msgArgName) + ">")
 	}
 	a.writeln()
 
@@ -108,7 +108,7 @@ func (a *App) printCommandHelp(c *command) {
 }
 
 func (a *App) printVersion() {
-	a.writef("ccs %s\n", a.version)
+	a.writef("toa %s\n", a.version)
 }
 
 func (a *App) section(title string) {

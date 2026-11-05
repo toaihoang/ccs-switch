@@ -1,4 +1,4 @@
-// Copies the ccs release binaries from apps/cli/dist into public/download and
+// Copies the toa release binaries from apps/cli/dist into public/download and
 // writes src/data/release.json, which the page uses for version, sizes and checksums.
 // Build the binaries first with apps/cli/scripts/release.ps1.
 import { execSync } from 'node:child_process';
@@ -45,4 +45,4 @@ copyFileSync(sums, join(downloads, 'SHA256SUMS.txt'));
 
 mkdirSync(dirname(dataFile), { recursive: true });
 writeFileSync(dataFile, JSON.stringify({ version: releaseVersion(), files }, null, 2) + '\n');
-console.log(`Synced ${files.length} downloads for ccs ${releaseVersion()}`);
+console.log(`Synced ${files.length} downloads for toa ${releaseVersion()}`);

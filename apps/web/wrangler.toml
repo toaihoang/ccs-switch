@@ -1,5 +1,5 @@
-# Cloudflare Pages project for the ccs landing page.
+# Cloudflare Pages project for the toa landing page.
 # Deploy with: npm run deploy (from apps/web or the repository root).
-name = "ccs-switch"
+name = "toa-switch"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-11-01"

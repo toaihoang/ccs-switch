@@ -4,12 +4,12 @@ import (
 	"errors"
 	"strings"
 
-	"claude-switch/internal/config"
-	"claude-switch/internal/i18n"
+	"toa/internal/config"
+	"toa/internal/i18n"
 )
 
 // langEnv overrides the saved language for one run or one machine.
-const langEnv = "CCS_LANG"
+const langEnv = "TOA_LANG"
 
 type langSource int
 
@@ -19,9 +19,9 @@ const (
 	sourceEnv
 )
 
-// resolveLang applies the precedence CCS_LANG, then 'ccs lang', then the
+// resolveLang applies the precedence TOA_LANG, then 'toa lang', then the
 // system language. Unknown values are ignored rather than reported, so a typo
-// never stops ccs from starting.
+// never stops toa from starting.
 func resolveLang(env, configured string, detect func() i18n.Lang) (i18n.Lang, langSource) {
 	if l, ok := i18n.Parse(env); ok {
 		return l, sourceEnv

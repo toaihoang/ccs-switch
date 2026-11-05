@@ -1,4 +1,4 @@
-// Package i18n identifies the user interface languages ccs supports.
+// Package i18n identifies the user interface languages toa supports.
 package i18n
 
 import "strings"
@@ -37,7 +37,7 @@ func Parse(s string) (Lang, bool) {
 	return "", false
 }
 
-// Detect returns the system language when ccs supports it, and English otherwise.
+// Detect returns the system language when toa supports it, and English otherwise.
 func Detect() Lang {
 	if l, ok := detectSystem(); ok {
 		return l

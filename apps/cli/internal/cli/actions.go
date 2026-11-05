@@ -6,8 +6,8 @@ import (
 	"errors"
 	"strconv"
 
-	"claude-switch/internal/claude"
-	"claude-switch/internal/profile"
+	"toa/internal/claude"
+	"toa/internal/profile"
 )
 
 func (a *App) cmdUse(ctx context.Context, input string) error {
@@ -273,7 +273,7 @@ func (a *App) cmdHelp(topic string) error {
 	return nil
 }
 
-// checkProfileName rejects command names: "ccs <name>" would run the command instead.
+// checkProfileName rejects command names: "toa <name>" would run the command instead.
 func (a *App) checkProfileName(name string) error {
 	if err := profile.ValidateName(name); err != nil {
 		return err

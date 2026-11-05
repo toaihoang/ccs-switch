@@ -1,4 +1,4 @@
-# ccs landing page
+# toa landing page
 
 Static site built with [Astro](https://astro.build) and hosted on [Cloudflare Pages](https://pages.cloudflare.com). English lives at `/`, Vietnamese at `/vi/`.
 
@@ -29,7 +29,7 @@ The site is deployed with Wrangler as a direct upload; Cloudflare does not need 
 
 ```powershell
 npx wrangler login     # once, opens the browser
-npm run deploy         # build and upload to the Pages project "ccs-switch"
+npm run deploy         # build and upload to the Pages project "toa-switch"
 ```
 
 The first deploy creates the project and prints its `*.pages.dev` URL.
@@ -37,9 +37,9 @@ The first deploy creates the project and prints its `*.pages.dev` URL.
 ### Custom domain
 
 1. Add the domain to Cloudflare (its DNS must be managed by Cloudflare).
-2. In the Cloudflare dashboard: **Workers & Pages** → **ccs-switch** → **Custom domains** → **Set up a custom domain**.
+2. In the Cloudflare dashboard: **Workers & Pages** → **toa-switch** → **Custom domains** → **Set up a custom domain**.
 3. Rebuild with the new URL so canonical and hreflang links point to it:
 
    ```powershell
-   $env:SITE_URL = "https://ccs.example.com"; npm run deploy
+   $env:SITE_URL = "https://toa.example.com"; npm run deploy
    ```

@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-    Builds the ccs release files into dist\ for Windows and Linux, with SHA-256 checksums.
+    Builds the toa release files into dist\ for Windows and Linux, with SHA-256 checksums.
 
 .DESCRIPTION
-    Give non-technical Windows users the file ccs.exe from dist\windows-amd64\
+    Give non-technical Windows users the file toa.exe from dist\windows-amd64\
     (dist\windows-arm64\ for ARM devices such as Surface Pro X or Snapdragon laptops).
     They double-click it and follow the prompts; nothing else is needed.
 
@@ -29,13 +29,13 @@ if (Test-Path dist) { Remove-Item -Recurse -Force dist }
 $env:CGO_ENABLED = '0'
 try {
     foreach ($t in $targets) {
-        $name = if ($t.os -eq 'windows') { 'ccs.exe' } else { 'ccs' }
+        $name = if ($t.os -eq 'windows') { 'toa.exe' } else { 'toa' }
         $out = "dist\$($t.os)-$($t.arch)\$name"
         Write-Host "==> $($t.os)/$($t.arch)" -ForegroundColor Cyan
 
         $env:GOOS = $t.os
         $env:GOARCH = $t.arch
-        go build -trimpath -ldflags "-s -w -X main.version=$version" -o $out .\cmd\ccs
+        go build -trimpath -ldflags "-s -w -X main.version=$version" -o $out .\cmd\toa
         if ($LASTEXITCODE -ne 0) { throw "build failed for $($t.os)/$($t.arch)" }
     }
 } finally {
@@ -49,5 +49,5 @@ $sums = Get-ChildItem dist -Recurse -File | Sort-Object FullName | ForEach-Objec
 }
 $sums | Set-Content -Encoding ascii dist\SHA256SUMS.txt
 
-Write-Host "Built ccs ${version}:" -ForegroundColor Green
+Write-Host "Built toa ${version}:" -ForegroundColor Green
 Get-ChildItem dist -Recurse -File | ForEach-Object { "  {0,-32} {1,8:N0} KB" -f ($_.FullName.Substring((Resolve-Path dist).Path.Length + 1)), ($_.Length / 1KB) }

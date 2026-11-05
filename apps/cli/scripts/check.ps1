@@ -1,11 +1,11 @@
 ﻿<#
 .SYNOPSIS
-    Checks and builds ccs: gofmt -> go vet -> golangci-lint -> govulncheck -> go test -> go build.
+    Checks and builds toa: gofmt -> go vet -> golangci-lint -> govulncheck -> go test -> go build.
 
 .EXAMPLE
     .\scripts\check.ps1            # run everything; stop at the first failure
     .\scripts\check.ps1 -Fix       # apply gofumpt/goimports formatting first
-    .\scripts\check.ps1 -SkipBuild # check only; do not build bin\ccs.exe
+    .\scripts\check.ps1 -SkipBuild # check only; do not build bin\toa.exe
 #>
 param(
     [switch]$Fix,
@@ -83,7 +83,7 @@ Step 'go test' { go test -count=1 ./... }
 if (-not $SkipBuild) {
     $version = Get-Version
     Step "go build ($version)" {
-        go build -trimpath -ldflags "-s -w -X main.version=$version" -o bin\ccs.exe .\cmd\ccs
+        go build -trimpath -ldflags "-s -w -X main.version=$version" -o bin\toa.exe .\cmd\toa
     }
 }
 

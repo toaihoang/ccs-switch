@@ -3,7 +3,7 @@ package atomicfile
 
 import "os"
 
-const tempSuffix = ".ccs.tmp"
+const tempSuffix = ".toa.tmp"
 
 // Write replaces path through a temp file and rename, so a crash never leaves a partial file.
 func Write(path string, data []byte, perm os.FileMode) error {

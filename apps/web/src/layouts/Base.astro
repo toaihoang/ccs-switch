@@ -47,7 +47,7 @@ const year = new Date().getFullYear();
       <div class="container header-inner">
         <a class="brand" href={homePath(lang)}>
           <img src="/favicon.svg" alt="" width="28" height="28" />
-          <span>ccs</span>
+          <span>toa</span>
         </a>
         <nav aria-label="Main" data-section-nav>
           <a href="#features">{t.nav.features}</a>
@@ -71,7 +71,7 @@ const year = new Date().getFullYear();
         <div class="footer-brand">
           <a class="brand" href={homePath(lang)}>
             <img src="/favicon.svg" alt="" width="28" height="28" />
-            <span>ccs</span>
+            <span>toa</span>
           </a>
           <p>{t.footer.tagline}</p>
           <p class="footer-version">{release.version}</p>
@@ -103,7 +103,7 @@ const year = new Date().getFullYear();
           <h2>{t.footer.contact}</h2>
           <p>{t.footer.contactText}</p>
           <p>
-            <a class="footer-email" href={`mailto:${author.email}?subject=ccs`}>{author.email}</a>
+            <a class="footer-email" href={`mailto:${author.email}?subject=toa`}>{author.email}</a>
           </p>
           <p>
             <ExternalLink class="footer-email" href={repo.issues} locale={lang}>{t.github.issues}</ExternalLink>
@@ -130,7 +130,7 @@ const year = new Date().getFullYear();
       // Remembers an explicit language choice and, without one, suggests the
       // other language when the browser prefers it. It never redirects.
       (() => {
-        const key = 'ccs-lang';
+        const key = 'toa-lang';
         const page = document.documentElement.lang;
         const banner = document.getElementById('lang-suggest');
         const remember = (lang) => {

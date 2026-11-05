@@ -1,4 +1,4 @@
-// Package profile stores saved Claude Code logins under ~/.claude-switch.
+// Package profile stores saved Claude Code logins under ~/.toa.
 package profile
 
 import (
@@ -12,8 +12,8 @@ import (
 	"sort"
 	"strings"
 
-	"claude-switch/internal/atomicfile"
-	"claude-switch/internal/claude"
+	"toa/internal/atomicfile"
+	"toa/internal/claude"
 )
 
 const (
@@ -75,13 +75,30 @@ func (s *Store) Root() string {
 	return s.root
 }
 
-// DefaultStore returns the Store at ~/.claude-switch.
+// DefaultStore returns the Store at ~/.toa, first moving profiles saved by the
+// tool's previous name (~/.claude-switch) there.
 func DefaultStore() (*Store, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return nil, err
 	}
-	return NewStore(filepath.Join(home, ".claude-switch")), nil
+	root := filepath.Join(home, ".toa")
+	if err := migrateLegacyRoot(filepath.Join(home, ".claude-switch"), root); err != nil {
+		return nil, err
+	}
+	return NewStore(root), nil
+}
+
+// migrateLegacyRoot renames legacy to root when only legacy exists. It never
+// merges: if both exist, both are left untouched so no profile is overwritten.
+func migrateLegacyRoot(legacy, root string) error {
+	if _, err := os.Stat(root); !errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if _, err := os.Stat(legacy); err != nil {
+		return nil
+	}
+	return os.Rename(legacy, root)
 }
 
 // ValidateName returns an error unless name is safe to use as a directory name.

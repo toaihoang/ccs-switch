@@ -1,7 +1,7 @@
 {
-  "name": "ccs-monorepo",
+  "name": "toa-monorepo",
   "private": true,
-  "description": "ccs - Claude Code account switcher: CLI (Go) and landing page (Astro)",
+  "description": "toa - Claude Code account switcher: CLI (Go) and landing page (Astro)",
   "license": "MIT",
   "author": "ToaiHV <toaihv.tech@gmail.com>",
   "repository": {
@@ -14,11 +14,11 @@
   "scripts": {
     "cli:check": "powershell -NoProfile -ExecutionPolicy Bypass -File apps/cli/scripts/check.ps1",
     "cli:release": "powershell -NoProfile -ExecutionPolicy Bypass -File apps/cli/scripts/release.ps1",
-    "web:dev": "npm run dev -w @ccs/web",
-    "web:build": "npm run build -w @ccs/web",
-    "web:preview": "npm run preview -w @ccs/web",
+    "web:dev": "npm run dev -w @toa/web",
+    "web:build": "npm run build -w @toa/web",
+    "web:preview": "npm run preview -w @toa/web",
     "build": "npm run cli:release && npm run web:build",
-    "deploy": "npm run cli:release && npm run deploy -w @ccs/web"
+    "deploy": "npm run cli:release && npm run deploy -w @toa/web"
   },
   "engines": {
     "node": ">=22.23.4"

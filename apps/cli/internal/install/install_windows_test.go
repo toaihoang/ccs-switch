@@ -15,16 +15,16 @@ func TestAddPathEntry(t *testing.T) {
 		want        string
 		wantChanged bool
 	}{
-		{"empty", "", `C:\ccs`, true},
-		{"append", `C:\a;%USERPROFILE%\bin`, `C:\a;%USERPROFILE%\bin;C:\ccs`, true},
-		{"present", `C:\a;C:\ccs`, `C:\a;C:\ccs`, false},
-		{"different case", `C:\a;c:\CCS`, `C:\a;c:\CCS`, false},
-		{"trailing backslash", `C:\ccs\;C:\a`, `C:\ccs\;C:\a`, false},
-		{"drops empty entries", `C:\a;;C:\b;`, `C:\a;C:\b;C:\ccs`, true},
+		{"empty", "", `C:\toa`, true},
+		{"append", `C:\a;%USERPROFILE%\bin`, `C:\a;%USERPROFILE%\bin;C:\toa`, true},
+		{"present", `C:\a;C:\toa`, `C:\a;C:\toa`, false},
+		{"different case", `C:\a;c:\TOA`, `C:\a;c:\TOA`, false},
+		{"trailing backslash", `C:\toa\;C:\a`, `C:\toa\;C:\a`, false},
+		{"drops empty entries", `C:\a;;C:\b;`, `C:\a;C:\b;C:\toa`, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, changed := addPathEntry(tt.list, `C:\ccs`)
+			got, changed := addPathEntry(tt.list, `C:\toa`)
 			if got != tt.want || changed != tt.wantChanged {
 				t.Errorf("addPathEntry(%q) = %q, %v; want %q, %v", tt.list, got, changed, tt.want, tt.wantChanged)
 			}
@@ -40,13 +40,13 @@ func TestRemovePathEntry(t *testing.T) {
 		wantChanged bool
 	}{
 		{"absent", `C:\a;C:\b`, `C:\a;C:\b`, false},
-		{"only entry", `C:\ccs`, "", true},
-		{"middle", `C:\a;c:\CCS\;%USERPROFILE%\bin`, `C:\a;%USERPROFILE%\bin`, true},
-		{"duplicates", `C:\ccs;C:\a;C:\ccs`, `C:\a`, true},
+		{"only entry", `C:\toa`, "", true},
+		{"middle", `C:\a;c:\TOA\;%USERPROFILE%\bin`, `C:\a;%USERPROFILE%\bin`, true},
+		{"duplicates", `C:\toa;C:\a;C:\toa`, `C:\a`, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, changed := removePathEntry(tt.list, `C:\ccs`)
+			got, changed := removePathEntry(tt.list, `C:\toa`)
 			if got != tt.want || changed != tt.wantChanged {
 				t.Errorf("removePathEntry(%q) = %q, %v; want %q, %v", tt.list, got, changed, tt.want, tt.wantChanged)
 			}
@@ -57,7 +57,7 @@ func TestRemovePathEntry(t *testing.T) {
 func TestCopyExeReplacesExistingFile(t *testing.T) {
 	dir := t.TempDir()
 	src := filepath.Join(dir, "new.exe")
-	dst := filepath.Join(dir, "ccs.exe")
+	dst := filepath.Join(dir, "toa.exe")
 	if err := os.WriteFile(src, []byte("new"), 0o600); err != nil {
 		t.Fatal(err)
 	}

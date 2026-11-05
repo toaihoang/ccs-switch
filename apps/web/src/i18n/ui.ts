@@ -61,34 +61,34 @@ export interface Content {
 export const ui: Record<Lang, Content> = {
   en: {
     meta: {
-      title: 'ccs - switch Claude Code accounts in one command',
+      title: 'toa - switch Claude Code accounts in one command',
       description:
-        'ccs saves the logins of several Claude accounts and switches Claude Code (CLI and VS Code) between them instantly. One-file install for Windows and Linux.',
+        'toa saves the logins of several Claude accounts and switches Claude Code (CLI and VS Code) between them instantly. One-file install for Windows and Linux.',
     },
     nav: { features: 'Features', howItWorks: 'How it works', download: 'Download', faq: 'FAQ' },
     hero: {
       eyebrow: 'For Claude Code on Windows and Linux',
       title: 'Switch Claude accounts in one command',
-      lead: 'Work and personal Claude accounts on one machine? ccs saves each login and switches Claude Code, in the terminal and in VS Code, in under a second. No more logging out, logging in and waiting for the browser.',
+      lead: 'Work and personal Claude accounts on one machine? toa saves each login and switches Claude Code, in the terminal and in VS Code, in under a second. No more logging out, logging in and waiting for the browser.',
       download: 'Download for Windows',
       other: 'Other platforms',
       requirement: 'Requires Claude Code. No administrator rights needed.',
     },
-    terminalCaption: 'Switching accounts with ccs',
+    terminalCaption: 'Switching accounts with toa',
     features: {
       heading: 'Built for people with more than one Claude account',
       items: [
         {
           title: 'Instant switching',
-          text: 'Run `ccs work` and Claude Code uses that account. A unique prefix of the name is enough, or pick from a menu with `ccs`.',
+          text: 'Run `toa work` and Claude Code uses that account. A unique prefix of the name is enough, or pick from a menu with `toa`.',
         },
         {
           title: 'Logins stay fresh',
-          text: 'Claude Code rotates its refresh tokens. ccs saves the latest tokens before every switch, so saved accounts keep working.',
+          text: 'Claude Code rotates its refresh tokens. toa saves the latest tokens before every switch, so saved accounts keep working.',
         },
         {
           title: 'One-file install',
-          text: 'Double-click `ccs.exe` and press Enter. No administrator rights, no developer tools, nothing else to download.',
+          text: 'Double-click `toa.exe` and press Enter. No administrator rights, no developer tools, nothing else to download.',
         },
         {
           title: 'Safe by design',
@@ -96,35 +96,35 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Stays on your computer',
-          text: 'ccs talks to no server of its own. It copies local files and runs the official `claude auth` commands.',
+          text: 'toa talks to no server of its own. It copies local files and runs the official `claude auth` commands.',
         },
         {
           title: 'English and Tiếng Việt',
-          text: 'ccs follows your system language. Switch at any time with `ccs lang en` or `ccs lang vi`.',
+          text: 'toa follows your system language. Switch at any time with `toa lang en` or `toa lang vi`.',
         },
       ],
     },
     steps: {
       heading: 'Get started in three steps',
       items: [
-        { title: 'Install', text: 'Double-click `ccs.exe` and press Enter. ccs adds itself to your PATH.' },
-        { title: 'Add your accounts', text: 'Open a new terminal and run `ccs login you@example.com` once for each account.' },
-        { title: 'Switch', text: 'Run `ccs` to pick from a menu, or `ccs <name>` to switch directly.' },
+        { title: 'Install', text: 'Double-click `toa.exe` and press Enter. toa adds itself to your PATH.' },
+        { title: 'Add your accounts', text: 'Open a new terminal and run `toa login you@example.com` once for each account.' },
+        { title: 'Switch', text: 'Run `toa` to pick from a menu, or `toa <name>` to switch directly.' },
       ],
     },
     commands: {
       heading: 'Everyday commands',
       rows: [
-        ['ccs', 'Open the account menu'],
-        ['ccs alice', 'Switch to the account whose name starts with "alice"'],
-        ['ccs ls', 'List saved accounts and when their logins expire'],
-        ['ccs login [email]', 'Log in to a new account and save it'],
-        ['ccs lang vi', 'Show ccs in Vietnamese'],
-        ['ccs --help', 'See every command'],
+        ['toa', 'Open the account menu'],
+        ['toa alice', 'Switch to the account whose name starts with "alice"'],
+        ['toa ls', 'List saved accounts and when their logins expire'],
+        ['toa login [email]', 'Log in to a new account and save it'],
+        ['toa lang vi', 'Show toa in Vietnamese'],
+        ['toa --help', 'See every command'],
       ],
     },
     download: {
-      heading: 'Download ccs',
+      heading: 'Download toa',
       lead: 'Free and open source under the MIT License. One file, about 3 MB. Windows users: double-click it to install.',
       platforms: {
         'windows-amd64': 'Windows (x64)',
@@ -148,15 +148,15 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Where are my accounts stored?',
-          text: 'In the `.claude-switch` folder in your user profile, protected the same way as Claude Code\'s own login file.',
+          text: 'In the `.toa` folder in your user profile, protected the same way as Claude Code\'s own login file.',
         },
         {
           title: 'Does it work on macOS?',
-          text: 'Not yet. macOS keeps Claude Code tokens in the Keychain, which ccs does not support.',
+          text: 'Not yet. macOS keeps Claude Code tokens in the Keychain, which toa does not support.',
         },
         {
           title: 'How do I uninstall it?',
-          text: 'Run `ccs uninstall`. Your saved accounts stay until you delete the `.claude-switch` folder.',
+          text: 'Run `toa uninstall`. Your saved accounts stay until you delete the `.toa` folder.',
         },
       ],
     },
@@ -171,7 +171,7 @@ export const ui: Record<Lang, Content> = {
       licenseLink: 'License (MIT)',
       licensed: 'Released under the MIT License.',
       disclaimer:
-        'ccs is an independent tool. It is not affiliated with, endorsed by or supported by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.',
+        'toa is an independent tool. It is not affiliated with, endorsed by or supported by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.',
     },
     toTop: 'Back to top',
     language: 'Language',
@@ -186,34 +186,34 @@ export const ui: Record<Lang, Content> = {
 
   vi: {
     meta: {
-      title: 'ccs - chuyển tài khoản Claude Code chỉ bằng một lệnh',
+      title: 'toa - chuyển tài khoản Claude Code chỉ bằng một lệnh',
       description:
-        'ccs lưu đăng nhập của nhiều tài khoản Claude và chuyển Claude Code (CLI và VS Code) qua lại ngay lập tức. Cài bằng một file cho Windows và Linux.',
+        'toa lưu đăng nhập của nhiều tài khoản Claude và chuyển Claude Code (CLI và VS Code) qua lại ngay lập tức. Cài bằng một file cho Windows và Linux.',
     },
     nav: { features: 'Tính năng', howItWorks: 'Cách dùng', download: 'Tải về', faq: 'Hỏi đáp' },
     hero: {
       eyebrow: 'Dành cho Claude Code trên Windows và Linux',
       title: 'Chuyển tài khoản Claude chỉ bằng một lệnh',
-      lead: 'Dùng cả tài khoản Claude công ty và cá nhân trên một máy? ccs lưu đăng nhập của từng tài khoản và chuyển Claude Code, cả trong terminal lẫn VS Code, trong chưa tới một giây. Không còn phải đăng xuất, đăng nhập và chờ trình duyệt.',
+      lead: 'Dùng cả tài khoản Claude công ty và cá nhân trên một máy? toa lưu đăng nhập của từng tài khoản và chuyển Claude Code, cả trong terminal lẫn VS Code, trong chưa tới một giây. Không còn phải đăng xuất, đăng nhập và chờ trình duyệt.',
       download: 'Tải về cho Windows',
       other: 'Hệ điều hành khác',
       requirement: 'Cần có Claude Code. Không cần quyền quản trị.',
     },
-    terminalCaption: 'Chuyển tài khoản bằng ccs',
+    terminalCaption: 'Chuyển tài khoản bằng toa',
     features: {
       heading: 'Dành cho người dùng nhiều tài khoản Claude',
       items: [
         {
           title: 'Chuyển tức thì',
-          text: 'Chạy `ccs work` là Claude Code dùng tài khoản đó. Chỉ cần gõ phần đầu tên, hoặc chọn từ menu bằng `ccs`.',
+          text: 'Chạy `toa work` là Claude Code dùng tài khoản đó. Chỉ cần gõ phần đầu tên, hoặc chọn từ menu bằng `toa`.',
         },
         {
           title: 'Đăng nhập luôn còn hạn',
-          text: 'Claude Code tự làm mới token. ccs lưu token mới nhất trước mỗi lần chuyển, nên tài khoản đã lưu luôn dùng được.',
+          text: 'Claude Code tự làm mới token. toa lưu token mới nhất trước mỗi lần chuyển, nên tài khoản đã lưu luôn dùng được.',
         },
         {
           title: 'Cài bằng một file',
-          text: 'Nhấp đúp `ccs.exe` và nhấn Enter. Không cần quyền quản trị, không cần công cụ lập trình, không phải tải thêm gì.',
+          text: 'Nhấp đúp `toa.exe` và nhấn Enter. Không cần quyền quản trị, không cần công cụ lập trình, không phải tải thêm gì.',
         },
         {
           title: 'An toàn ngay từ thiết kế',
@@ -221,35 +221,35 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Dữ liệu ở trên máy bạn',
-          text: 'ccs không gửi dữ liệu tới máy chủ riêng nào. Nó chỉ chép file trên máy và gọi lệnh `claude auth` chính thức.',
+          text: 'toa không gửi dữ liệu tới máy chủ riêng nào. Nó chỉ chép file trên máy và gọi lệnh `claude auth` chính thức.',
         },
         {
           title: 'Tiếng Việt và English',
-          text: 'ccs tự theo ngôn ngữ của hệ thống. Đổi bất cứ lúc nào bằng `ccs lang vi` hoặc `ccs lang en`.',
+          text: 'toa tự theo ngôn ngữ của hệ thống. Đổi bất cứ lúc nào bằng `toa lang vi` hoặc `toa lang en`.',
         },
       ],
     },
     steps: {
       heading: 'Bắt đầu với ba bước',
       items: [
-        { title: 'Cài đặt', text: 'Nhấp đúp `ccs.exe` và nhấn Enter. ccs tự thêm vào PATH.' },
-        { title: 'Thêm tài khoản', text: 'Mở terminal mới và chạy `ccs login ban@example.com` một lần cho mỗi tài khoản.' },
-        { title: 'Chuyển tài khoản', text: 'Chạy `ccs` để chọn từ menu, hoặc `ccs <tên>` để chuyển ngay.' },
+        { title: 'Cài đặt', text: 'Nhấp đúp `toa.exe` và nhấn Enter. toa tự thêm vào PATH.' },
+        { title: 'Thêm tài khoản', text: 'Mở terminal mới và chạy `toa login ban@example.com` một lần cho mỗi tài khoản.' },
+        { title: 'Chuyển tài khoản', text: 'Chạy `toa` để chọn từ menu, hoặc `toa <tên>` để chuyển ngay.' },
       ],
     },
     commands: {
       heading: 'Các lệnh hay dùng',
       rows: [
-        ['ccs', 'Mở menu chọn tài khoản'],
-        ['ccs alice', 'Chuyển sang tài khoản có tên bắt đầu bằng "alice"'],
-        ['ccs ls', 'Xem các tài khoản đã lưu và ngày hết hạn đăng nhập'],
-        ['ccs login [email]', 'Đăng nhập tài khoản mới và tự lưu'],
-        ['ccs lang en', 'Hiển thị ccs bằng tiếng Anh'],
-        ['ccs --help', 'Xem tất cả các lệnh'],
+        ['toa', 'Mở menu chọn tài khoản'],
+        ['toa alice', 'Chuyển sang tài khoản có tên bắt đầu bằng "alice"'],
+        ['toa ls', 'Xem các tài khoản đã lưu và ngày hết hạn đăng nhập'],
+        ['toa login [email]', 'Đăng nhập tài khoản mới và tự lưu'],
+        ['toa lang en', 'Hiển thị toa bằng tiếng Anh'],
+        ['toa --help', 'Xem tất cả các lệnh'],
       ],
     },
     download: {
-      heading: 'Tải ccs',
+      heading: 'Tải toa',
       lead: 'Miễn phí và mã nguồn mở theo giấy phép MIT. Một file, khoảng 3 MB. Trên Windows: nhấp đúp để cài.',
       platforms: {
         'windows-amd64': 'Windows (x64)',
@@ -273,15 +273,15 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Tài khoản của tôi được lưu ở đâu?',
-          text: 'Trong thư mục `.claude-switch` thuộc thư mục người dùng, được bảo vệ giống file đăng nhập của chính Claude Code.',
+          text: 'Trong thư mục `.toa` thuộc thư mục người dùng, được bảo vệ giống file đăng nhập của chính Claude Code.',
         },
         {
           title: 'Có chạy trên macOS không?',
-          text: 'Chưa. macOS lưu token của Claude Code trong Keychain, ccs chưa hỗ trợ.',
+          text: 'Chưa. macOS lưu token của Claude Code trong Keychain, toa chưa hỗ trợ.',
         },
         {
           title: 'Gỡ cài đặt thế nào?',
-          text: 'Chạy `ccs uninstall`. Các tài khoản đã lưu vẫn còn cho tới khi bạn xóa thư mục `.claude-switch`.',
+          text: 'Chạy `toa uninstall`. Các tài khoản đã lưu vẫn còn cho tới khi bạn xóa thư mục `.toa`.',
         },
       ],
     },
@@ -296,7 +296,7 @@ export const ui: Record<Lang, Content> = {
       licenseLink: 'Giấy phép (MIT)',
       licensed: 'Phát hành theo giấy phép MIT.',
       disclaimer:
-        'ccs là công cụ độc lập, không liên kết, không được bảo trợ hay hỗ trợ bởi Anthropic. Claude và Claude Code là nhãn hiệu của Anthropic, PBC.',
+        'toa là công cụ độc lập, không liên kết, không được bảo trợ hay hỗ trợ bởi Anthropic. Claude và Claude Code là nhãn hiệu của Anthropic, PBC.',
     },
     toTop: 'Lên đầu trang',
     language: 'Ngôn ngữ',

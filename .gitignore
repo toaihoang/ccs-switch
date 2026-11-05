@@ -16,10 +16,10 @@ apps/web/.wrangler/
 apps/web/public/download/
 apps/web/src/data/release.json
 
-# Never commit saved logins (ccs stores them in ~/.claude-switch, but be safe)
-.claude-switch/
+# Never commit saved logins (toa stores them in ~/.toa, but be safe)
+.toa/
 .credentials.json
-*.ccs.tmp
+*.toa.tmp
 .dev.vars
 .env*
 

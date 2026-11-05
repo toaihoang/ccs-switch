@@ -1,4 +1,4 @@
-// Package config stores ccs settings in a JSON file.
+// Package config stores toa settings in a JSON file.
 package config
 
 import (
@@ -9,10 +9,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"claude-switch/internal/atomicfile"
+	"toa/internal/atomicfile"
 )
 
-// Config holds the user's ccs settings.
+// Config holds the user's toa settings.
 type Config struct {
 	Language string `json:"language,omitempty"`
 }

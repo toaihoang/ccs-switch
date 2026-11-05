@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"claude-switch/internal/claude"
-	"claude-switch/internal/i18n"
-	"claude-switch/internal/install"
-	"claude-switch/internal/profile"
+	"toa/internal/claude"
+	"toa/internal/i18n"
+	"toa/internal/install"
+	"toa/internal/profile"
 )
 
 func newTestApp(t *testing.T, stdin string) (*App, *bytes.Buffer) {
@@ -68,7 +68,7 @@ func login(t *testing.T, a *App, uuid, email, token string) {
 func mustRun(t *testing.T, a *App, args ...string) {
 	t.Helper()
 	if err := a.Run(t.Context(), args); err != nil {
-		t.Fatalf("ccs %s: %v", strings.Join(args, " "), err)
+		t.Fatalf("toa %s: %v", strings.Join(args, " "), err)
 	}
 }
 
@@ -164,12 +164,12 @@ func TestArgumentErrors(t *testing.T) {
 		args    []string
 		wantErr string
 	}{
-		{"missing argument", []string{"rm"}, "Wrong number of arguments; usage: ccs rm <name>"},
+		{"missing argument", []string{"rm"}, "Wrong number of arguments; usage: toa rm <name>"},
 		{"unknown flag", []string{"--foo"}, `Unknown flag "--foo"`},
 		{"unknown command", []string{"foo", "bar"}, `Unknown command "foo"`},
 		{"help for unknown command", []string{"help", "nope"}, `Unknown command "nope"`},
 		{"unsafe email", []string{"login", "a&b@example.com"}, "Invalid email"},
-		{"unknown profile", []string{"nobody"}, `No such profile "nobody"; see 'ccs ls'`},
+		{"unknown profile", []string{"nobody"}, `No such profile "nobody"; see 'toa ls'`},
 		{"invalid language", []string{"lang", "fr"}, `Unknown language "fr"`},
 	}
 	for _, tt := range tests {
@@ -187,8 +187,8 @@ func TestHelpAndVersion(t *testing.T) {
 	a, out := newTestApp(t, "")
 
 	mustRun(t, a, "--version")
-	if got := out.String(); got != "ccs test\n" {
-		t.Errorf("--version output = %q, want %q", got, "ccs test\n")
+	if got := out.String(); got != "toa test\n" {
+		t.Errorf("--version output = %q, want %q", got, "toa test\n")
 	}
 
 	out.Reset()
@@ -209,7 +209,7 @@ func TestHelpAndVersion(t *testing.T) {
 func TestFormatError(t *testing.T) {
 	a, _ := newTestApp(t, "")
 	got := a.formatError(claude.ErrNotLoggedIn)
-	if !strings.HasPrefix(got, "Not logged in") || !strings.Contains(got, "ccs login") {
+	if !strings.HasPrefix(got, "Not logged in") || !strings.Contains(got, "toa login") {
 		t.Errorf("formatError(ErrNotLoggedIn) = %q, want a capitalized message with a hint", got)
 	}
 }

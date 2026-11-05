@@ -1,8 +1,8 @@
-# ccs - Claude Code account switcher
+# toa - Claude Code account switcher
 
 English | [Tiếng Việt](README.vi.md)
 
-`ccs` saves the logins of several Claude accounts and switches Claude Code (CLI and VS Code) between them instantly. One account is active at a time; settings, skills and memory stay shared.
+`toa` saves the logins of several Claude accounts and switches Claude Code (CLI and VS Code) between them instantly. One account is active at a time; settings, skills and memory stay shared.
 
 ## Installation
 
@@ -10,58 +10,58 @@ You need [Claude Code](https://claude.com/claude-code) installed first. No progr
 
 ### Windows
 
-1. Get the file `ccs.exe` from the person who shared it with you.
-2. Double-click `ccs.exe`.
+1. Get the file `toa.exe` from the person who shared it with you.
+2. Double-click `toa.exe`.
    - If Windows shows **Windows protected your PC**, click **More info**, then **Run anyway**. Windows shows this for any program that is not code-signed.
-3. Press **Enter** to install. ccs copies itself to `%LOCALAPPDATA%\Programs\ccs` and adds that folder to your `PATH`. If you are logged in to Claude Code, it also offers to save that account.
+3. Press **Enter** to install. toa copies itself to `%LOCALAPPDATA%\Programs\toa` and adds that folder to your `PATH`. If you are logged in to Claude Code, it also offers to save that account.
 4. Open a **new** terminal window (PowerShell, Command Prompt or the VS Code terminal) and run:
 
    ```
-   ccs login you@example.com
+   toa login you@example.com
    ```
 
-   Repeat for each account. From then on, run `ccs` to switch.
+   Repeat for each account. From then on, run `toa` to switch.
 
-You can delete the downloaded `ccs.exe` after installing. To update, double-click the new `ccs.exe` and install again.
+You can delete the downloaded `toa.exe` after installing. To update, double-click the new `toa.exe` and install again.
 
 ### Linux
 
 ```sh
-chmod +x ccs
-./ccs install    # copies ccs to ~/.local/bin
+chmod +x toa
+./toa install    # copies toa to ~/.local/bin
 ```
 
 ### Uninstalling
 
-Run `ccs uninstall`. Your saved accounts stay in `~/.claude-switch` (`%USERPROFILE%\.claude-switch` on Windows); delete that folder to remove them as well.
+Run `toa uninstall`. Your saved accounts stay in `~/.toa` (`%USERPROFILE%\.toa` on Windows); delete that folder to remove them as well.
 
 ## Adding accounts
 
 Repeat for each account.
 
-**Quick way:** run `ccs login <email>`. It opens the browser with the email pre-filled and, after you log in, saves a profile named after the email. The account that was active before is saved first.
+**Quick way:** run `toa login <email>`. It opens the browser with the email pre-filled and, after you log in, saves a profile named after the email. The account that was active before is saved first.
 
 **Manual way:**
 
 1. In Claude Code, run `/login` with the account.
-2. Run `ccs add` to save it under its email (for example `alice@example.com`), or `ccs add <name>` to choose a name.
+2. Run `toa add` to save it under its email (for example `alice@example.com`), or `toa add <name>` to choose a name.
 
 ## Usage
 
 | Command | Description |
 |---|---|
-| `ccs` | Open the menu: type a number to switch, or press Enter to quit |
-| `ccs alice@example.com` or `ccs alice` | Switch immediately (a unique prefix of the name is enough) |
-| `ccs ls` | List saved accounts (`*` marks the active one) |
-| `ccs current` | Show the active account |
-| `ccs rm alice` | Delete a saved account |
-| `ccs login [email]` | Log in to a new account through `claude auth login` and save it |
-| `ccs logout` | Log out of the active account (`claude auth logout`) and delete its profile |
-| `ccs install` | Install or update ccs for the current user (same as double-clicking `ccs.exe`) |
-| `ccs uninstall` | Remove ccs; saved accounts are kept |
-| `ccs lang [en\|vi\|auto]` | Show or change the display language |
-| `ccs --help`, `ccs help <command>`, `ccs <command> -h` | Show general or per-command help |
-| `ccs -v`, `ccs version` | Show the version |
+| `toa` | Open the menu: type a number to switch, or press Enter to quit |
+| `toa alice@example.com` or `toa alice` | Switch immediately (a unique prefix of the name is enough) |
+| `toa ls` | List saved accounts (`*` marks the active one) |
+| `toa current` | Show the active account |
+| `toa rm alice` | Delete a saved account |
+| `toa login [email]` | Log in to a new account through `claude auth login` and save it |
+| `toa logout` | Log out of the active account (`claude auth logout`) and delete its profile |
+| `toa install` | Install or update toa for the current user (same as double-clicking `toa.exe`) |
+| `toa uninstall` | Remove toa; saved accounts are kept |
+| `toa lang [en\|vi\|auto]` | Show or change the display language |
+| `toa --help`, `toa help <command>`, `toa <command> -h` | Show general or per-command help |
+| `toa -v`, `toa version` | Show the version |
 
 Aliases: `list` = `ls`, `whoami` = `current`, `save` = `add`, `remove` = `rm`, `language` = `lang`.
 
@@ -69,23 +69,23 @@ After switching, start a new Claude Code session, or run **Developer: Reload Win
 
 ## Language
 
-ccs speaks English and Vietnamese. It picks the language in this order:
+toa speaks English and Vietnamese. It picks the language in this order:
 
-1. The `CCS_LANG` environment variable (`en` or `vi`), for one run or one machine.
-2. The choice saved with `ccs lang vi` or `ccs lang en` (stored in `~/.claude-switch/config.json`).
-3. The system language. On Windows, ccs uses Vietnamese when either the display language or the regional format is Vietnamese; on Linux it reads `LC_ALL`, `LC_MESSAGES` and `LANG`.
+1. The `TOA_LANG` environment variable (`en` or `vi`), for one run or one machine.
+2. The choice saved with `toa lang vi` or `toa lang en` (stored in `~/.toa/config.json`).
+3. The system language. On Windows, toa uses Vietnamese when either the display language or the regional format is Vietnamese; on Linux it reads `LC_ALL`, `LC_MESSAGES` and `LANG`.
 4. English.
 
-Run `ccs lang` to see the current language and where it comes from, and `ccs lang auto` to follow the system again.
+Run `toa lang` to see the current language and where it comes from, and `toa lang auto` to follow the system again.
 
 ## How it works
 
 - A Claude Code login consists of `~/.claude/.credentials.json` (tokens) and the `oauthAccount` key in `~/.claude.json` (email, organization). If `CLAUDE_CONFIG_DIR` is set, both live in that directory instead.
-- `ccs add` copies both into `~/.claude-switch/profiles/<name>/`.
-- `ccs <name>` first saves the active tokens back to their own profile (Claude Code rotates refresh tokens, so the saved copy must stay current), then writes the target profile. Only the `oauthAccount` key of `.claude.json` is replaced; all other keys are preserved. Every file is written atomically (temporary file plus rename).
-- On first use, the original login is backed up to `~/.claude-switch/backup/`.
-- `ccs login` and `ccs logout` run `claude auth login` and `claude auth logout` from the Claude Code CLI, which must be in `PATH`. Check the account in the browser before you click **Authorize**; if claude.ai is signed in to a different account, open the link in a private window.
-- You do not need `ccs logout` before `ccs login`. Logging out may revoke the account's tokens, so `ccs logout` also deletes its profile; use it only to remove an account from the machine for good.
+- `toa add` copies both into `~/.toa/profiles/<name>/`.
+- `toa <name>` first saves the active tokens back to their own profile (Claude Code rotates refresh tokens, so the saved copy must stay current), then writes the target profile. Only the `oauthAccount` key of `.claude.json` is replaced; all other keys are preserved. Every file is written atomically (temporary file plus rename).
+- On first use, the original login is backed up to `~/.toa/backup/`.
+- `toa login` and `toa logout` run `claude auth login` and `claude auth logout` from the Claude Code CLI, which must be in `PATH`. Check the account in the browser before you click **Authorize**; if claude.ai is signed in to a different account, open the link in a private window.
+- You do not need `toa logout` before `toa login`. Logging out may revoke the account's tokens, so `toa logout` also deletes its profile; use it only to remove an account from the machine for good.
 
 ## Development
 
@@ -94,24 +94,24 @@ Run `ccs lang` to see the current language and where it comes from, and `ccs lan
 Requires [Go](https://go.dev/dl/) 1.24 or later (`winget install GoLang.Go` on Windows).
 
 ```powershell
-.\scripts\check.ps1     # check, test and build bin\ccs.exe for this machine
+.\scripts\check.ps1     # check, test and build bin\toa.exe for this machine
 .\scripts\release.ps1   # build dist\ for Windows and Linux (amd64, arm64) with SHA256SUMS.txt
 ```
 
-Share `dist\windows-amd64\ccs.exe` with Windows users (`dist\windows-arm64\ccs.exe` for ARM devices). `-trimpath` in both scripts keeps local build paths out of the executables.
+Share `dist\windows-amd64\toa.exe` with Windows users (`dist\windows-arm64\toa.exe` for ARM devices). `-trimpath` in both scripts keeps local build paths out of the executables.
 
 ### Project layout
 
 ```
-cmd/ccs/              Entry point: main() and the version set at build time with -ldflags
+cmd/toa/              Entry point: main() and the version set at build time with -ldflags
 internal/
   cli/                Command line: argument parsing, help, tables, menu, commands and
                       the English/Vietnamese message catalogs (messages_en.go, messages_vi.go)
-  profile/            Profile store in ~/.claude-switch (save, load, resolve, back up)
+  profile/            Profile store in ~/.toa (save, load, resolve, back up)
   claude/             Claude Code login files and 'claude auth ...' calls
   install/            Per-user install: copy the executable, edit the user PATH
   i18n/               Supported languages and system language detection
-  config/             Settings file (~/.claude-switch/config.json)
+  config/             Settings file (~/.toa/config.json)
   atomicfile/         Crash-safe file writes (temporary file plus rename)
 scripts/check.ps1     gofmt -> go vet -> golangci-lint -> govulncheck -> go test -> build
 scripts/release.ps1   Release binaries for Windows and Linux with checksums
@@ -135,7 +135,7 @@ The code follows the common Go community guidelines:
 
 Key rules:
 
-- **Formatting:** `gofumpt` (a stricter `gofmt`) and `goimports`. Imports form two groups: standard library, then `claude-switch/...`.
+- **Formatting:** `gofumpt` (a stricter `gofmt`) and `goimports`. Imports form two groups: standard library, then `toa/...`.
 - **Doc comments:** required on every exported identifier and every package. They are complete sentences that start with the identifier and end with a period.
 - **Other comments:** only when they say something the code cannot: why, a constraint or an edge case. Never restate the name (`// hasHelpFlag reports whether args ask for help` adds nothing).
 - **Errors:** lower-case strings without trailing punctuation, wrapped with `%w`, compared with `errors.Is`, sentinels named `ErrXxx`. Messages are capitalized only when printed (`formatError`).
@@ -166,11 +166,11 @@ Every `//nolint` directive must name the linter and give a reason (enforced by n
 
 ### Releasing
 
-The version comes from the latest git tag: run `git tag v1.5.0`, then `.\scripts\release.ps1`, and `ccs -v` prints `v1.5.0`.
+The version comes from the latest git tag: run `git tag v1.5.0`, then `.\scripts\release.ps1`, and `toa -v` prints `v1.5.0`.
 
 ## Limitations
 
-- Windows and Linux only. macOS stores the tokens in the Keychain, which ccs does not support.
+- Windows and Linux only. macOS stores the tokens in the Keychain, which toa does not support.
 - The executables are not code-signed, so Windows SmartScreen warns on first run (see [Installation](#windows)).
 - Saved tokens are plain files with the same protection as the original `.credentials.json`.
 - A running Claude Code session keeps the previous token in memory and may write it back when it refreshes, so start a new session after switching.

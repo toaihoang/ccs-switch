@@ -3,7 +3,7 @@ package cli
 import (
 	"fmt"
 
-	"claude-switch/internal/i18n"
+	"toa/internal/i18n"
 )
 
 // msgKey identifies a user-facing text in the message catalogs.

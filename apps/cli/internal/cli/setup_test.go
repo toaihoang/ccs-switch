@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"claude-switch/internal/install"
+	"toa/internal/install"
 )
 
 // stubInstall makes a.install succeed and reports whether it ran.
@@ -12,7 +12,7 @@ func stubInstall(a *App) *bool {
 	called := false
 	a.install = func() (install.Result, error) {
 		called = true
-		return install.Result{Dir: `C:\ccs`, Exe: `C:\ccs\ccs.exe`, PathChanged: true, OnPath: true}, nil
+		return install.Result{Dir: `C:\toa`, Exe: `C:\toa\toa.exe`, PathChanged: true, OnPath: true}, nil
 	}
 	return &called
 }
@@ -30,7 +30,7 @@ func TestInstallOffersToSaveTheLoggedInAccount(t *testing.T) {
 	if _, err := a.store.Load("alice@example.com"); err != nil {
 		t.Errorf("logged-in account was not saved: %v", err)
 	}
-	for _, want := range []string{`Added C:\ccs to your PATH`, "Next steps:"} {
+	for _, want := range []string{`Added C:\toa to your PATH`, "Next steps:"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("install output is missing %q:\n%s", want, out.String())
 		}

@@ -1,2 +1,2 @@
-// Package cli implements the ccs command line.
+// Package cli implements the toa command line.
 package cli

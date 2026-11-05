@@ -4,12 +4,12 @@ import (
 	"context"
 	"errors"
 
-	"claude-switch/internal/claude"
+	"toa/internal/claude"
 )
 
 const claudeCodeURL = "https://claude.com/claude-code"
 
-// runDoubleClick serves users who open ccs.exe from File Explorer: the first
+// runDoubleClick serves users who open toa.exe from File Explorer: the first
 // time it offers to install, afterward it shows the account menu.
 func (a *App) runDoubleClick(ctx context.Context) error {
 	if a.isInstalled() {

@@ -32,7 +32,7 @@ func enableANSI(f *os.File) bool {
 	return ok != 0
 }
 
-// startedByDoubleClick reports whether ccs is the only process in its console,
+// startedByDoubleClick reports whether toa is the only process in its console,
 // which is the case when Explorer opens a new console window for it. A shell
 // started from a terminal shares the console with that terminal.
 func startedByDoubleClick() bool {

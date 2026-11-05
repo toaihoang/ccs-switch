@@ -12,11 +12,11 @@ import (
 	"slices"
 	"strings"
 
-	"claude-switch/internal/claude"
-	"claude-switch/internal/config"
-	"claude-switch/internal/i18n"
-	"claude-switch/internal/install"
-	"claude-switch/internal/profile"
+	"toa/internal/claude"
+	"toa/internal/config"
+	"toa/internal/i18n"
+	"toa/internal/install"
+	"toa/internal/profile"
 )
 
 // byteOrderMark is dropped from input because PowerShell adds one when piping.
@@ -25,7 +25,7 @@ const byteOrderMark = string(rune(0xFEFF))
 // yesAnswers accepts English and Vietnamese ("có") answers to [y/N] prompts.
 var yesAnswers = []string{"y", "yes", "c", "co", "có"}
 
-// App runs ccs commands against injectable paths and streams.
+// App runs toa commands against injectable paths and streams.
 type App struct {
 	paths      claude.Paths
 	store      *profile.Store
@@ -47,15 +47,15 @@ type App struct {
 	detectLang  func() i18n.Lang
 }
 
-// Main runs ccs and returns the process exit code.
+// Main runs toa and returns the process exit code.
 func Main(args []string, version string) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
 	app, err := newDefaultApp(version)
 
-	// Explorer closes the console window as soon as ccs exits, so a
-	// double-clicked ccs pauses before exiting to let the user read the output.
+	// Explorer closes the console window as soon as toa exits, so a
+	// double-clicked toa pauses before exiting to let the user read the output.
 	doubleClicked := len(args) == 0 && startedByDoubleClick()
 	if doubleClicked && app != nil {
 		defer app.waitForEnter()
@@ -73,7 +73,7 @@ func Main(args []string, version string) int {
 		if app != nil {
 			msg = app.formatError(err)
 		}
-		fmt.Fprintln(os.Stderr, "ccs:", msg)
+		fmt.Fprintln(os.Stderr, "toa:", msg)
 		return 1
 	}
 	return 0
@@ -106,7 +106,7 @@ func newDefaultApp(version string) (*App, error) {
 	}
 
 	// A broken config file must not lock the user out; it only loses the
-	// saved language until 'ccs lang' rewrites it.
+	// saved language until 'toa lang' rewrites it.
 	cfg, _ := config.Load(a.configPath)
 	a.lang, a.langSource = resolveLang(a.getenv(langEnv), cfg.Language, a.detectLang)
 	return a, nil
@@ -138,7 +138,7 @@ func (a *App) formatError(err error) string {
 	return capitalize(err.Error())
 }
 
-// Run executes one ccs invocation; args excludes the program name.
+// Run executes one toa invocation; args excludes the program name.
 func (a *App) Run(ctx context.Context, args []string) error {
 	if len(args) == 0 {
 		return a.cmdMenu(ctx)
@@ -170,7 +170,7 @@ func (a *App) Run(ctx context.Context, args []string) error {
 	return a.runCommand(ctx, c, arg)
 }
 
-// runShortcut handles "ccs <name>", the short form of "ccs use <name>".
+// runShortcut handles "toa <name>", the short form of "toa use <name>".
 func (a *App) runShortcut(ctx context.Context, first string, rest []string) error {
 	if strings.HasPrefix(first, "-") {
 		return errors.New(a.t(msgErrUnknownFlag, first))

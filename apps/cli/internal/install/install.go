@@ -1,4 +1,4 @@
-// Package install puts ccs on the current user's PATH without administrator rights.
+// Package install puts toa on the current user's PATH without administrator rights.
 package install
 
 import (
@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"claude-switch/internal/atomicfile"
+	"toa/internal/atomicfile"
 )
 
 const (

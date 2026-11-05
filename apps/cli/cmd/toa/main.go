@@ -1,10 +1,10 @@
-// Command ccs switches Claude Code (CLI and VS Code) between saved accounts.
+// Command toa switches Claude Code (CLI and VS Code) between saved accounts.
 package main
 
 import (
 	"os"
 
-	"claude-switch/internal/cli"
+	"toa/internal/cli"
 )
 
 // version is set at build time: go build -ldflags "-X main.version=1.2.0".

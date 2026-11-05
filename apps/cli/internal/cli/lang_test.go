@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"claude-switch/internal/config"
-	"claude-switch/internal/i18n"
+	"toa/internal/config"
+	"toa/internal/i18n"
 )
 
 var formatVerb = regexp.MustCompile(`%[-+# 0]*\d*(?:\.\d+)?[a-zA-Z%]`)
@@ -69,7 +69,7 @@ func TestVietnameseOutput(t *testing.T) {
 	out.Reset()
 	mustRun(t, a, "--help")
 	mustRun(t, a, "ls")
-	for _, want := range []string{"CÁCH DÙNG", "LỆNH TÀI KHOẢN", "ccs <tên>", "Tên profile", "(*) Đang dùng", "1 tài khoản đã lưu:"} {
+	for _, want := range []string{"CÁCH DÙNG", "LỆNH TÀI KHOẢN", "toa <tên>", "Tên profile", "(*) Đang dùng", "1 tài khoản đã lưu:"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("Vietnamese output is missing %q", want)
 		}
@@ -94,7 +94,7 @@ func TestLangCommand(t *testing.T) {
 
 	out.Reset()
 	mustRun(t, a, "lang")
-	if want := "Ngôn ngữ: Tiếng Việt (vi), đặt bằng 'ccs lang'"; !strings.Contains(out.String(), want) {
+	if want := "Ngôn ngữ: Tiếng Việt (vi), đặt bằng 'toa lang'"; !strings.Contains(out.String(), want) {
 		t.Errorf("'lang' output = %q, want %q", out.String(), want)
 	}
 
@@ -116,9 +116,9 @@ func TestLangEnvironmentOverride(t *testing.T) {
 
 	mustRun(t, a, "lang", "vi")
 	if a.lang != i18n.English {
-		t.Errorf("lang = %q, want en because CCS_LANG overrides the saved choice", a.lang)
+		t.Errorf("lang = %q, want en because TOA_LANG overrides the saved choice", a.lang)
 	}
-	if !strings.Contains(out.String(), "CCS_LANG=en overrides") {
+	if !strings.Contains(out.String(), "TOA_LANG=en overrides") {
 		t.Errorf("output %q does not mention the override", out.String())
 	}
 }
