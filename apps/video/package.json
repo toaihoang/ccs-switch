@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Intro video for toa: an HTML animation rendered frame by frame to WebM",
+  "description": "Intro video for toa: an HTML animation with synthesized music, rendered frame by frame to WebM",
   "license": "MIT",
   "scripts": {
     "preview": "start \"\" src/index.html",

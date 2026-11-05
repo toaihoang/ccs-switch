@@ -163,12 +163,39 @@
   } else {
     fit();
     addEventListener('resize', fit);
-    const begin = performance.now();
+    const period = DURATION + 2000;
+    let begin = performance.now();
+    let cycle = -1;
+    let music = null;
     const loop = (now) => {
-      seek((now - begin) % (DURATION + 2000));
+      const elapsed = now - begin;
+      const current = Math.floor(elapsed / period);
+      if (music && current !== cycle) {
+        const source = music.ctx.createBufferSource();
+        source.buffer = music.buffer;
+        source.connect(music.ctx.destination);
+        source.start(0, (elapsed % period) / 1000);
+      }
+      cycle = current;
+      seek(elapsed % period);
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
+
+    // Browsers only allow sound after a click, so the music starts on the first one.
+    const hint = document.createElement('p');
+    hint.textContent = 'Click to restart with music';
+    hint.style.cssText = 'position:fixed;left:16px;bottom:12px;margin:0;font:13px system-ui;color:#888';
+    document.body.append(hint);
+    addEventListener('click', async () => {
+      hint.textContent = 'Rendering music…';
+      const ctx = new AudioContext();
+      const buffer = await window.TOA_MUSIC.render(ctx.sampleRate);
+      hint.remove();
+      music = { ctx, buffer };
+      begin = performance.now();
+      cycle = -1;
+    }, { once: true });
   }
 
   window.TOA_VIDEO = { duration: DURATION, seek, ready: document.fonts.ready };

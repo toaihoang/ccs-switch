@@ -10,7 +10,7 @@ toa is an independent tool. It is not affiliated with, endorsed by or supported 
 |---|---|---|---|
 | CLI | [`apps/cli`](apps/cli) | Go 1.24+ | [README](apps/cli/README.md) · [Tiếng Việt](apps/cli/README.vi.md) |
 | Landing page | [`apps/web`](apps/web) | Astro 7, Cloudflare Pages | [README](apps/web/README.md) |
-| Intro video | [`apps/video`](apps/video) | HTML animation rendered with Chrome + ffmpeg | [README](apps/video/README.md) |
+| Intro video | [`apps/video`](apps/video) | HTML animation and Web Audio music rendered with Chrome + ffmpeg | [README](apps/video/README.md) |
 
 ## Requirements
 
