@@ -152,7 +152,7 @@ export const ui: Record<Lang, Content> = {
       rows: [
         ['toa', 'Open the account menu'],
         ['toa alice', 'Switch to the account whose name starts with "alice"'],
-        ['toa ls', 'List saved accounts and when their logins expire'],
+        ['toa ls', 'See each account with its plan, session and weekly usage, and login expiry'],
         ['toa login [email]', 'Log in to a new account and save it'],
         ['toa lang vi', 'Show toa in Vietnamese'],
         ['toa --help', 'See every command'],
@@ -306,7 +306,7 @@ export const ui: Record<Lang, Content> = {
       rows: [
         ['toa', 'Mở menu chọn tài khoản'],
         ['toa alice', 'Chuyển sang tài khoản có tên bắt đầu bằng "alice"'],
-        ['toa ls', 'Xem các tài khoản đã lưu và ngày hết hạn đăng nhập'],
+        ['toa ls', 'Xem từng tài khoản với gói, mức dùng phiên và tuần, và hạn đăng nhập'],
         ['toa login [email]', 'Đăng nhập tài khoản mới và tự lưu'],
         ['toa lang en', 'Hiển thị toa bằng tiếng Anh'],
         ['toa --help', 'Xem tất cả các lệnh'],

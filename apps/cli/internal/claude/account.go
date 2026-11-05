@@ -2,19 +2,35 @@ package claude
 
 import (
 	"encoding/json"
+	"strings"
 	"time"
 )
 
 // Account is the readable part of an "oauthAccount" value.
 type Account struct {
-	UUID  string
-	Email string
-	Plan  string
+	UUID        string
+	Email       string
+	Plan        string
+	DisplayName string
+	OrgName     string
+	OrgRole     string
+	OrgType     string
+}
+
+// Personal reports whether the account belongs to a one-person organization
+// (Free, Pro or Max) rather than a Team or Enterprise one.
+func (a Account) Personal() bool {
+	switch a.OrgType {
+	case "claude_free", "claude_pro", "claude_max":
+		return true
+	}
+	return strings.HasSuffix(a.OrgName, "'s Organization")
 }
 
 // Token is the readable part of a .credentials.json file.
 type Token struct {
 	Subscription   string
+	RateLimitTier  string
 	RefreshExpires time.Time
 }
 
@@ -24,9 +40,13 @@ func ParseAccount(raw json.RawMessage) Account {
 	_ = json.Unmarshal(raw, &m)
 
 	return Account{
-		UUID:  stringField(m, "accountUuid"),
-		Email: stringField(m, "emailAddress"),
-		Plan:  stringField(m, "planDisplayName"),
+		UUID:        stringField(m, "accountUuid"),
+		Email:       stringField(m, "emailAddress"),
+		Plan:        stringField(m, "planDisplayName"),
+		DisplayName: stringField(m, "displayName"),
+		OrgName:     stringField(m, "organizationName"),
+		OrgRole:     stringField(m, "organizationRole"),
+		OrgType:     stringField(m, "organizationType"),
 	}
 }
 
@@ -35,12 +55,16 @@ func ParseToken(raw []byte) Token {
 	var c struct {
 		ClaudeAiOauth struct {
 			SubscriptionType      string  `json:"subscriptionType"`
+			RateLimitTier         string  `json:"rateLimitTier"`
 			RefreshTokenExpiresAt float64 `json:"refreshTokenExpiresAt"`
 		} `json:"claudeAiOauth"`
 	}
 	_ = json.Unmarshal(raw, &c)
 
-	t := Token{Subscription: c.ClaudeAiOauth.SubscriptionType}
+	t := Token{
+		Subscription:  c.ClaudeAiOauth.SubscriptionType,
+		RateLimitTier: c.ClaudeAiOauth.RateLimitTier,
+	}
 	if ms := int64(c.ClaudeAiOauth.RefreshTokenExpiresAt); ms > 0 {
 		t.RefreshExpires = time.UnixMilli(ms)
 	}

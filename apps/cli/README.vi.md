@@ -61,7 +61,7 @@ Làm cho từng tài khoản.
 |---|---|
 | `toa` | Mở menu (cũng là lối tắt **Toa** trong Start menu): gõ số để chuyển, `A` để thêm tài khoản, nhấn Enter để đóng |
 | `toa alice@example.com` hoặc `toa alice` | Chuyển ngay (chỉ cần phần đầu tên nếu không trùng) |
-| `toa ls` | Liệt kê tài khoản đã lưu (`*` là tài khoản đang dùng) |
+| `toa ls` | Hiện từng tài khoản đã lưu dạng thẻ: gói, tổ chức, mức dùng phiên 5 giờ và tuần, hạn đăng nhập (`●` là tài khoản đang dùng) |
 | `toa current` | Hiện tài khoản đang dùng |
 | `toa rm alice` | Xóa tài khoản đã lưu |
 | `toa login [email]` | Đăng nhập tài khoản mới qua `claude auth login` và tự lưu |
@@ -96,6 +96,7 @@ Chạy `toa lang` để xem ngôn ngữ đang dùng và nguồn của nó, `toa 
 - `toa <tên>` trước tiên lưu token đang dùng về profile của nó (Claude Code tự làm mới token, nên bản lưu phải luôn được cập nhật), rồi ghi profile được chọn vào. Chỉ khóa `oauthAccount` của `.claude.json` bị thay, mọi khóa khác giữ nguyên. Mọi file được ghi an toàn (ghi file tạm rồi đổi tên).
 - Lần đầu sử dụng, đăng nhập gốc được sao lưu vào `~/.toa/backup/`.
 - `toa login` và `toa logout` gọi `claude auth login` và `claude auth logout` của Claude Code CLI (cần có lệnh `claude` trong `PATH`). Kiểm tra đúng tài khoản trên trình duyệt trước khi bấm **Authorize**; nếu claude.ai đang đăng nhập tài khoản khác, hãy mở link trong cửa sổ ẩn danh.
+- Mức dùng trong `toa ls` lấy từ số liệu Claude Code lưu sẵn trong `.claude.json` cho tài khoản đang đăng nhập; toa không gửi yêu cầu mạng nào. Mỗi tài khoản giữ số liệu lần cuối, nên tài khoản lâu không dùng sẽ hiện số cũ (thẻ ghi rõ thời điểm cập nhật), và khung đã qua giờ đặt lại hiện 0%.
 - Không cần `toa logout` trước `toa login`. Đăng xuất có thể thu hồi token của tài khoản, nên `toa logout` xóa luôn profile của nó; chỉ dùng khi muốn bỏ hẳn tài khoản khỏi máy.
 
 ## Giới hạn

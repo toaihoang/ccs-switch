@@ -227,10 +227,10 @@ func TestExpiryOf(t *testing.T) {
 		want    string
 	}{
 		{"unknown", time.Time{}, "-"},
-		{"expired", now.Add(-time.Hour), "2026-11-04 (expired)"},
-		{"today", now.Add(time.Hour), "2026-11-04 (today)"},
-		{"one day", now.AddDate(0, 0, 1), "2026-11-05 (in 1 day)"},
-		{"thirty days", now.AddDate(0, 0, 30), "2026-12-04 (in 30 days)"},
+		{"expired", now.Add(-time.Hour), "expired on 2026-11-04"},
+		{"today", now.Add(time.Hour), "expires today (2026-11-04)"},
+		{"one day", now.AddDate(0, 0, 1), "valid until 2026-11-05 (1 day left)"},
+		{"thirty days", now.AddDate(0, 0, 30), "valid until 2026-12-04 (30 days left)"},
 	}
 	a, _ := newTestApp(t, "")
 	for _, tt := range tests {

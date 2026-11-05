@@ -91,11 +91,21 @@ const (
 	msgLoggedOut
 	msgMenuPrompt
 	msgReloadHint
-	msgColProfile
-	msgColEmail
-	msgColPlan
-	msgColExpires
 	msgLegendActive
+	msgPersonalAccount
+	msgLabelSession
+	msgLabelWeekly
+	msgLabelLimits
+	msgLabelLogin
+	msgUsageNone
+	msgResetsIn
+	msgResetsAt
+	msgDurationHM
+	msgDurationM
+	msgUpdatedNow
+	msgUpdatedMinutes
+	msgUpdatedHours
+	msgUpdatedDays
 	msgExpired
 	msgToday
 	msgInOneDay

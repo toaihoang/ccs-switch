@@ -61,7 +61,7 @@ Repeat for each account.
 |---|---|
 | `toa` | Open the menu (also the **Toa** Start menu shortcut): type a number to switch, `A` to add an account, or press Enter to close |
 | `toa alice@example.com` or `toa alice` | Switch immediately (a unique prefix of the name is enough) |
-| `toa ls` | List saved accounts (`*` marks the active one) |
+| `toa ls` | Show each saved account as a card: plan, organization, 5-hour session and weekly usage, login expiry (`●` marks the active one) |
 | `toa current` | Show the active account |
 | `toa rm alice` | Delete a saved account |
 | `toa login [email]` | Log in to a new account through `claude auth login` and save it |
@@ -94,6 +94,7 @@ Run `toa lang` to see the current language and where it comes from, and `toa lan
 - `toa <name>` first saves the active tokens back to their own profile (Claude Code rotates refresh tokens, so the saved copy must stay current), then writes the target profile. Only the `oauthAccount` key of `.claude.json` is replaced; all other keys are preserved. Every file is written atomically (temporary file plus rename).
 - On first use, the original login is backed up to `~/.toa/backup/`.
 - `toa login` and `toa logout` run `claude auth login` and `claude auth logout` from the Claude Code CLI, which must be in `PATH`. Check the account in the browser before you click **Authorize**; if claude.ai is signed in to a different account, open the link in a private window.
+- Usage limits in `toa ls` come from the snapshot Claude Code caches in `.claude.json` for the signed-in account; toa makes no network requests. Each account keeps its last snapshot, so an account you have not used lately shows older numbers (the card says when they were updated), and a window whose reset time has passed shows 0%.
 - You do not need `toa logout` before `toa login`. Logging out may revoke the account's tokens, so `toa logout` also deletes its profile; use it only to remove an account from the machine for good.
 
 ## Development

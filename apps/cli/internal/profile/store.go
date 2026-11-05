@@ -19,6 +19,7 @@ import (
 const (
 	credentialsFile = "credentials.json"
 	accountFile     = "account.json"
+	usageFile       = "usage.json"
 	dirPerm         = 0o700
 	filePerm        = 0o600
 )
@@ -58,6 +59,7 @@ type Profile struct {
 	Name    string
 	Account claude.Account
 	Token   claude.Token
+	Usage   claude.Usage
 }
 
 // Store reads and writes profiles; create it with [NewStore] or [DefaultStore].
@@ -133,6 +135,7 @@ func (s *Store) List() ([]Profile, error) {
 			Name:    e.Name(),
 			Account: sess.AccountInfo(),
 			Token:   sess.TokenInfo(),
+			Usage:   sess.UsageInfo(),
 		})
 	}
 
@@ -156,7 +159,13 @@ func (s *Store) Load(name string) (claude.Session, error) {
 	if err != nil {
 		return claude.Session{}, err
 	}
-	return claude.Session{Credentials: creds, Account: json.RawMessage(acct)}, nil
+
+	// Missing until Claude Code has cached limits while this account was active.
+	usage, err := os.ReadFile(filepath.Join(dir, usageFile))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return claude.Session{}, err
+	}
+	return claude.Session{Credentials: creds, Account: json.RawMessage(acct), Usage: usage}, nil
 }
 
 // Save creates or replaces profile name.
@@ -172,7 +181,14 @@ func (s *Store) Save(name string, sess claude.Session) error {
 	if err := atomicfile.Write(filepath.Join(dir, credentialsFile), sess.Credentials, filePerm); err != nil {
 		return err
 	}
-	return atomicfile.Write(filepath.Join(dir, accountFile), sess.Account, filePerm)
+	if err := atomicfile.Write(filepath.Join(dir, accountFile), sess.Account, filePerm); err != nil {
+		return err
+	}
+	// Without a new snapshot the last known one is kept.
+	if len(sess.Usage) == 0 {
+		return nil
+	}
+	return atomicfile.Write(filepath.Join(dir, usageFile), sess.Usage, filePerm)
 }
 
 // Remove deletes profile name.
@@ -193,9 +209,9 @@ func (s *Store) FindByUUID(uuid string) (string, bool) {
 	if err != nil {
 		return "", false
 	}
-	for _, p := range list {
-		if p.Account.UUID == uuid {
-			return p.Name, true
+	for i := range list {
+		if list[i].Account.UUID == uuid {
+			return list[i].Name, true
 		}
 	}
 	return "", false
@@ -210,12 +226,13 @@ func (s *Store) Resolve(input string) (string, error) {
 
 	prefix := strings.ToLower(input)
 	var matches []string
-	for _, p := range list {
-		if p.Name == input {
+	for i := range list {
+		name := list[i].Name
+		if name == input {
 			return input, nil
 		}
-		if strings.HasPrefix(strings.ToLower(p.Name), prefix) {
-			matches = append(matches, p.Name)
+		if strings.HasPrefix(strings.ToLower(name), prefix) {
+			matches = append(matches, name)
 		}
 	}
 

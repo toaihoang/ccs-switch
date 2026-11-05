@@ -23,6 +23,9 @@ var ErrNotLoggedIn = errors.New("not logged in to Claude Code")
 type Session struct {
 	Credentials []byte
 	Account     json.RawMessage
+	// Usage is the cached limit snapshot of this account, if any. It is never
+	// written back to Claude Code, which refreshes it on its own.
+	Usage json.RawMessage
 }
 
 // AccountInfo parses s.Account.
@@ -33,6 +36,11 @@ func (s Session) AccountInfo() Account {
 // TokenInfo parses s.Credentials.
 func (s Session) TokenInfo() Token {
 	return ParseToken(s.Credentials)
+}
+
+// UsageInfo parses s.Usage.
+func (s Session) UsageInfo() Usage {
+	return ParseUsage(s.Usage)
 }
 
 // ReadSession returns the current login or [ErrNotLoggedIn].
@@ -54,7 +62,13 @@ func ReadSession(p Paths) (Session, error) {
 	if isEmptyJSON(acct) {
 		return Session{}, ErrNotLoggedIn
 	}
-	return Session{Credentials: creds, Account: acct}, nil
+
+	s := Session{Credentials: creds, Account: acct}
+	// Right after a switch the cache still describes the previous account.
+	if usage := cfg[usageKey]; !isEmptyJSON(usage) && ParseUsage(usage).AccountUUID == s.AccountInfo().UUID {
+		s.Usage = usage
+	}
+	return s, nil
 }
 
 // WriteSession makes Claude Code use s; other keys in .claude.json are kept.

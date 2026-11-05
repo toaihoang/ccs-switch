@@ -63,7 +63,8 @@ func (a *App) syncLiveBack(target string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if !bytes.Equal(saved.Credentials, live.Credentials) {
+	usageChanged := len(live.Usage) > 0 && !bytes.Equal(saved.Usage, live.Usage)
+	if usageChanged || !bytes.Equal(saved.Credentials, live.Credentials) {
 		if err := a.store.Save(owner, live); err != nil {
 			return false, err
 		}
@@ -99,7 +100,14 @@ func (a *App) cmdAdd(name string) error {
 	return nil
 }
 
+// captureLive saves the live login and its cached limits into their profile so
+// listings are current. It is best effort: an unsaved account is simply skipped.
+func (a *App) captureLive() {
+	_, _ = a.syncLiveBack("")
+}
+
 func (a *App) cmdList() error {
+	a.captureLive()
 	list, err := a.store.List()
 	if err != nil {
 		return err
@@ -237,6 +245,7 @@ func (a *App) saveLive() (string, error) {
 }
 
 func (a *App) cmdMenu(ctx context.Context) error {
+	a.captureLive()
 	list, err := a.store.List()
 	if err != nil {
 		return err
