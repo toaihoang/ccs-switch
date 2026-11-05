@@ -5,6 +5,9 @@ export const author = { name: 'ToaiHV', email: 'toaihv.tech@gmail.com' } as cons
 /** Copyright holder shown in the footer; must match LICENSE. */
 export const copyrightHolder = 'TH Technology';
 
+/** false hides the GitHub links and every mention of the source code and the MIT License. */
+export const showSource = false;
+
 export const repo = {
   url: 'https://github.com/toaihoang/ccs-switch',
   issues: 'https://github.com/toaihoang/ccs-switch/issues',
@@ -16,6 +19,8 @@ export type Lang = keyof typeof languages;
 interface Item {
   title: string;
   text: string;
+  /** Appended to text when showSource is true. */
+  source?: string;
 }
 
 export interface Content {
@@ -36,6 +41,9 @@ export interface Content {
   commands: { heading: string; rows: [command: string, description: string][] };
   download: {
     heading: string;
+    /** Opens the lead: price, or price and license when showSource is true. */
+    free: string;
+    openSource: string;
     lead: string;
     platforms: Record<string, string>;
     checksums: string;
@@ -152,7 +160,9 @@ export const ui: Record<Lang, Content> = {
     },
     download: {
       heading: 'Download toa',
-      lead: 'Free and open source under the MIT License. One file, about 3 MB. Windows users: double-click it to install.',
+      free: 'Free.',
+      openSource: 'Free and open source under the MIT License.',
+      lead: 'One file, about 3 MB. Windows users: double-click it to install.',
       platforms: {
         'windows-amd64': 'Windows (x64)',
         'windows-arm64': 'Windows (ARM64)',
@@ -180,7 +190,8 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Is it safe?',
-          text: 'toa needs no administrator rights and only changes files in your own user folders. It never sends your logins anywhere: it copies local files and runs the official Claude Code sign-in. The source code is public on GitHub.',
+          text: 'toa needs no administrator rights and only changes files in your own user folders. It never sends your logins anywhere: it copies local files and runs the official Claude Code sign-in.',
+          source: 'The source code is public on GitHub.',
         },
         {
           title: 'Do I need to restart Claude Code after switching?',
@@ -304,7 +315,9 @@ export const ui: Record<Lang, Content> = {
     },
     download: {
       heading: 'Tải toa',
-      lead: 'Miễn phí và mã nguồn mở theo giấy phép MIT. Một file, khoảng 3 MB. Trên Windows: nhấp đúp để cài.',
+      free: 'Miễn phí.',
+      openSource: 'Miễn phí và mã nguồn mở theo giấy phép MIT.',
+      lead: 'Một file, khoảng 3 MB. Trên Windows: nhấp đúp để cài.',
       platforms: {
         'windows-amd64': 'Windows (x64)',
         'windows-arm64': 'Windows (ARM64)',
@@ -332,7 +345,8 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Có an toàn không?',
-          text: 'toa không cần quyền quản trị và chỉ thay đổi file trong thư mục của chính bạn. toa không gửi thông tin đăng nhập đi đâu cả: nó chỉ chép file trên máy và dùng cách đăng nhập chính thức của Claude Code. Mã nguồn công khai trên GitHub.',
+          text: 'toa không cần quyền quản trị và chỉ thay đổi file trong thư mục của chính bạn. toa không gửi thông tin đăng nhập đi đâu cả: nó chỉ chép file trên máy và dùng cách đăng nhập chính thức của Claude Code.',
+          source: 'Mã nguồn công khai trên GitHub.',
         },
         {
           title: 'Chuyển tài khoản xong có phải khởi động lại Claude Code không?',

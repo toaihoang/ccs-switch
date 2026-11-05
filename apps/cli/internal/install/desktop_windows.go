@@ -16,7 +16,7 @@ import (
 const (
 	appName      = "Toa"
 	publisher    = "TH Technology"
-	homepage     = "https://github.com/toaihoang/ccs-switch"
+	homepage     = "https://toa-switch.pages.dev"
 	uninstallKey = `Software\Microsoft\Windows\CurrentVersion\Uninstall\Toa`
 
 	regDWORD = 4

@@ -5,7 +5,7 @@ import ExternalLink from '../components/ExternalLink.astro';
 import GitHubIcon from '../components/GitHubIcon.astro';
 import LanguagePicker from '../components/LanguagePicker.astro';
 import release from '../data/release.json';
-import { author, copyrightHolder, homePath, languages, repo, ui, type Lang } from '../i18n/ui';
+import { author, copyrightHolder, homePath, languages, repo, showSource, ui, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -56,10 +56,14 @@ const year = new Date().getFullYear();
           <a href="#faq">{t.nav.faq}</a>
         </nav>
         <div class="header-actions">
-          <ExternalLink class="header-github" href={repo.url} locale={lang} label={t.github.source}>
-            <GitHubIcon size={18} />
-            <span class="header-github-text" aria-hidden="true">GitHub</span>
-          </ExternalLink>
+          {
+            showSource && (
+              <ExternalLink class="header-github" href={repo.url} locale={lang} label={t.github.source}>
+                <GitHubIcon size={18} />
+                <span class="header-github-text" aria-hidden="true">GitHub</span>
+              </ExternalLink>
+            )
+          }
           <LanguagePicker lang={lang} />
         </div>
       </div>
@@ -94,8 +98,14 @@ const year = new Date().getFullYear();
           <ul>
             <li><a href="#download">{t.nav.download}</a></li>
             <li><a href="/download/SHA256SUMS.txt">{t.footer.checksums}</a></li>
-            <li><ExternalLink href={repo.url} locale={lang}>{t.github.source}</ExternalLink></li>
-            <li><ExternalLink href={repo.license} locale={lang}>{t.footer.licenseLink}</ExternalLink></li>
+            {
+              showSource && (
+                <>
+                  <li><ExternalLink href={repo.url} locale={lang}>{t.github.source}</ExternalLink></li>
+                  <li><ExternalLink href={repo.license} locale={lang}>{t.footer.licenseLink}</ExternalLink></li>
+                </>
+              )
+            }
             <li>
               <a href={homePath(other)} hreflang={other} lang={other} data-lang-link={other}>{languages[other]}</a>
             </li>
@@ -108,16 +118,21 @@ const year = new Date().getFullYear();
           <p>
             <a class="footer-email" href={`mailto:${author.email}?subject=toa`}>{author.email}</a>
           </p>
-          <p>
-            <ExternalLink class="footer-email" href={repo.issues} locale={lang}>{t.github.issues}</ExternalLink>
-          </p>
+          {
+            showSource && (
+              <p>
+                <ExternalLink class="footer-email" href={repo.issues} locale={lang}>{t.github.issues}</ExternalLink>
+              </p>
+            )
+          }
           <p class="footer-author">{t.footer.builtBy} <strong>{author.name}</strong></p>
         </div>
       </div>
 
       <div class="container footer-bottom">
         <p>
-          © {year} {copyrightHolder}. <ExternalLink href={repo.license} locale={lang}>{t.footer.licensed}</ExternalLink>
+          © {year} {copyrightHolder}.
+          {showSource && <ExternalLink href={repo.license} locale={lang}>{t.footer.licensed}</ExternalLink>}
         </p>
         <p class="footer-disclaimer">{t.footer.disclaimer}</p>
       </div>

@@ -5,7 +5,7 @@ import GitHubIcon from './GitHubIcon.astro';
 import InstallCommands from './InstallCommands.astro';
 import Terminal from './Terminal.astro';
 import release from '../data/release.json';
-import { inlineCode, repo, ui, type Lang } from '../i18n/ui';
+import { inlineCode, repo, showSource, ui, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -35,10 +35,14 @@ const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
             )
           }
           <a class="button" href="#download">{t.hero.other}</a>
-          <ExternalLink class="button" href={repo.url} locale={lang}>
-            <GitHubIcon />
-            {t.github.star}
-          </ExternalLink>
+          {
+            showSource && (
+              <ExternalLink class="button" href={repo.url} locale={lang}>
+                <GitHubIcon />
+                {t.github.star}
+              </ExternalLink>
+            )
+          }
         </div>
         <p class="fine-print">
           {release.version}
@@ -125,7 +129,7 @@ const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
   <section id="download" class="section">
     <div class="container narrow">
       <h2>{t.download.heading}</h2>
-      <p class="lead">{t.download.lead}</p>
+      <p class="lead">{showSource ? t.download.openSource : t.download.free} {t.download.lead}</p>
       <ul class="downloads">
         {
           files.map((f) => (
@@ -143,7 +147,8 @@ const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
       </ul>
       <p class="fine-print">
         {t.download.version} {release.version} · <a href="/download/SHA256SUMS.txt">{t.download.checksums}</a> ·
-        <ExternalLink href={repo.url} locale={lang}>{t.github.source}</ExternalLink> · {t.hero.requirement}
+        {showSource && <><ExternalLink href={repo.url} locale={lang}>{t.github.source}</ExternalLink> · </>}
+        {t.hero.requirement}
       </p>
       <InstallCommands lang={lang} />
     </div>
@@ -156,7 +161,7 @@ const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
         t.faq.items.map((item) => (
           <details>
             <summary>{item.title}</summary>
-            <p set:html={inlineCode(item.text)} />
+            <p set:html={inlineCode(showSource && item.source ? `${item.text} ${item.source}` : item.text)} />
           </details>
         ))
       }
