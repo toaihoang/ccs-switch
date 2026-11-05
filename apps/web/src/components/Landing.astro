@@ -49,6 +49,26 @@ const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
     </div>
   </section>
 
+  <section class="section video-section">
+    <div class="container narrow">
+      <h2>{t.video.heading}</h2>
+      <p class="lead">{t.video.lead}</p>
+      <div class="video-frame">
+        <video
+          controls
+          preload="none"
+          playsinline
+          poster={`/video/toa-intro-${lang}.jpg`}
+          aria-label={t.video.label}
+          width="1920"
+          height="1080"
+        >
+          <source src={`/video/toa-intro-${lang}.webm`} type="video/webm" />
+        </video>
+      </div>
+    </div>
+  </section>
+
   <section id="features" class="section">
     <div class="container">
       <h2>{t.features.heading}</h2>

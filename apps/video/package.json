@@ -1,0 +1,15 @@
+{
+  "name": "@toa/video",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Intro video for toa: an HTML animation rendered frame by frame to WebM",
+  "license": "MIT",
+  "scripts": {
+    "preview": "start \"\" src/index.html",
+    "record": "node scripts/record.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.64.1"
+  }
+}

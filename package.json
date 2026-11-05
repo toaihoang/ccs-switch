@@ -9,7 +9,8 @@
     "url": "git+https://github.com/toaihoang/ccs-switch.git"
   },
   "workspaces": [
-    "apps/web"
+    "apps/web",
+    "apps/video"
   ],
   "scripts": {
     "cli:check": "powershell -NoProfile -ExecutionPolicy Bypass -File apps/cli/scripts/check.ps1",
@@ -17,6 +18,8 @@
     "web:dev": "npm run dev -w @toa/web",
     "web:build": "npm run build -w @toa/web",
     "web:preview": "npm run preview -w @toa/web",
+    "video:preview": "npm run preview -w @toa/video",
+    "video:record": "npm run record -w @toa/video",
     "build": "npm run cli:release && npm run web:build",
     "deploy": "npm run cli:release && npm run deploy -w @toa/web"
   },

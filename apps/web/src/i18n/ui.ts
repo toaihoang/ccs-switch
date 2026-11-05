@@ -30,6 +30,7 @@ export interface Content {
     requirement: string;
   };
   terminalCaption: string;
+  video: { heading: string; lead: string; label: string };
   features: { heading: string; items: Item[] };
   steps: { heading: string; items: Item[] };
   commands: { heading: string; rows: [command: string, description: string][] };
@@ -87,6 +88,11 @@ export const ui: Record<Lang, Content> = {
       requirement: 'Requires Claude Code. No administrator rights needed.',
     },
     terminalCaption: 'Switching accounts with toa',
+    video: {
+      heading: 'See toa in action',
+      lead: 'Fifty seconds, from the problem to switching accounts in one command.',
+      label: 'toa introduction video',
+    },
     features: {
       heading: 'Built for people with more than one Claude account',
       items: [
@@ -234,6 +240,11 @@ export const ui: Record<Lang, Content> = {
       requirement: 'Cần có Claude Code. Không cần quyền quản trị.',
     },
     terminalCaption: 'Chuyển tài khoản bằng toa',
+    video: {
+      heading: 'Xem toa hoạt động',
+      lead: 'Năm mươi giây, từ vấn đề tới việc chuyển tài khoản chỉ bằng một lệnh.',
+      label: 'Video giới thiệu toa',
+    },
     features: {
       heading: 'Dành cho người dùng nhiều tài khoản Claude',
       items: [

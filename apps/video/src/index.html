@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>toa intro video</title>
+    <link rel="stylesheet" href="video.css" />
+  </head>
+  <body>
+    <div id="stage" class="stage">
+      <div class="glow"></div>
+
+      <!-- 1. Brand -->
+      <section class="scene center" data-in="0" data-out="5200" data-fx="fade" data-dur="400">
+        <div class="logo-big" data-in="200" data-fx="scale" data-dur="700">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1f2937" /><path d="M18 24h24l-6-6M46 40H22l6 6" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </div>
+        <h1 class="wordmark" data-in="600" data-dur="700">toa</h1>
+        <p class="tagline" data-in="1300" data-t="tagline"></p>
+        <p class="eyebrow" data-in="2000" data-t="eyebrow"></p>
+      </section>
+
+      <!-- 2. Problem -->
+      <section class="scene center" data-in="5200" data-out="12800" data-fx="fade" data-dur="500">
+        <h2 data-in="5600" data-t="problemTitle"></h2>
+        <div class="chips">
+          <div class="chip" data-in="6300" data-fx="slide-left"><span class="chip-tag" data-t="work"></span>alice@company.example</div>
+          <div class="chip" data-in="6600" data-fx="slide-left"><span class="chip-tag" data-t="personal"></span>alice@example.com</div>
+        </div>
+        <div class="pain">
+          <div class="pain-step" data-in="7700" data-fx="scale"><svg class="pain-icon" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 16l4-4-4-4M20 12H9" /></svg><span data-t="logout"></span></div>
+          <div class="pain-arrow" data-in="8100" data-fx="fade">→</div>
+          <div class="pain-step" data-in="8400" data-fx="scale"><svg class="pain-icon" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l4-4-4-4M14 12H3" /></svg><span data-t="login"></span></div>
+          <div class="pain-arrow" data-in="8800" data-fx="fade">→</div>
+          <div class="pain-step" data-in="9100" data-fx="scale"><span class="spinner"></span><span data-t="wait"></span></div>
+        </div>
+        <p class="pain-note" data-in="10200" data-t="everyTime"></p>
+      </section>
+
+      <!-- 3. Solution -->
+      <section class="scene" data-in="12800" data-out="24500" data-fx="fade" data-dur="500">
+        <h2 class="scene-title" data-in="13200" data-t="solutionTitle"></h2>
+        <div class="terminal" data-in="13700" data-fx="scale">
+          <div class="terminal-bar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="terminal-title">toa</span></div>
+          <div class="terminal-body">
+            <p><span class="prompt">❯</span> <span class="cmd" data-type="14300" data-cps="10">toa ls</span></p>
+            <div data-in="15300" data-fx="fade" data-dur="300">
+              <p data-t="count"></p>
+              <table class="term-table">
+                <thead><tr><th></th><th data-t="colProfile"></th><th data-t="colEmail"></th><th data-t="colPlan"></th></tr></thead>
+                <tbody>
+                  <tr data-on="0-19300"><td class="mark">*</td><td>personal</td><td>alice@example.com</td><td>Pro</td></tr>
+                  <tr data-on="19300-99999"><td class="mark">*</td><td>work</td><td>alice@company.example</td><td>Team</td></tr>
+                  <tr><td class="mark"></td><td>client</td><td>alice@client.example</td><td>Max</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="gap"><span class="prompt" data-in="17400" data-fx="fade" data-dur="200">❯</span> <span class="cmd" data-type="17800" data-cps="10">toa work</span></p>
+            <p class="ok" data-in="19000" data-fx="fade" data-dur="300" data-t="switched"></p>
+          </div>
+        </div>
+        <p class="caption" data-in="20000" data-t="underSecond"></p>
+      </section>
+
+      <!-- 4. Install -->
+      <section class="scene" data-in="24500" data-out="33500" data-fx="fade" data-dur="500">
+        <h2 class="scene-title" data-in="24900" data-t="installTitle"></h2>
+        <div class="steps">
+          <div class="step" data-in="25700" data-fx="fade-up">
+            <span class="step-number">1</span>
+            <svg class="step-icon" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" /></svg>
+            <h3 data-t="step1Title"></h3>
+            <p data-t="step1Text"></p>
+          </div>
+          <div class="step" data-in="26500" data-fx="fade-up">
+            <span class="step-number">2</span>
+            <svg class="step-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M3 8h18M8 13l2.5 2.5L16 11" /></svg>
+            <h3 data-t="step2Title"></h3>
+            <p data-t="step2Text"></p>
+          </div>
+          <div class="step" data-in="27300" data-fx="fade-up">
+            <span class="step-number">3</span>
+            <svg class="step-icon" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1" /><rect x="13" y="4" width="7" height="7" rx="1" /><rect x="4" y="13" width="7" height="7" rx="1" /><rect x="13" y="13" width="7" height="7" rx="1" /></svg>
+            <h3 data-t="step3Title"></h3>
+            <p data-t="step3Text"></p>
+          </div>
+        </div>
+        <p class="caption" data-in="29000" data-t="installNote"></p>
+      </section>
+
+      <!-- 5. Developers -->
+      <section class="scene" data-in="33500" data-out="40500" data-fx="fade" data-dur="500">
+        <h2 class="scene-title" data-in="33900" data-t="devTitle"></h2>
+        <div class="terminal wide" data-in="34300" data-fx="scale">
+          <div class="terminal-bar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="terminal-title">PowerShell</span></div>
+          <div class="terminal-body">
+            <p><span class="prompt">PS&gt;</span> <span class="cmd" data-type="34800" data-cps="38">irm https://toa-switch.pages.dev/install.ps1 | iex</span></p>
+            <p class="dim" data-in="36500" data-fx="fade" data-dur="200">Downloading toa (windows-amd64/toa.exe)...</p>
+            <p class="ok" data-in="37100" data-fx="fade" data-dur="200">Checksum verified.</p>
+            <p data-in="37600" data-fx="fade" data-dur="200" data-t="devInstalled"></p>
+          </div>
+        </div>
+        <p class="caption" data-in="38200" data-t="devNote"></p>
+      </section>
+
+      <!-- 6. Benefits -->
+      <section class="scene" data-in="40500" data-out="46500" data-fx="fade" data-dur="500">
+        <h2 class="scene-title" data-in="40900" data-t="benefitsTitle"></h2>
+        <div class="benefits">
+          <div class="benefit" data-in="41400" data-fx="scale"><h3 data-t="b1Title"></h3><p data-t="b1Text"></p></div>
+          <div class="benefit" data-in="41700" data-fx="scale"><h3 data-t="b2Title"></h3><p data-t="b2Text"></p></div>
+          <div class="benefit" data-in="42000" data-fx="scale"><h3 data-t="b3Title"></h3><p data-t="b3Text"></p></div>
+          <div class="benefit" data-in="42300" data-fx="scale"><h3 data-t="b4Title"></h3><p data-t="b4Text"></p></div>
+        </div>
+      </section>
+
+      <!-- 7. Call to action -->
+      <section class="scene center" data-in="46500" data-fx="fade" data-dur="500">
+        <div class="cta-brand" data-in="46900" data-fx="scale" data-dur="700">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1f2937" /><path d="M18 24h24l-6-6M46 40H22l6 6" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span>toa</span>
+        </div>
+        <p class="tagline" data-in="47500" data-t="ctaLine"></p>
+        <p class="url" data-in="48200" data-fx="scale">toa-switch.pages.dev</p>
+        <p class="eyebrow" data-in="48900" data-t="ctaPlatforms"></p>
+        <p class="legal" data-in="49600" data-fx="fade" data-t="legal"></p>
+      </section>
+    </div>
+
+    <script src="video.js"></script>
+  </body>
+</html>

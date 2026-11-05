@@ -1,0 +1,175 @@
+// Time-driven animation: seek(t) sets every element's state for time t (ms),
+// so a recorder can render exact frames. Opened directly, the page plays in a loop.
+(() => {
+  const DURATION = 53000;
+
+  const texts = {
+    en: {
+      tagline: 'Switch Claude Code accounts in one command',
+      eyebrow: 'For Claude Code on Windows and Linux',
+      problemTitle: 'More than one Claude account?',
+      work: 'Work',
+      personal: 'Personal',
+      logout: 'Log out',
+      login: 'Log in',
+      wait: 'Wait for the browser',
+      everyTime: 'Every single time.',
+      solutionTitle: 'With toa: one command',
+      count: '3 saved accounts:',
+      colProfile: 'Profile',
+      colEmail: 'Email',
+      colPlan: 'Plan',
+      switched: 'Switched to "work" (alice@company.example)',
+      underSecond: 'Done in under a second. Works in the terminal and in VS Code.',
+      installTitle: 'Install in three steps, no commands needed',
+      step1Title: 'Download and open',
+      step1Text: 'Double-click toa.exe.',
+      step2Title: 'Press Enter, sign in',
+      step2Text: 'Add each Claude account in your browser.',
+      step3Title: 'Switch any time',
+      step3Text: 'Open Toa from the Start menu and pick a number.',
+      installNote: 'No administrator rights. Uninstall from Settings > Apps.',
+      devTitle: 'Developer? One line in the terminal',
+      devInstalled: 'Installed. Open a new terminal and run toa.',
+      devNote: 'Every download is checked against its SHA-256 checksum.',
+      benefitsTitle: 'Built to be safe and simple',
+      b1Title: 'Logins stay fresh',
+      b1Text: 'Saves the latest tokens before every switch.',
+      b2Title: 'Stays on your computer',
+      b2Text: 'Your logins are never sent anywhere.',
+      b3Title: 'English and Tiếng Việt',
+      b3Text: 'Follows your system language.',
+      b4Title: 'Free and open source',
+      b4Text: 'MIT License. Source code on GitHub.',
+      ctaLine: 'Download free',
+      ctaPlatforms: 'Windows · Linux',
+      legal: 'Independent tool, not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.  © TH Technology',
+    },
+    vi: {
+      tagline: 'Chuyển tài khoản Claude Code chỉ bằng một lệnh',
+      eyebrow: 'Dành cho Claude Code trên Windows và Linux',
+      problemTitle: 'Bạn dùng nhiều tài khoản Claude?',
+      work: 'Công ty',
+      personal: 'Cá nhân',
+      logout: 'Đăng xuất',
+      login: 'Đăng nhập',
+      wait: 'Chờ trình duyệt',
+      everyTime: 'Lần nào cũng vậy.',
+      solutionTitle: 'Với toa: chỉ một lệnh',
+      count: '3 tài khoản đã lưu:',
+      colProfile: 'Tên profile',
+      colEmail: 'Email',
+      colPlan: 'Gói',
+      switched: 'Đã chuyển sang "work" (alice@company.example)',
+      underSecond: 'Xong trong chưa tới một giây. Dùng được cả trong terminal và VS Code.',
+      installTitle: 'Cài đặt ba bước, không cần gõ lệnh',
+      step1Title: 'Tải về và mở',
+      step1Text: 'Nhấp đúp toa.exe.',
+      step2Title: 'Nhấn Enter, đăng nhập',
+      step2Text: 'Thêm từng tài khoản Claude trên trình duyệt.',
+      step3Title: 'Chuyển bất cứ lúc nào',
+      step3Text: 'Mở Toa trong Start menu rồi chọn số.',
+      installNote: 'Không cần quyền quản trị. Gỡ trong Settings > Apps.',
+      devTitle: 'Là dev? Chỉ một dòng lệnh',
+      devInstalled: 'Đã cài. Mở terminal mới và chạy toa.',
+      devNote: 'Mọi file tải về đều được đối chiếu mã SHA-256.',
+      benefitsTitle: 'An toàn và đơn giản',
+      b1Title: 'Đăng nhập luôn còn hạn',
+      b1Text: 'Luôn lưu token mới nhất khi chuyển.',
+      b2Title: 'Dữ liệu ở trên máy bạn',
+      b2Text: 'Thông tin đăng nhập không bị gửi đi đâu.',
+      b3Title: 'Tiếng Việt và English',
+      b3Text: 'Tự theo ngôn ngữ của hệ thống.',
+      b4Title: 'Miễn phí, mã nguồn mở',
+      b4Text: 'Giấy phép MIT. Mã nguồn trên GitHub.',
+      ctaLine: 'Tải miễn phí',
+      ctaPlatforms: 'Windows · Linux',
+      legal: 'Công cụ độc lập, không liên kết với Anthropic. Claude và Claude Code là nhãn hiệu của Anthropic, PBC.  © TH Technology',
+    },
+  };
+
+  const params = new URLSearchParams(location.search);
+  const lang = params.get('lang') === 'vi' ? 'vi' : 'en';
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach((el) => {
+    el.textContent = texts[lang][el.dataset.t];
+  });
+
+  const clamp = (x) => Math.min(1, Math.max(0, x));
+  const easeOut = (p) => 1 - Math.pow(1 - p, 3);
+  const OUT_MS = 400;
+
+  const animated = [...document.querySelectorAll('[data-in]')];
+  const typed = [...document.querySelectorAll('[data-type]')].map((el) => ({ el, full: el.textContent }));
+  const ranged = [...document.querySelectorAll('[data-on]')];
+  const spinners = [...document.querySelectorAll('.spinner')];
+
+  function transformFor(fx, p) {
+    switch (fx) {
+      case 'fade':
+        return 'none';
+      case 'scale':
+        return `scale(${0.9 + 0.1 * p})`;
+      case 'slide-left':
+        return `translateX(${(1 - p) * -60}px)`;
+      default:
+        return `translateY(${(1 - p) * 40}px)`;
+    }
+  }
+
+  function seek(t) {
+    for (const el of animated) {
+      const start = Number(el.dataset.in);
+      const dur = Number(el.dataset.dur || 600);
+      const pin = easeOut(clamp((t - start) / dur));
+      const pout = el.dataset.out ? easeOut(clamp((t - Number(el.dataset.out) + OUT_MS) / OUT_MS)) : 0;
+      const opacity = pin * (1 - pout);
+      el.style.opacity = opacity;
+      el.style.visibility = opacity > 0 ? 'visible' : 'hidden';
+      el.style.transform = transformFor(el.dataset.fx, pin);
+    }
+
+    for (const { el, full } of typed) {
+      const start = Number(el.dataset.type);
+      const cps = Number(el.dataset.cps || 12);
+      const n = Math.max(0, Math.min(full.length, Math.floor(((t - start) / 1000) * cps)));
+      el.textContent = full.slice(0, n);
+      // Cursor blinks before typing starts and while typing; it hides 500 ms after.
+      const typingDone = start + (full.length / cps) * 1000;
+      const blinkOn = Math.floor(t / 530) % 2 === 0;
+      el.classList.toggle('typing', t < typingDone + 500 && (n < full.length || blinkOn) && t > start - 900);
+    }
+
+    for (const el of ranged) {
+      const [from, to] = el.dataset.on.split('-').map(Number);
+      el.classList.toggle('on', t >= from && t < to);
+    }
+
+    for (const el of spinners) {
+      el.style.transform = `rotate(${(t * 0.4) % 360}deg)`;
+    }
+  }
+
+  // Preview: scale the 1920x1080 stage to the window and play in a loop.
+  const stage = document.getElementById('stage');
+  function fit() {
+    const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(${(innerWidth - 1920 * scale) / 2}px, ${(innerHeight - 1080 * scale) / 2}px) scale(${scale})`;
+  }
+
+  const render = params.has('render');
+  if (render) {
+    seek(0);
+  } else {
+    fit();
+    addEventListener('resize', fit);
+    const begin = performance.now();
+    const loop = (now) => {
+      seek((now - begin) % (DURATION + 2000));
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+
+  window.TOA_VIDEO = { duration: DURATION, seek, ready: document.fonts.ready };
+})();
