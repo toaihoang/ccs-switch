@@ -23,6 +23,7 @@ All text is in `src/i18n/ui.ts`, typed so that both languages must provide the s
 | `src/layouts/Base.astro` | `<head>`, header, language switch and suggestion banner, footer |
 | `public/_headers` | Security headers; forces downloads under `/download/` |
 | `src/install/install.ps1`, `install.sh` | One-line installers served at `/install.ps1` and `/install.sh`; `__BASE__` is replaced with the site URL at build time |
+| `functions/download/[[path]].ts` | Counts executable downloads in D1 (see [Download statistics](#download-statistics)) |
 
 ## Deployment
 
@@ -34,6 +35,17 @@ npm run deploy         # build and upload to the Pages project "toa-switch"
 ```
 
 The first deploy creates the project and prints its `*.pages.dev` URL.
+
+## Download statistics
+
+A Pages Function on `/download/*` serves each file unchanged and, for the toa executables, adds one row to the D1 database `toa-downloads` (binding `DB` in `wrangler.toml`). Each row holds only the time, platform, site version, channel (browser, PowerShell one-liner, or curl/wget), Cloudflare's country code and the host of the linking page. No IP address or full user agent is stored. Bots, `HEAD` requests, partial downloads that do not start at byte 0 and `SHA256SUMS.txt` are not counted.
+
+```powershell
+npm run stats              # totals, per day, platform, channel, version, country, referrer, latest 10
+npm run db:migrate         # apply new files in migrations/ to the production database
+```
+
+To try it locally, apply the schema with `npx wrangler d1 migrations apply toa-downloads --local`, run `npx wrangler pages dev dist`, download a file from `http://localhost:8788/download/...`, then run `npm run stats -- --local`.
 
 ### Custom domain
 

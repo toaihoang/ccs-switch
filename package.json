@@ -18,6 +18,7 @@
     "web:dev": "npm run dev -w @toa/web",
     "web:build": "npm run build -w @toa/web",
     "web:preview": "npm run preview -w @toa/web",
+    "web:stats": "npm run stats -w @toa/web --",
     "video:preview": "npm run preview -w @toa/video",
     "video:record": "npm run record -w @toa/video",
     "build": "npm run cli:release && npm run web:build",

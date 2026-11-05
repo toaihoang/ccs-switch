@@ -3,3 +3,10 @@
 name = "toa-switch"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-11-01"
+
+# Anonymous download counts, written by functions/download/[[path]].ts.
+# Schema: migrations/. View with: npm run stats
+[[d1_databases]]
+binding = "DB"
+database_name = "toa-downloads"
+database_id = "774bf360-edba-4a26-b306-68ac9cdbcc9d"
