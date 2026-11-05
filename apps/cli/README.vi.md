@@ -19,7 +19,21 @@ Máy cần cài [Claude Code](https://claude.com/claude-code) trước. Không c
 
 Trình cài đặt chép toa vào `%LOCALAPPDATA%\Programs\toa`, thêm vào `PATH`, tạo lối tắt **Toa** trong Start menu và đưa toa vào **Settings > Apps**. Cài xong có thể xóa file `toa.exe` vừa tải về. Muốn cập nhật, nhấp đúp file `toa.exe` mới hơn và cài lại.
 
-### Linux
+### Bằng một lệnh (dành cho dev)
+
+```powershell
+# Windows, trong PowerShell
+irm https://toa-switch.pages.dev/install.ps1 | iex
+```
+
+```sh
+# Linux
+curl -fsSL https://toa-switch.pages.dev/install.sh | sh
+```
+
+Script tự chọn bản phù hợp với CPU, đối chiếu với mã SHA-256 đã công bố (nếu không khớp thì dừng, không cài gì) rồi chạy `toa install`. Muốn đọc script trước khi chạy: [install.ps1](https://toa-switch.pages.dev/install.ps1), [install.sh](https://toa-switch.pages.dev/install.sh).
+
+### Linux (thủ công)
 
 ```sh
 chmod +x toa

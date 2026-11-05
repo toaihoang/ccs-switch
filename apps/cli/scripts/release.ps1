@@ -47,7 +47,8 @@ $sums = Get-ChildItem dist -Recurse -File | Sort-Object FullName | ForEach-Objec
     $rel = $_.FullName.Substring((Resolve-Path dist).Path.Length + 1) -replace '\\', '/'
     "$hash  $rel"
 }
-$sums | Set-Content -Encoding ascii dist\SHA256SUMS.txt
+# LF line endings, as written by sha256sum, so Linux tools and install.sh can read it.
+[IO.File]::WriteAllText((Join-Path (Resolve-Path dist) 'SHA256SUMS.txt'), (($sums -join "`n") + "`n"))
 
 Write-Host "Built toa ${version}:" -ForegroundColor Green
 Get-ChildItem dist -Recurse -File | ForEach-Object { "  {0,-32} {1,8:N0} KB" -f ($_.FullName.Substring((Resolve-Path dist).Path.Length + 1)), ($_.Length / 1KB) }

@@ -8,6 +8,16 @@
   Content-Disposition: attachment
   Cache-Control: public, max-age=300
 
+# Cloudflare joins headers from every matching rule, so remove the attachment
+# disposition instead of adding a second, conflicting value.
 /download/SHA256SUMS.txt
+  ! Content-Disposition
   Content-Type: text/plain; charset=utf-8
-  Content-Disposition: inline
+
+/install.ps1
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/install.sh
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300

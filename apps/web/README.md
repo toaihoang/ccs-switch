@@ -22,6 +22,7 @@ All text is in `src/i18n/ui.ts`, typed so that both languages must provide the s
 | `src/components/Terminal.astro` | Terminal mock-up, drawn with the same table layout as the CLI |
 | `src/layouts/Base.astro` | `<head>`, header, language switch and suggestion banner, footer |
 | `public/_headers` | Security headers; forces downloads under `/download/` |
+| `src/install/install.ps1`, `install.sh` | One-line installers served at `/install.ps1` and `/install.sh`; `__BASE__` is replaced with the site URL at build time |
 
 ## Deployment
 

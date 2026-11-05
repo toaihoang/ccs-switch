@@ -19,7 +19,21 @@ You need [Claude Code](https://claude.com/claude-code) installed first. No progr
 
 The installer copies toa to `%LOCALAPPDATA%\Programs\toa`, adds it to your `PATH`, creates the **Toa** Start menu shortcut and lists toa in **Settings > Apps**. You can delete the downloaded `toa.exe` afterwards. To update, double-click a newer `toa.exe` and install again.
 
-### Linux
+### With one command (developers)
+
+```powershell
+# Windows, in PowerShell
+irm https://toa-switch.pages.dev/install.ps1 | iex
+```
+
+```sh
+# Linux
+curl -fsSL https://toa-switch.pages.dev/install.sh | sh
+```
+
+The script picks the build for your CPU, verifies it against the published SHA-256 checksums (it stops without installing anything if they differ) and runs `toa install`. Read it first at [install.ps1](https://toa-switch.pages.dev/install.ps1) or [install.sh](https://toa-switch.pages.dev/install.sh) if you prefer.
+
+### Linux (manual)
 
 ```sh
 chmod +x toa

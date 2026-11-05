@@ -39,6 +39,15 @@ export interface Content {
     platforms: Record<string, string>;
     checksums: string;
     version: string;
+    terminal: {
+      heading: string;
+      lead: string;
+      windows: string;
+      linux: string;
+      copy: string;
+      copied: string;
+      inspect: string;
+    };
   };
   faq: { heading: string; items: Item[] };
   footer: {
@@ -146,6 +155,15 @@ export const ui: Record<Lang, Content> = {
       },
       checksums: 'SHA-256 checksums',
       version: 'Version',
+      terminal: {
+        heading: 'Or install from the terminal',
+        lead: 'One command downloads toa, verifies its SHA-256 checksum and installs it. Nothing is installed if the check fails.',
+        windows: 'Windows (PowerShell)',
+        linux: 'Linux',
+        copy: 'Copy',
+        copied: 'Copied',
+        inspect: 'Prefer to read the script before running it?',
+      },
     },
     faq: {
       heading: 'Frequently asked questions',
@@ -284,6 +302,15 @@ export const ui: Record<Lang, Content> = {
       },
       checksums: 'Mã kiểm tra SHA-256',
       version: 'Phiên bản',
+      terminal: {
+        heading: 'Hoặc cài bằng dòng lệnh',
+        lead: 'Một lệnh duy nhất: tải toa, kiểm tra mã SHA-256 rồi cài đặt. Nếu kiểm tra không khớp, không có gì được cài.',
+        windows: 'Windows (PowerShell)',
+        linux: 'Linux',
+        copy: 'Sao chép',
+        copied: 'Đã chép',
+        inspect: 'Muốn đọc script trước khi chạy?',
+      },
     },
     faq: {
       heading: 'Câu hỏi thường gặp',
