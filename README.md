@@ -36,4 +36,4 @@ npm run deploy         # build everything and deploy the landing page to Cloudfl
 
 ## License
 
-[MIT](LICENSE) © 2026 ToaiHV. You may use, modify and distribute toa, including commercially, as long as the copyright and license notice are kept. The software comes without warranty.
+[MIT](LICENSE) © 2026 TH Technology. You may use, modify and distribute toa, including commercially, as long as the copyright and license notice are kept. The software comes without warranty.

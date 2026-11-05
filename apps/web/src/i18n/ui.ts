@@ -2,6 +2,9 @@ export const languages = { en: 'English', vi: 'Tiếng Việt' } as const;
 
 export const author = { name: 'ToaiHV', email: 'toaihv.tech@gmail.com' } as const;
 
+/** Copyright holder shown in the footer; must match LICENSE. */
+export const copyrightHolder = 'TH Technology';
+
 export const repo = {
   url: 'https://github.com/toaihoang/ccs-switch',
   issues: 'https://github.com/toaihoang/ccs-switch/issues',

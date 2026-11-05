@@ -5,7 +5,7 @@ import ExternalLink from '../components/ExternalLink.astro';
 import GitHubIcon from '../components/GitHubIcon.astro';
 import LanguagePicker from '../components/LanguagePicker.astro';
 import release from '../data/release.json';
-import { author, homePath, languages, repo, ui, type Lang } from '../i18n/ui';
+import { author, copyrightHolder, homePath, languages, repo, ui, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -117,7 +117,7 @@ const year = new Date().getFullYear();
 
       <div class="container footer-bottom">
         <p>
-          © {year} {author.name}. <ExternalLink href={repo.license} locale={lang}>{t.footer.licensed}</ExternalLink>
+          © {year} {copyrightHolder}. <ExternalLink href={repo.license} locale={lang}>{t.footer.licensed}</ExternalLink>
         </p>
         <p class="footer-disclaimer">{t.footer.disclaimer}</p>
       </div>

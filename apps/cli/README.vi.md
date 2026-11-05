@@ -102,4 +102,4 @@ Hướng dẫn build, cấu trúc mã nguồn, quy ước code và cách thêm b
 
 ## Giấy phép
 
-Phát hành theo [giấy phép MIT](../../LICENSE) © 2026 ToaiHV. Bạn được dùng, sửa và phân phối lại toa, kể cả cho mục đích thương mại, miễn là giữ nguyên thông báo bản quyền và giấy phép. Phần mềm được cung cấp nguyên trạng, không kèm bảo hành.
+Phát hành theo [giấy phép MIT](../../LICENSE) © 2026 TH Technology. Bạn được dùng, sửa và phân phối lại toa, kể cả cho mục đích thương mại, miễn là giữ nguyên thông báo bản quyền và giấy phép. Phần mềm được cung cấp nguyên trạng, không kèm bảo hành.

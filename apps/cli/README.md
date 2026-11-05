@@ -177,4 +177,4 @@ The version comes from the latest git tag: run `git tag v1.5.0`, then `.\scripts
 
 ## License
 
-[MIT](../../LICENSE) © 2026 ToaiHV.
+[MIT](../../LICENSE) © 2026 TH Technology.
