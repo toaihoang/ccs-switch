@@ -5,13 +5,14 @@
   --text: #1c1b18;
   --muted: #5d5a52;
   --border: #e3dfd5;
-  --accent: #b45309;
-  --accent-hover: #92400e;
+  /* Red accent; every text/background pair below meets WCAG AA (4.5:1). */
+  --accent: #b91c1c;
+  --accent-hover: #991b1b;
   --accent-text: #ffffff;
   --code-bg: #f1ede4;
   --terminal-bg: #1c1b18;
   --terminal-text: #ece8df;
-  --terminal-accent: #f59e0b;
+  --terminal-accent: #ef4444;
   --radius: 12px;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --mono: ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace;
@@ -25,8 +26,8 @@
     --text: #ece8df;
     --muted: #a8a397;
     --border: #34312b;
-    --accent: #f59e0b;
-    --accent-hover: #fbbf24;
+    --accent: #f87171;
+    --accent-hover: #fca5a5;
     --accent-text: #1c1b18;
     --code-bg: #2b2823;
     --terminal-bg: #0e0d0c;
