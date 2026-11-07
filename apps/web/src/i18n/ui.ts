@@ -14,7 +14,7 @@ export const showSource = false;
  * in production builds. It is public by design (it appears in every page), so
  * it may be committed. Empty turns analytics off.
  */
-export const webAnalyticsToken = '';
+export const webAnalyticsToken = 'a4aac1c750cf46c696fae7761da53b19';
 
 export const repo = {
   url: 'https://github.com/toaihoang/ccs-switch',
