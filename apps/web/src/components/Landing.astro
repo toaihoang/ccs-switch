@@ -14,7 +14,10 @@ interface Props {
 const { lang } = Astro.props;
 const t = ui[lang];
 
-const files = release.files.map((f) => ({ ...f, key: `${f.os}-${f.arch}` }));
+const osOrder = ['windows', 'darwin', 'linux'];
+const files = release.files
+  .map((f) => ({ ...f, key: `${f.os}-${f.arch}` }))
+  .sort((a, b) => osOrder.indexOf(a.os) - osOrder.indexOf(b.os));
 const windows = files.find((f) => f.key === 'windows-amd64');
 const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
 ---

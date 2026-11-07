@@ -91,11 +91,11 @@ export const ui: Record<Lang, Content> = {
     meta: {
       title: 'toa - switch Claude Code accounts in one command',
       description:
-        'toa saves the logins of several Claude accounts and switches Claude Code (CLI and VS Code) between them instantly. One-file install for Windows and Linux.',
+        'toa saves the logins of several Claude accounts and switches Claude Code (CLI and VS Code) between them instantly. One-file install for Windows, macOS and Linux.',
     },
     nav: { features: 'Features', howItWorks: 'How it works', download: 'Download', faq: 'FAQ' },
     hero: {
-      eyebrow: 'For Claude Code on Windows and Linux',
+      eyebrow: 'For Claude Code on Windows, macOS and Linux',
       title: 'Switch Claude accounts in one command',
       lead: 'Work and personal Claude accounts on one machine? toa saves each login and switches Claude Code, in the terminal and in VS Code, in under a second. No more logging out, logging in and waiting for the browser.',
       download: 'Download for Windows',
@@ -173,6 +173,8 @@ export const ui: Record<Lang, Content> = {
       platforms: {
         'windows-amd64': 'Windows (x64)',
         'windows-arm64': 'Windows (ARM64)',
+        'darwin-arm64': 'macOS (Apple Silicon)',
+        'darwin-amd64': 'macOS (Intel)',
         'linux-amd64': 'Linux (x64)',
         'linux-arm64': 'Linux (ARM64)',
       },
@@ -182,7 +184,7 @@ export const ui: Record<Lang, Content> = {
         heading: 'Or install from the terminal',
         lead: 'One command downloads toa, verifies its SHA-256 checksum and installs it. Nothing is installed if the check fails.',
         windows: 'Windows (PowerShell)',
-        linux: 'Linux',
+        linux: 'macOS and Linux',
         copy: 'Copy',
         copied: 'Copied',
         inspect: 'Prefer to read the script before running it?',
@@ -197,7 +199,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Is it safe?',
-          text: 'toa needs no administrator rights and only changes files in your own user folders. It never sends your logins anywhere: it copies local files and runs the official Claude Code sign-in.',
+          text: 'toa needs no administrator rights and only changes files in your own user folders. It never sends your logins anywhere: it works with Claude Code\'s own login on your computer and runs the official Claude Code sign-in.',
           source: 'The source code is public on GitHub.',
         },
         {
@@ -210,11 +212,11 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Does it work on macOS?',
-          text: 'Not yet. macOS keeps Claude Code tokens in the Keychain, which toa does not support.',
+          text: 'Yes, on Apple Silicon and Intel Macs. Install it with the terminal command above. toa switches the login that Claude Code keeps in the macOS Keychain; if macOS asks to allow access to "Claude Code-credentials", click Always Allow. If you downloaded the file in a browser, macOS blocks it because it is not notarized: run `chmod +x toa && xattr -d com.apple.quarantine toa` in the download folder first.',
         },
         {
           title: 'How do I uninstall it?',
-          text: 'Open Settings > Apps, find Toa and click Uninstall, like any other app. Your saved accounts stay until you delete the `.toa` folder.',
+          text: 'On Windows, open Settings > Apps, find Toa and click Uninstall, like any other app. On macOS and Linux, run `toa uninstall`. Your saved accounts stay until you delete the `.toa` folder.',
         },
       ],
     },
@@ -245,11 +247,11 @@ export const ui: Record<Lang, Content> = {
     meta: {
       title: 'toa - chuyển tài khoản Claude Code chỉ bằng một lệnh',
       description:
-        'toa lưu đăng nhập của nhiều tài khoản Claude và chuyển Claude Code (CLI và VS Code) qua lại ngay lập tức. Cài bằng một file cho Windows và Linux.',
+        'toa lưu đăng nhập của nhiều tài khoản Claude và chuyển Claude Code (CLI và VS Code) qua lại ngay lập tức. Cài bằng một file cho Windows, macOS và Linux.',
     },
     nav: { features: 'Tính năng', howItWorks: 'Cách dùng', download: 'Tải về', faq: 'Hỏi đáp' },
     hero: {
-      eyebrow: 'Dành cho Claude Code trên Windows và Linux',
+      eyebrow: 'Dành cho Claude Code trên Windows, macOS và Linux',
       title: 'Chuyển tài khoản Claude chỉ bằng một lệnh',
       lead: 'Dùng cả tài khoản Claude công ty và cá nhân trên một máy? toa lưu đăng nhập của từng tài khoản và chuyển Claude Code, cả trong terminal lẫn VS Code, trong chưa tới một giây. Không còn phải đăng xuất, đăng nhập và chờ trình duyệt.',
       download: 'Tải về cho Windows',
@@ -327,6 +329,8 @@ export const ui: Record<Lang, Content> = {
       platforms: {
         'windows-amd64': 'Windows (x64)',
         'windows-arm64': 'Windows (ARM64)',
+        'darwin-arm64': 'macOS (Apple Silicon)',
+        'darwin-amd64': 'macOS (Intel)',
         'linux-amd64': 'Linux (x64)',
         'linux-arm64': 'Linux (ARM64)',
       },
@@ -336,7 +340,7 @@ export const ui: Record<Lang, Content> = {
         heading: 'Hoặc cài bằng dòng lệnh',
         lead: 'Một lệnh duy nhất: tải toa, kiểm tra mã SHA-256 rồi cài đặt. Nếu kiểm tra không khớp, không có gì được cài.',
         windows: 'Windows (PowerShell)',
-        linux: 'Linux',
+        linux: 'macOS và Linux',
         copy: 'Sao chép',
         copied: 'Đã chép',
         inspect: 'Muốn đọc script trước khi chạy?',
@@ -351,7 +355,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Có an toàn không?',
-          text: 'toa không cần quyền quản trị và chỉ thay đổi file trong thư mục của chính bạn. toa không gửi thông tin đăng nhập đi đâu cả: nó chỉ chép file trên máy và dùng cách đăng nhập chính thức của Claude Code.',
+          text: 'toa không cần quyền quản trị và chỉ thay đổi file trong thư mục của chính bạn. toa không gửi thông tin đăng nhập đi đâu cả: nó chỉ làm việc với thông tin đăng nhập của Claude Code ngay trên máy bạn và dùng cách đăng nhập chính thức của Claude Code.',
           source: 'Mã nguồn công khai trên GitHub.',
         },
         {
@@ -364,11 +368,11 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Có chạy trên macOS không?',
-          text: 'Chưa. macOS lưu token của Claude Code trong Keychain, toa chưa hỗ trợ.',
+          text: 'Có, trên cả Mac Apple Silicon và Intel. Hãy cài bằng lệnh terminal ở trên. toa chuyển thông tin đăng nhập mà Claude Code lưu trong Keychain của macOS; nếu macOS hỏi quyền truy cập "Claude Code-credentials", bấm Always Allow. Nếu bạn tải file bằng trình duyệt, macOS sẽ chặn vì file chưa được Apple công chứng (notarize): hãy chạy `chmod +x toa && xattr -d com.apple.quarantine toa` trong thư mục tải về trước.',
         },
         {
           title: 'Gỡ cài đặt thế nào?',
-          text: 'Vào Settings > Apps, tìm Toa và bấm Uninstall như mọi ứng dụng khác. Các tài khoản đã lưu vẫn còn cho tới khi bạn xóa thư mục `.toa`.',
+          text: 'Trên Windows, vào Settings > Apps, tìm Toa và bấm Uninstall như mọi ứng dụng khác. Trên macOS và Linux, chạy `toa uninstall`. Các tài khoản đã lưu vẫn còn cho tới khi bạn xóa thư mục `.toa`.',
         },
       ],
     },

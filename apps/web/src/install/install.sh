@@ -1,5 +1,5 @@
 #!/bin/sh
-# toa installer for Linux.
+# toa installer for macOS and Linux.
 #
 #   curl -fsSL __BASE__/install.sh | sh
 #
@@ -11,7 +11,8 @@ base='__BASE__'
 
 case "$(uname -s)" in
 Linux) os=linux ;;
-*) echo "toa supports Windows and Linux only." >&2; exit 1 ;;
+Darwin) os=darwin ;;
+*) echo "toa supports Windows, macOS and Linux only." >&2; exit 1 ;;
 esac
 case "$(uname -m)" in
 x86_64 | amd64) arch=amd64 ;;

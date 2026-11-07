@@ -13,7 +13,7 @@ interface Context {
   waitUntil(promise: Promise<unknown>): void;
 }
 
-const executable = /^\/download\/((?:windows|linux)-(?:amd64|arm64))\/toa(?:\.exe)?$/;
+const executable = /^\/download\/((?:windows|darwin|linux)-(?:amd64|arm64))\/toa(?:\.exe)?$/;
 const bot = /bot|crawl|spider|preview|scan|monitor/i;
 
 export async function onRequest(context: Context): Promise<Response> {
