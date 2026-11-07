@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds the toa release files into dist\ for Windows and Linux, with SHA-256 checksums.
+    Builds the toa release files into dist\ for Windows, Linux and macOS, with SHA-256 checksums.
 
 .DESCRIPTION
     Give non-technical Windows users the file toa.exe from dist\windows-amd64\
@@ -21,7 +21,9 @@ $targets = @(
     @{ os = 'windows'; arch = 'amd64' },
     @{ os = 'windows'; arch = 'arm64' },
     @{ os = 'linux';   arch = 'amd64' },
-    @{ os = 'linux';   arch = 'arm64' }
+    @{ os = 'linux';   arch = 'arm64' },
+    @{ os = 'darwin';  arch = 'amd64' },
+    @{ os = 'darwin';  arch = 'arm64' }
 )
 
 if (Test-Path dist) { Remove-Item -Recurse -Force dist }

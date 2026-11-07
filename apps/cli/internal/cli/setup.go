@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"errors"
+	"runtime"
 
 	"toa/internal/claude"
 )
@@ -59,6 +60,9 @@ func (a *App) cmdInstall() error {
 		a.writeln(a.t(msgAddedToPath, res.Dir))
 	case !res.OnPath:
 		a.writeln(a.t(msgAddToPath, res.Dir))
+		if runtime.GOOS == "darwin" {
+			a.writeln(a.t(msgAddToPathZsh))
+		}
 	}
 	if res.StartMenu {
 		a.writeln(a.t(msgAddedToStartMenu))

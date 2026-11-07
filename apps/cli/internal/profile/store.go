@@ -255,23 +255,27 @@ func (s *Store) BackupOnce(p claude.Paths) error {
 		return err
 	}
 
-	sources := map[string]string{
-		p.Credentials: ".credentials.json",
-		p.Config:      ".claude.json",
+	// The token may live in the macOS Keychain rather than a file.
+	creds, err := claude.ReadCredentials(p)
+	if err != nil && !errors.Is(err, claude.ErrNotLoggedIn) {
+		return err
 	}
-	for src, dst := range sources {
-		data, err := os.ReadFile(src)
-		if errors.Is(err, fs.ErrNotExist) {
-			continue
-		}
-		if err != nil {
-			return err
-		}
-		if err := atomicfile.Write(filepath.Join(dir, dst), data, filePerm); err != nil {
-			return err
-		}
+	if err := writeBackup(dir, ".credentials.json", creds); err != nil {
+		return err
 	}
-	return nil
+
+	cfg, err := os.ReadFile(p.Config)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	return writeBackup(dir, ".claude.json", cfg)
+}
+
+func writeBackup(dir, name string, data []byte) error {
+	if data == nil {
+		return nil
+	}
+	return atomicfile.Write(filepath.Join(dir, name), data, filePerm)
 }
 
 func (s *Store) profilesDir() string {

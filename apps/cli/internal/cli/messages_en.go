@@ -53,7 +53,7 @@ var catalogEN = map[msgKey]string{
 	msgLogoutLong: "Runs 'claude auth logout', then deletes the account's profile, because logging out may revoke the saved tokens.\n" +
 		"You do not need it to switch accounts; use 'toa <name>' or 'toa login' instead.",
 	msgInstallShort: "Install toa for the current user",
-	msgInstallLong: "Copies toa to a per-user folder (%LOCALAPPDATA%\\Programs\\toa on Windows, ~/.local/bin on Linux) and adds it to your PATH. No administrator rights are needed.\n" +
+	msgInstallLong: "Copies toa to a per-user folder (%LOCALAPPDATA%\\Programs\\toa on Windows, ~/.local/bin on macOS and Linux) and adds it to your PATH. No administrator rights are needed.\n" +
 		"Double-clicking toa.exe does the same. Run it again to update an installed copy.",
 	msgUninstallShort: "Remove toa from this computer",
 	msgUninstallLong: "Removes toa from your PATH and deletes the installed copy. Saved accounts in ~/.toa are kept;\n" +
@@ -113,6 +113,7 @@ var catalogEN = map[msgKey]string{
 	msgInstalledAt:       "  Installed %s",
 	msgAddedToPath:       "  Added %s to your PATH",
 	msgAddToPath:         "  Add %s to your PATH to run toa from any terminal",
+	msgAddToPathZsh:      "  On macOS, run this once, then open a new terminal:\n    echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.zprofile",
 	msgAddedToStartMenu:  "  Added Toa to the Start menu",
 	msgAddedToApps:       "  Listed in Settings > Apps, where you can uninstall it like any other app",
 	msgAddFirstPrompt:    "Add a Claude account now? [Y/n] ",

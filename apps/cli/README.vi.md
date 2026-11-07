@@ -27,18 +27,23 @@ irm https://toa-switch.pages.dev/install.ps1 | iex
 ```
 
 ```sh
-# Linux
+# macOS và Linux
 curl -fsSL https://toa-switch.pages.dev/install.sh | sh
 ```
 
 Script tự chọn bản phù hợp với CPU, đối chiếu với mã SHA-256 đã công bố (nếu không khớp thì dừng, không cài gì) rồi chạy `toa install`. Muốn đọc script trước khi chạy: [install.ps1](https://toa-switch.pages.dev/install.ps1), [install.sh](https://toa-switch.pages.dev/install.sh).
 
-### Linux (thủ công)
+Trên macOS, nếu `~/.local/bin` chưa có trong `PATH` (trình cài Claude Code bản native thường đã thêm sẵn), hãy chạy `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile` rồi mở terminal mới.
+
+### macOS và Linux (thủ công)
 
 ```sh
 chmod +x toa
+xattr -d com.apple.quarantine toa   # chỉ trên macOS, với file tải bằng trình duyệt
 ./toa install    # chép toa vào ~/.local/bin
 ```
+
+macOS chặn chương trình tải bằng trình duyệt mà chưa được Apple công chứng (notarize); lệnh `xattr` gỡ dấu chặn đó. Cài bằng lệnh ở trên thì không cần bước này.
 
 ### Gỡ cài đặt
 
@@ -84,7 +89,7 @@ toa có tiếng Anh và tiếng Việt, chọn ngôn ngữ theo thứ tự:
 
 1. Biến môi trường `TOA_LANG` (`en` hoặc `vi`), dùng cho một lần chạy hoặc một máy.
 2. Lựa chọn đã lưu bằng `toa lang vi` hoặc `toa lang en` (lưu trong `~/.toa/config.json`).
-3. Ngôn ngữ hệ thống. Trên Windows, toa dùng tiếng Việt khi ngôn ngữ hiển thị **hoặc** định dạng vùng (Region) là tiếng Việt; trên Linux, toa đọc `LC_ALL`, `LC_MESSAGES` và `LANG`.
+3. Ngôn ngữ hệ thống. Trên Windows, toa dùng tiếng Việt khi ngôn ngữ hiển thị **hoặc** định dạng vùng (Region) là tiếng Việt; trên macOS và Linux, toa đọc `LC_ALL`, `LC_MESSAGES` và `LANG`.
 4. Tiếng Anh.
 
 Chạy `toa lang` để xem ngôn ngữ đang dùng và nguồn của nó, `toa lang auto` để quay lại theo hệ thống.
@@ -92,6 +97,7 @@ Chạy `toa lang` để xem ngôn ngữ đang dùng và nguồn của nó, `toa 
 ## Cách hoạt động
 
 - Đăng nhập của Claude Code gồm file `~/.claude/.credentials.json` (token) và khóa `oauthAccount` trong `~/.claude.json` (email, tổ chức). Nếu đặt `CLAUDE_CONFIG_DIR`, cả hai nằm trong thư mục đó.
+- Trên macOS, Claude Code lưu token trong Keychain đăng nhập, ở mục `Claude Code-credentials` (nếu đặt `CLAUDE_CONFIG_DIR`, tên mục có thêm 8 ký tự hex đầu của SHA-256 đường dẫn đó). toa đọc và ghi mục này bằng `/usr/bin/security`, truyền token qua đầu vào chuẩn nên token không hiện trong danh sách tiến trình. Khi Keychain bị khóa, ví dụ qua SSH, Claude Code và toa dùng `.credentials.json` thay thế.
 - `toa add` chép cả hai vào `~/.toa/profiles/<tên>/`.
 - `toa <tên>` trước tiên lưu token đang dùng về profile của nó (Claude Code tự làm mới token, nên bản lưu phải luôn được cập nhật), rồi ghi profile được chọn vào. Chỉ khóa `oauthAccount` của `.claude.json` bị thay, mọi khóa khác giữ nguyên. Mọi file được ghi an toàn (ghi file tạm rồi đổi tên).
 - Lần đầu sử dụng, đăng nhập gốc được sao lưu vào `~/.toa/backup/`.
@@ -101,8 +107,9 @@ Chạy `toa lang` để xem ngôn ngữ đang dùng và nguồn của nó, `toa 
 
 ## Giới hạn
 
-- Chỉ hỗ trợ Windows và Linux. macOS lưu token trong Keychain nên toa chưa hỗ trợ.
-- Token đã lưu là file thường, được bảo vệ giống file `.credentials.json` gốc.
+- Bản macOS chưa được Apple công chứng: hãy cài bằng lệnh `install.sh`, hoặc gỡ dấu chặn như ở phần [Cài đặt](#macos-và-linux-thủ-công).
+- Trên macOS, nếu đường dẫn `CLAUDE_CONFIG_DIR` có chữ có dấu, toa có thể tìm sai mục Keychain (Claude Code chuẩn hóa đường dẫn về Unicode NFC trước, toa thì không).
+- Token đã lưu là file thường, được bảo vệ giống file `.credentials.json` gốc (trên macOS, bản lưu không nằm trong Keychain).
 - File chạy chưa được ký số, nên Windows SmartScreen sẽ cảnh báo ở lần chạy đầu (xem [Cài đặt](#windows)).
 - Session Claude Code đang chạy vẫn giữ token cũ trong bộ nhớ và có thể ghi lại khi làm mới, vì vậy hãy mở session mới sau khi chuyển tài khoản.
 

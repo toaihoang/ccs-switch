@@ -118,6 +118,7 @@ const (
 	msgInstalledAt
 	msgAddedToPath
 	msgAddToPath
+	msgAddToPathZsh
 	msgAddedToStartMenu
 	msgAddedToApps
 	msgAddFirstPrompt

@@ -53,7 +53,7 @@ var catalogVI = map[msgKey]string{
 	msgLogoutLong: "Chạy 'claude auth logout', rồi xóa profile của tài khoản đó, vì đăng xuất có thể thu hồi token đã lưu.\n" +
 		"Không cần dùng lệnh này để đổi tài khoản; hãy dùng 'toa <tên>' hoặc 'toa login'.",
 	msgInstallShort: "Cài toa cho người dùng hiện tại",
-	msgInstallLong: "Chép toa vào thư mục riêng của người dùng (%LOCALAPPDATA%\\Programs\\toa trên Windows, ~/.local/bin trên Linux) và thêm vào PATH. Không cần quyền quản trị.\n" +
+	msgInstallLong: "Chép toa vào thư mục riêng của người dùng (%LOCALAPPDATA%\\Programs\\toa trên Windows, ~/.local/bin trên macOS và Linux) và thêm vào PATH. Không cần quyền quản trị.\n" +
 		"Nhấp đúp toa.exe cũng làm việc này. Chạy lại để cập nhật bản đã cài.",
 	msgUninstallShort: "Gỡ toa khỏi máy này",
 	msgUninstallLong: "Gỡ toa khỏi PATH và xóa bản đã cài. Các tài khoản đã lưu trong ~/.toa vẫn được giữ;\n" +
@@ -113,6 +113,7 @@ var catalogVI = map[msgKey]string{
 	msgInstalledAt:       "  Đã cài vào %s",
 	msgAddedToPath:       "  Đã thêm %s vào PATH",
 	msgAddToPath:         "  Hãy thêm %s vào PATH để chạy toa từ mọi terminal",
+	msgAddToPathZsh:      "  Trên macOS, chạy lệnh này một lần rồi mở terminal mới:\n    echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.zprofile",
 	msgAddedToStartMenu:  "  Đã thêm Toa vào Start menu",
 	msgAddedToApps:       "  Đã có trong Settings > Apps, gỡ cài đặt được như mọi ứng dụng khác",
 	msgAddFirstPrompt:    "Thêm tài khoản Claude ngay bây giờ? [Y/n] ",

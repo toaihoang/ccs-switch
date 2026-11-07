@@ -27,18 +27,23 @@ irm https://toa-switch.pages.dev/install.ps1 | iex
 ```
 
 ```sh
-# Linux
+# macOS and Linux
 curl -fsSL https://toa-switch.pages.dev/install.sh | sh
 ```
 
 The script picks the build for your CPU, verifies it against the published SHA-256 checksums (it stops without installing anything if they differ) and runs `toa install`. Read it first at [install.ps1](https://toa-switch.pages.dev/install.ps1) or [install.sh](https://toa-switch.pages.dev/install.sh) if you prefer.
 
-### Linux (manual)
+On macOS, if `~/.local/bin` is not on your `PATH` yet (the Claude Code native installer usually adds it), run `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile` and open a new terminal.
+
+### macOS and Linux (manual)
 
 ```sh
 chmod +x toa
+xattr -d com.apple.quarantine toa   # macOS only, for a file downloaded in a browser
 ./toa install    # copies toa to ~/.local/bin
 ```
+
+macOS blocks programs downloaded in a browser that Apple has not notarized; `xattr` removes that mark. The install command above does not need it.
 
 ### Uninstalling
 
@@ -82,7 +87,7 @@ toa speaks English and Vietnamese. It picks the language in this order:
 
 1. The `TOA_LANG` environment variable (`en` or `vi`), for one run or one machine.
 2. The choice saved with `toa lang vi` or `toa lang en` (stored in `~/.toa/config.json`).
-3. The system language. On Windows, toa uses Vietnamese when either the display language or the regional format is Vietnamese; on Linux it reads `LC_ALL`, `LC_MESSAGES` and `LANG`.
+3. The system language. On Windows, toa uses Vietnamese when either the display language or the regional format is Vietnamese; on macOS and Linux it reads `LC_ALL`, `LC_MESSAGES` and `LANG`.
 4. English.
 
 Run `toa lang` to see the current language and where it comes from, and `toa lang auto` to follow the system again.
@@ -90,6 +95,7 @@ Run `toa lang` to see the current language and where it comes from, and `toa lan
 ## How it works
 
 - A Claude Code login consists of `~/.claude/.credentials.json` (tokens) and the `oauthAccount` key in `~/.claude.json` (email, organization). If `CLAUDE_CONFIG_DIR` is set, both live in that directory instead.
+- On macOS, Claude Code keeps the tokens in the login Keychain instead, as the item `Claude Code-credentials` (with `CLAUDE_CONFIG_DIR` set, the name ends with the first 8 hex digits of the SHA-256 of that path). toa reads and writes that item with `/usr/bin/security`, passing the token on standard input so it does not appear in the process list. When the Keychain is locked, as over SSH, Claude Code and toa use `.credentials.json` instead.
 - `toa add` copies both into `~/.toa/profiles/<name>/`.
 - `toa <name>` first saves the active tokens back to their own profile (Claude Code rotates refresh tokens, so the saved copy must stay current), then writes the target profile. Only the `oauthAccount` key of `.claude.json` is replaced; all other keys are preserved. Every file is written atomically (temporary file plus rename).
 - On first use, the original login is backed up to `~/.toa/backup/`.
@@ -105,7 +111,7 @@ Requires [Go](https://go.dev/dl/) 1.24 or later (`winget install GoLang.Go` on W
 
 ```powershell
 .\scripts\check.ps1     # check, test and build bin\toa.exe for this machine
-.\scripts\release.ps1   # build dist\ for Windows and Linux (amd64, arm64) with SHA256SUMS.txt
+.\scripts\release.ps1   # build dist\ for Windows, Linux and macOS (amd64, arm64) with SHA256SUMS.txt
 ```
 
 Share `dist\windows-amd64\toa.exe` with Windows users (`dist\windows-arm64\toa.exe` for ARM devices). `-trimpath` in both scripts keeps local build paths out of the executables.
@@ -124,7 +130,7 @@ internal/
   config/             Settings file (~/.toa/config.json)
   atomicfile/         Crash-safe file writes (temporary file plus rename)
 scripts/check.ps1     gofmt -> go vet -> golangci-lint -> govulncheck -> go test -> build
-scripts/release.ps1   Release binaries for Windows and Linux with checksums
+scripts/release.ps1   Release binaries for Windows, Linux and macOS with checksums
 .golangci.yml         Linter configuration
 ```
 
@@ -180,9 +186,10 @@ The version comes from the latest git tag: run `git tag v1.5.0`, then `.\scripts
 
 ## Limitations
 
-- Windows and Linux only. macOS stores the tokens in the Keychain, which toa does not support.
+- The macOS build is not notarized: install it with the `install.sh` command, or remove the quarantine mark as shown in [Installation](#macos-and-linux-manual).
+- On macOS, a `CLAUDE_CONFIG_DIR` path with accented letters may name a different Keychain item than Claude Code expects (Claude Code normalizes the path to Unicode NFC first; toa does not).
 - The executables are not code-signed, so Windows SmartScreen warns on first run (see [Installation](#windows)).
-- Saved tokens are plain files with the same protection as the original `.credentials.json`.
+- Saved tokens are plain files with the same protection as the original `.credentials.json` (on macOS, they are not kept in the Keychain).
 - A running Claude Code session keeps the previous token in memory and may write it back when it refreshes, so start a new session after switching.
 
 ## License

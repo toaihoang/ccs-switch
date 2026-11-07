@@ -45,10 +45,7 @@ func (s Session) UsageInfo() Usage {
 
 // ReadSession returns the current login or [ErrNotLoggedIn].
 func ReadSession(p Paths) (Session, error) {
-	creds, err := os.ReadFile(p.Credentials)
-	if errors.Is(err, fs.ErrNotExist) {
-		return Session{}, ErrNotLoggedIn
-	}
+	creds, err := ReadCredentials(p)
 	if err != nil {
 		return Session{}, err
 	}
@@ -84,10 +81,53 @@ func WriteSession(p Paths, s Session) error {
 		return err
 	}
 
-	if err := atomicfile.Write(p.Credentials, s.Credentials, filePerm); err != nil {
+	if err := writeCredentials(p, s.Credentials); err != nil {
 		return err
 	}
 	return atomicfile.Write(p.Config, data, filePerm)
+}
+
+// ReadCredentials returns the raw token of the current login or
+// [ErrNotLoggedIn]. On macOS it reads the Keychain first and falls back to the
+// file, which Claude Code uses when the Keychain is locked, as over SSH.
+func ReadCredentials(p Paths) ([]byte, error) {
+	var keychainErr error
+	if p.Keychain.enabled() {
+		creds, err := p.Keychain.read()
+		if err == nil {
+			return creds, nil
+		}
+		if !errors.Is(err, errNoKeychainItem) {
+			keychainErr = err
+		}
+	}
+
+	creds, err := os.ReadFile(p.Credentials)
+	if errors.Is(err, fs.ErrNotExist) {
+		if keychainErr != nil {
+			return nil, fmt.Errorf("macOS Keychain: %w", keychainErr)
+		}
+		return nil, ErrNotLoggedIn
+	}
+	return creds, err
+}
+
+// writeCredentials writes to the Keychain when it works, like Claude Code, and
+// to the file only when the Keychain cannot be used at all.
+func writeCredentials(p Paths, creds []byte) error {
+	if !p.Keychain.enabled() {
+		return atomicfile.Write(p.Credentials, creds, filePerm)
+	}
+
+	err := p.Keychain.write(creds)
+	if err == nil {
+		return nil
+	}
+	if _, readErr := p.Keychain.read(); readErr == nil || errors.Is(readErr, errNoKeychainItem) {
+		// The Keychain works but refused this write; a file would be ignored.
+		return fmt.Errorf("macOS Keychain: %w", err)
+	}
+	return atomicfile.Write(p.Credentials, creds, filePerm)
 }
 
 // readConfig uses a map, not a struct, because real files contain keys that
