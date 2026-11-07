@@ -5,7 +5,7 @@ import ExternalLink from '../components/ExternalLink.astro';
 import GitHubIcon from '../components/GitHubIcon.astro';
 import LanguagePicker from '../components/LanguagePicker.astro';
 import release from '../data/release.json';
-import { contactEmail, copyrightHolder, homePath, languages, repo, showSource, ui, type Lang } from '../i18n/ui';
+import { contactEmail, copyrightHolder, homePath, languages, repo, showSource, ui, webAnalyticsToken, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -39,6 +39,16 @@ const year = new Date().getFullYear();
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
+    {
+      import.meta.env.PROD && webAnalyticsToken && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: webAnalyticsToken })}
+        />
+      )
+    }
   </head>
   <body id="top">
     <LanguageBanner lang={lang} />

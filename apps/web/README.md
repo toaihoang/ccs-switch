@@ -36,6 +36,10 @@ npm run deploy         # build and upload to the Pages project "toa-switch"
 
 The first deploy creates the project and prints its `*.pages.dev` URL.
 
+## Page analytics
+
+Set `webAnalyticsToken` in `src/i18n/ui.ts` to the site token from Cloudflare Web Analytics (**Analytics & Logs** > **Web Analytics** > **Add a site**, hostname `toa-switch.pages.dev`), then deploy. Production builds then load Cloudflare's cookieless beacon, which reports page views, referrers, countries and load times to the Web Analytics dashboard. The token is public by design. Leave it empty to turn analytics off.
+
 ## Download statistics
 
 A Pages Function on `/download/*` serves each file unchanged and, for the toa executables, adds one row to the D1 database `toa-downloads` (binding `DB` in `wrangler.toml`). Each row holds only the time, platform, site version, channel (browser, PowerShell one-liner, or curl/wget), Cloudflare's country code and the host of the linking page. No IP address or full user agent is stored. Bots, `HEAD` requests, partial downloads that do not start at byte 0 and `SHA256SUMS.txt` are not counted.

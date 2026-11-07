@@ -9,6 +9,13 @@ export const copyrightHolder = 'TH Technology';
 /** false hides the GitHub links and every mention of the source code and the MIT License. */
 export const showSource = false;
 
+/**
+ * Cloudflare Web Analytics site token: cookieless page-view counts, loaded only
+ * in production builds. It is public by design (it appears in every page), so
+ * it may be committed. Empty turns analytics off.
+ */
+export const webAnalyticsToken = '';
+
 export const repo = {
   url: 'https://github.com/toaihoang/ccs-switch',
   issues: 'https://github.com/toaihoang/ccs-switch/issues',
