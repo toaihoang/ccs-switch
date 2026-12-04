@@ -17,6 +17,7 @@ func (a *App) cmdUse(ctx context.Context, input string) error {
 		return err
 	}
 	a.autoSchedule()
+	a.autoTray()
 
 	target, err := a.store.Load(name)
 	if err != nil {
@@ -141,6 +142,7 @@ func (a *App) cmdList(ctx context.Context, flag string) error {
 	a.captureLive()
 	a.autoRefresh(ctx)
 	a.autoSchedule()
+	a.autoTray()
 	list, err := a.store.List()
 	if err != nil {
 		return err
@@ -286,6 +288,7 @@ func (a *App) cmdMenu(ctx context.Context) error {
 	a.captureLive()
 	a.autoRefresh(ctx)
 	a.autoSchedule()
+	a.autoTray()
 	list, err := a.store.List()
 	if err != nil {
 		return err

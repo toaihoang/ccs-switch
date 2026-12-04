@@ -32,6 +32,7 @@ func (a *App) runDoubleClick(ctx context.Context) error {
 	a.addAccounts(ctx)
 	a.offerStatusLine()
 	a.ensureSchedule()
+	a.ensureTray(true)
 	a.writeln(a.t(msgAllSet))
 	return nil
 }
@@ -44,6 +45,7 @@ func (a *App) runInstallCommand() error {
 	}
 	a.offerStatusLine()
 	a.ensureSchedule()
+	a.ensureTray(true)
 	a.writeln(a.t(msgNextSteps))
 	for _, step := range []msgKey{msgStep1, msgStep2, msgStep3, msgStep4} {
 		a.writeln(a.t(step))
@@ -155,6 +157,8 @@ func (a *App) cmdUninstall() error {
 	if a.forgetNotify != nil {
 		_ = a.forgetNotify()
 	}
+	// A running icon keeps toa.exe open, which could then not be deleted.
+	a.forgetTray()
 	if err := a.uninstall(); err != nil {
 		return errors.New(a.t(msgErrUninstallFailed, err))
 	}

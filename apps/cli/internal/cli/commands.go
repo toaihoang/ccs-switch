@@ -196,6 +196,18 @@ var commands = []command{
 		},
 	},
 	{
+		Name:  "tray",
+		Arg:   msgArgOnOff,
+		Group: msgGroupSetup,
+		Short: msgTrayShort,
+		Long:  msgTrayLong,
+		Examples: []example{
+			{"toa tray on", msgTrayExOn},
+			{"toa tray off", msgTrayExOff},
+			{"toa tray", msgTrayExShow},
+		},
+	},
+	{
 		Name:     "doctor",
 		Group:    msgGroupSetup,
 		Short:    msgDoctorShort,

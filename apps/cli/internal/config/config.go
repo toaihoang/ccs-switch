@@ -18,6 +18,9 @@ type Config struct {
 	// Schedule is "on" or "off" once background renewal has been turned on
 	// automatically or chosen with 'toa schedule'; empty means not yet.
 	Schedule string `json:"schedule,omitempty"`
+	// Tray is "on" or "off" once the tray icon has been turned on
+	// automatically or chosen with 'toa tray'; empty means not yet.
+	Tray string `json:"tray,omitempty"`
 }
 
 // Load returns the zero Config when the file does not exist yet.

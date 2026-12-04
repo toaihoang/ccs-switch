@@ -110,6 +110,25 @@ const (
 	msgScheduleExOn
 	msgScheduleExOff
 	msgScheduleExShow
+	msgTrayShort
+	msgTrayLong
+	msgTrayExOn
+	msgTrayExOff
+	msgTrayExShow
+	msgTrayOn
+	msgTrayOff
+	msgTrayShown
+	msgTrayHidden
+	msgTrayAutostartYes
+	msgTrayAutostartNo
+	msgTrayOpen
+	msgTrayAutostart
+	msgTrayQuit
+	msgTrayNoAccounts
+	msgTrayNeedsSignIn
+	msgTraySwitchFailed
+	msgErrTrayUnsupported
+	msgErrTrayFailed
 
 	// Command output.
 	msgAlreadyUsing

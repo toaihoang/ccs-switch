@@ -89,12 +89,16 @@ func (a *App) cmdStatusLine(arg string) error {
 func (a *App) printStatusLine(now time.Time) {
 	// Claude Code shows ANSI colors even though its output is a pipe.
 	a.color = a.getenv("NO_COLOR") == ""
+	a.writeln(a.statusLine(now))
+}
+
+// statusLine is the text of the status line, also the tray icon's tooltip.
+func (a *App) statusLine(now time.Time) string {
 	sep := a.style(styleDim, " · ")
 
 	live, err := claude.ReadSession(a.paths)
 	if err != nil {
-		a.writeln(a.style(styleDim, "toa · ") + a.t(msgStatusNotLoggedIn))
-		return
+		return a.style(styleDim, "toa · ") + a.t(msgStatusNotLoggedIn)
 	}
 	acct := live.AccountInfo()
 
@@ -122,12 +126,16 @@ func (a *App) printStatusLine(now time.Time) {
 	if n := a.countRevoked(); n > 0 {
 		parts = append(parts, a.style(styleRed, a.t(msgStatusNeedSignIn, n)))
 	}
-	a.writeln(strings.Join(parts, sep))
+	return strings.Join(parts, sep)
 }
 
 // statusLimits prefers the live numbers Claude Code passes in over the
 // snapshot it caches in .claude.json.
 func (a *App) statusLimits(live claude.Session) (session, weekly *claude.Limit) {
+	if a.statusInput == nil {
+		u := live.UsageInfo()
+		return u.Session, u.Weekly
+	}
 	if data := a.statusInput(); len(data) > 0 {
 		var in statusInput
 		if json.Unmarshal(data, &in) == nil && (in.RateLimits.FiveHour != nil || in.RateLimits.SevenDay != nil) {

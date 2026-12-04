@@ -20,6 +20,7 @@ import (
 	"toa/internal/profile"
 	"toa/internal/schedule"
 	"toa/internal/term"
+	"toa/internal/tray"
 	"toa/internal/update"
 )
 
@@ -86,6 +87,11 @@ type App struct {
 
 	// launch runs a command for 'toa run' and returns its exit code.
 	launch func(command, env []string) (int, error)
+
+	// trayCtl controls the tray icon; nil where there is none. runToa runs
+	// this toa with arguments, as the tray icon does to switch accounts.
+	trayCtl trayControl
+	runToa  func(args ...string) ([]byte, error)
 }
 
 // Main runs toa and returns the process exit code.
@@ -100,7 +106,8 @@ func Main(args []string, version string) int {
 	// let the user read the output.
 	// Claude Code and the scheduler run toa in a console of its own, where
 	// nobody can press Enter; never pause there.
-	unattended := len(args) > 0 && (args[0] == statusLineArg || slices.Contains(args, schedule.BackgroundFlag))
+	unattended := len(args) > 0 && (args[0] == statusLineArg || slices.Contains(args, schedule.BackgroundFlag) ||
+		(args[0] == "tray" && slices.Contains(args, tray.RunFlag)))
 	ownConsole := startedByDoubleClick() && !unattended
 	doubleClicked := len(args) == 0 && ownConsole
 	if ownConsole && app != nil {
@@ -170,6 +177,7 @@ func newDefaultApp(version string) (*App, error) {
 	a.scheduleEnable, a.scheduleDisable, a.scheduleEnabled = schedule.Enable, schedule.Disable, schedule.Enabled
 	a.notify, a.forgetNotify, a.notifyClicks = notify.Show, notify.Forget, notify.Clickable
 	a.launch = launchCommand
+	a.trayCtl, a.runToa = defaultTray(), runToaCommand
 	if ansi && term.IsTerminal(os.Stdin) && os.Getenv("TERM") != "dumb" {
 		a.openKeys = openTerminalKeys
 	}
@@ -285,6 +293,8 @@ func (a *App) runCommand(ctx context.Context, c *command, args []string) error {
 		return a.cmdDoctor(ctx)
 	case "schedule":
 		return a.cmdSchedule(arg)
+	case "tray":
+		return a.cmdTray(arg)
 	case "update":
 		return a.cmdUpdate(ctx)
 	case "current":

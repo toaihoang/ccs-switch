@@ -79,6 +79,7 @@ func (a *App) cmdUpdate(ctx context.Context) error {
 	}
 	a.writeln(a.t(msgUpdated, rel.Version, res.Exe))
 	a.ensureSchedule()
+	a.ensureTray(true)
 	return nil
 }
 
