@@ -144,7 +144,7 @@ func (a *App) cmdUninstall() error {
 	// A schedule left behind would run a deleted executable every day.
 	if a.scheduleDisable != nil {
 		if err := a.scheduleDisable(); err != nil {
-			a.writeln(a.t(msgErrScheduleFailed, err))
+			a.writeln(a.scheduleError(err).Error())
 		}
 	}
 	if err := a.uninstall(); err != nil {

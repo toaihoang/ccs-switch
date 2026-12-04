@@ -282,4 +282,5 @@ var catalogVI = map[msgKey]string{
 	msgDoctorScheduleOn:       "Gia hạn nền đang bật.",
 	msgDoctorScheduleStale:    "Gia hạn nền chưa chạy lại từ %s",
 	msgErrScheduleFailed:      "Không thay đổi được lịch chạy nền: %v",
+	msgErrScheduleAdmin:       "Tác vụ nền đã được tạo từ một terminal chạy quyền quản trị, nên chỉ terminal như vậy mới thay đổi được. Hãy mở một terminal bằng chuột phải > Run as administrator và chạy 'toa schedule on' ở đó một lần; sau đó terminal nào cũng thay đổi được.",
 }

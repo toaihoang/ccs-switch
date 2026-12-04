@@ -193,3 +193,15 @@ func TestDoctorChecksTheSchedule(t *testing.T) {
 		t.Errorf("doctor does not report a healthy schedule:\n%s", out)
 	}
 }
+
+func TestScheduleExplainsAnAdministratorTask(t *testing.T) {
+	a, _ := newTestApp(t, "")
+	s := useFakeScheduler(a)
+	s.on = true
+	s.err = schedule.ErrAccessDenied
+
+	err := a.Run(t.Context(), []string{"schedule", "off"})
+	if err == nil || !strings.Contains(err.Error(), "Run as administrator") {
+		t.Errorf("schedule off on an administrator task: %v", err)
+	}
+}

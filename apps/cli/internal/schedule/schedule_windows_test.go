@@ -3,26 +3,34 @@
 package schedule
 
 import (
+	"os/user"
 	"strings"
 	"testing"
 	"unicode/utf16"
 )
 
 func TestTaskXML(t *testing.T) {
-	x := taskXML(`C:\Users\A & B\toa.exe`, `PC\A & B`, true)
+	u := &user.User{Username: `PC\A & B`, Uid: "S-1-5-21-1-2-3-1001"}
+	x := taskXML(`C:\Users\A & B\toa.exe`, u, true)
 	for _, want := range []string{
 		`conhost.exe</Command>`,
 		`<Arguments>--headless &#34;C:\Users\A &amp; B\toa.exe&#34; refresh --background</Arguments>`,
 		`<UserId>PC\A &amp; B</UserId>`,
 		`<LogonTrigger>`,
+		`<Author>Toa</Author>`,
+		`<SecurityDescriptor>D:(A;;FA;;;BA)(A;;FA;;;SY)(A;;FA;;;S-1-5-21-1-2-3-1001)</SecurityDescriptor>`,
 		`<StartWhenAvailable>true</StartWhenAvailable>`,
 	} {
 		if !strings.Contains(x, want) {
 			t.Errorf("task XML is missing %q:\n%s", want, x)
 		}
 	}
-	if strings.Contains(taskXML(`C:\toa.exe`, "u", false), "LogonTrigger") {
+	x = taskXML(`C:\toa.exe`, &user.User{Username: "u", Uid: "S-1-5)(A;;FA;;;WD"}, false)
+	if strings.Contains(x, "LogonTrigger") {
 		t.Error("logon trigger present although not asked for")
+	}
+	if strings.Contains(x, "SecurityDescriptor") {
+		t.Error("an odd SID made it into the security descriptor")
 	}
 }
 

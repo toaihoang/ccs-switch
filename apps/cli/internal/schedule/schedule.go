@@ -20,6 +20,10 @@ const BackgroundFlag = "--background"
 // ErrUnsupported means this system has no scheduler toa knows how to use.
 var ErrUnsupported = errors.New("no supported scheduler on this system")
 
+// ErrAccessDenied means the schedule belongs to an administrator: it was set
+// up from an elevated terminal, which only an elevated terminal can change.
+var ErrAccessDenied = errors.New("access denied")
+
 // Enable schedules exe to run 'refresh --background', replacing an earlier
 // schedule of toa.
 func Enable(exe string) error {

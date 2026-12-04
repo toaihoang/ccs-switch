@@ -285,6 +285,7 @@ const (
 	msgErrProfileExists
 	msgErrProfileBusy
 	msgErrScheduleFailed
+	msgErrScheduleAdmin
 
 	msgCount // Must stay last; the catalog test uses it.
 )

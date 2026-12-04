@@ -16,35 +16,75 @@ import (
 	"unicode/utf16"
 )
 
-// taskName is in the root folder: a user without administrator rights may
-// not be allowed to create task folders.
-const taskName = "toa - renew saved logins"
+const (
+	// taskFolder groups the task of toa in Task Scheduler, the way vendors
+	// keep theirs under their own name.
+	taskFolder = `\Toa`
+	taskName   = taskFolder + `\Renew Saved Logins`
+	// rootTaskName is used where a policy does not let the user create task
+	// folders. Task Scheduler ignores case, so it also matches the task toa
+	// v1.13.0 created, "toa - renew saved logins", which is thus replaced.
+	rootTaskName = `\Toa - Renew Saved Logins`
+)
+
+// taskNames are every name toa has given its task.
+var taskNames = []string{taskName, rootTaskName}
 
 func enable(exe string) error {
 	u, err := user.Current()
 	if err != nil {
 		return err
 	}
+	if err := removeTasks(); err != nil {
+		return err
+	}
 
 	// The logon trigger is a bonus; some policies refuse it to non-admins.
-	err = createTask(taskXML(exe, u.Username, true))
-	if err != nil {
-		err = createTask(taskXML(exe, u.Username, false))
+	for _, name := range []string{taskName, rootTaskName} {
+		if err = createTask(name, taskXML(exe, u, true)); err == nil {
+			return nil
+		}
+		if err = createTask(name, taskXML(exe, u, false)); err == nil {
+			return nil
+		}
 	}
 	return err
 }
 
 func disable() error {
-	on, err := enabled()
-	if err != nil || !on {
-		return err
-	}
-	return schtasks("/Delete", "/TN", taskName, "/F")
+	return removeTasks()
 }
 
 func enabled() (bool, error) {
-	cmd := exec.Command("schtasks", "/Query", "/TN", taskName)
-	if err := cmd.Run(); err != nil {
+	for _, name := range taskNames {
+		ok, err := taskExists(name)
+		if err != nil || ok {
+			return ok, err
+		}
+	}
+	return false, nil
+}
+
+// removeTasks deletes the task under any name toa has used, then the folder
+// if nothing else is in it.
+func removeTasks() error {
+	for _, name := range taskNames {
+		ok, err := taskExists(name)
+		if err != nil {
+			return err
+		}
+		if ok {
+			if err := schtasks("/Delete", "/TN", name, "/F"); err != nil {
+				return err
+			}
+		}
+	}
+	removeEmptyFolder()
+	return nil
+}
+
+func taskExists(name string) (bool, error) {
+	if err := exec.Command("schtasks", "/Query", "/TN", name).Run(); err != nil { //nolint:gosec // G204: fixed program; names are constants.
 		var exitErr *exec.ExitError
 		if errors.As(err, &exitErr) {
 			return false, nil // The task does not exist.
@@ -54,7 +94,16 @@ func enabled() (bool, error) {
 	return true, nil
 }
 
-func createTask(xmlText string) error {
+// removeEmptyFolder deletes the Toa folder, which schtasks cannot do; the
+// Task Scheduler service refuses while the folder still holds a task, so
+// nothing but an empty folder is ever removed. Best effort.
+func removeEmptyFolder() {
+	script := `try { $s = New-Object -ComObject Schedule.Service; $s.Connect(); ` +
+		`$s.GetFolder('\').DeleteFolder('` + strings.TrimPrefix(taskFolder, `\`) + `', 0) } catch {}`
+	_ = exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script).Run() //nolint:gosec // G204: fixed script.
+}
+
+func createTask(name, xmlText string) error {
 	dir, err := os.MkdirTemp("", "toa-task-")
 	if err != nil {
 		return err
@@ -66,13 +115,16 @@ func createTask(xmlText string) error {
 	if err := os.WriteFile(file, utf16LE(xmlText), 0o600); err != nil {
 		return err
 	}
-	return schtasks("/Create", "/TN", taskName, "/XML", file, "/F")
+	return schtasks("/Create", "/TN", name, "/XML", file, "/F")
 }
 
 func schtasks(args ...string) error {
 	out, err := exec.Command("schtasks", args...).CombinedOutput() //nolint:gosec // G204: fixed program; arguments are built by this package.
 	if err != nil {
 		msg := strings.TrimSpace(string(out))
+		if strings.Contains(msg, "0x80070005") || strings.Contains(strings.ToLower(msg), "access is denied") {
+			return ErrAccessDenied
+		}
 		if msg == "" {
 			return err
 		}
@@ -84,7 +136,12 @@ func schtasks(args ...string) error {
 // taskXML runs toa through 'conhost --headless', so no console window opens,
 // once a day and, if wanted, ten minutes after the user signs in. A run missed
 // while the computer was off starts as soon as it is on again.
-func taskXML(exe, account string, atLogon bool) string {
+//
+// Its security descriptor gives the user full control: a task created from an
+// elevated terminal otherwise belongs to the Administrators group, and 'toa
+// schedule off' in an ordinary terminal is then refused.
+func taskXML(exe string, u *user.User, atLogon bool) string {
+	account := u.Username
 	esc := func(s string) string {
 		var b bytes.Buffer
 		_ = xml.EscapeText(&b, []byte(s))
@@ -108,7 +165,8 @@ func taskXML(exe, account string, atLogon bool) string {
 	return `<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>Renews the Claude Code logins saved by toa, so accounts not in use stay signed in.</Description>
+    <Author>Toa</Author>` + securityDescriptor(u.Uid) + `
+    <Description>Renews the Claude Code accounts saved in Toa, so the ones not in use stay signed in. Runs daily and after you sign in, without a window. Manage it with 'toa schedule'.</Description>
   </RegistrationInfo>
   <Triggers>
     <CalendarTrigger>
@@ -140,6 +198,16 @@ func taskXML(exe, account string, atLogon bool) string {
   </Actions>
 </Task>
 `
+}
+
+// securityDescriptor grants full control to the administrators, the system
+// and the user with the given SID; it is left out without a usable SID.
+func securityDescriptor(sid string) string {
+	if !strings.HasPrefix(sid, "S-1-") || strings.ContainsAny(sid, "();<>&") {
+		return ""
+	}
+	return `
+    <SecurityDescriptor>D:(A;;FA;;;BA)(A;;FA;;;SY)(A;;FA;;;` + sid + `)</SecurityDescriptor>`
 }
 
 func utf16LE(s string) []byte {

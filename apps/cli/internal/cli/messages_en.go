@@ -282,4 +282,5 @@ var catalogEN = map[msgKey]string{
 	msgDoctorScheduleOn:       "Background renewal is on.",
 	msgDoctorScheduleStale:    "Background renewal has not run since %s",
 	msgErrScheduleFailed:      "Could not change the background schedule: %v",
+	msgErrScheduleAdmin:       "The background task was set up from a terminal run as administrator, so only such a terminal can change it. Open one (right-click > Run as administrator) and run 'toa schedule on' there once; from then on any terminal can change it.",
 }

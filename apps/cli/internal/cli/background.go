@@ -33,13 +33,21 @@ func (a *App) cmdSchedule(arg string) error {
 	return errors.New(a.t(msgErrWrongArgs, a.usageLine(c), c.Name))
 }
 
+// scheduleError explains a refusal of the scheduler.
+func (a *App) scheduleError(err error) error {
+	if errors.Is(err, schedule.ErrAccessDenied) {
+		return errors.New(a.t(msgErrScheduleAdmin))
+	}
+	return errors.New(a.t(msgErrScheduleFailed, err))
+}
+
 func (a *App) enableSchedule() error {
 	exe, err := a.toaExe()
 	if err != nil {
 		return err
 	}
 	if err := a.scheduleEnable(exe); err != nil {
-		return errors.New(a.t(msgErrScheduleFailed, err))
+		return a.scheduleError(err)
 	}
 	a.writeln(a.t(msgScheduleOn, a.scheduleWhen()))
 	return nil
@@ -48,14 +56,14 @@ func (a *App) enableSchedule() error {
 func (a *App) disableSchedule() error {
 	on, err := a.scheduleEnabled()
 	if err != nil {
-		return errors.New(a.t(msgErrScheduleFailed, err))
+		return a.scheduleError(err)
 	}
 	if !on {
 		a.writeln(a.t(msgScheduleAlreadyOff))
 		return nil
 	}
 	if err := a.scheduleDisable(); err != nil {
-		return errors.New(a.t(msgErrScheduleFailed, err))
+		return a.scheduleError(err)
 	}
 	a.writeln(a.t(msgScheduleOff))
 	return nil
@@ -64,7 +72,7 @@ func (a *App) disableSchedule() error {
 func (a *App) printScheduleStatus() error {
 	on, err := a.scheduleEnabled()
 	if err != nil {
-		return errors.New(a.t(msgErrScheduleFailed, err))
+		return a.scheduleError(err)
 	}
 	if !on {
 		a.writeln(a.t(msgScheduleStatusOff))
