@@ -31,6 +31,15 @@ interface Item {
   source?: string;
 }
 
+/** Line icons for the features, drawn by components/FeatureIcon.astro. */
+export type FeatureIconName = 'switch' | 'tray' | 'renew' | 'usage' | 'two' | 'lock' | 'shield' | 'download' | 'language';
+
+interface Feature {
+  icon: FeatureIconName;
+  title: string;
+  text: string;
+}
+
 export interface Content {
   meta: { title: string; description: string };
   nav: { features: string; howItWorks: string; download: string; faq: string };
@@ -44,7 +53,8 @@ export interface Content {
   };
   terminalCaption: string;
   video: { heading: string; lead: string; label: string };
-  features: { heading: string; items: Item[] };
+  /** highlights are shown large; items are the shorter list below them. */
+  features: { heading: string; highlights: Feature[]; items: Feature[] };
   steps: { heading: string; items: Item[] };
   commands: { heading: string; rows: [command: string, description: string][] };
   download: {
@@ -110,43 +120,30 @@ export const ui: Record<Lang, Content> = {
     },
     features: {
       heading: 'Built for people with more than one Claude account',
-      items: [
+      highlights: [
         {
-          title: 'Instant switching',
-          text: 'Run `toa work` and Claude Code uses that account. A unique prefix of the name is enough, or run `toa` and pick from the menu with the arrow keys.',
+          icon: 'switch',
+          title: 'Switch in a second',
+          text: 'Run `toa work`, or pick from the menu with the arrow keys. Claude Code in the terminal and in VS Code uses that account.',
         },
         {
+          icon: 'tray',
           title: 'One click from the taskbar',
-          text: 'On Windows, the Toa icon next to the clock shows the account in use and its usage when you hover over it. Click it and pick an account: no terminal needed.',
+          text: 'On Windows, the Toa icon next to the clock shows the account in use and its usage. Click it and pick another.',
         },
         {
-          title: 'Logins stay fresh',
-          text: 'Claude Code renews only the account in use. toa renews the others in the background, even if you do not open it for weeks, and a notification tells you when one needs signing in again.',
+          icon: 'renew',
+          title: 'Logins stay signed in',
+          text: 'toa renews your other accounts in the background, even after weeks unused, and tells you if one needs a new sign-in.',
         },
-        {
-          title: 'Usage at a glance',
-          text: '`toa ls` shows how much of each account\'s 5-hour and weekly allowance is used. `toa statusline on` adds the account in use and its usage to the bottom of Claude Code.',
-        },
-        {
-          title: 'Two accounts at once',
-          text: '`toa run work` opens Claude Code as another account in this terminal, next to the active one, with your settings, skills and MCP servers.',
-        },
-        {
-          title: 'Encrypted, on your computer',
-          text: 'On Windows and macOS, saved logins are encrypted so that only you can read them, and only on this computer. toa talks to no server of its own and runs the official `claude auth` commands.',
-        },
-        {
-          title: 'Safe by design',
-          text: 'Only the account record changes; every other Claude Code setting is kept. Files are written atomically, and the original login is backed up on first use.',
-        },
-        {
-          title: 'One-file install, easy updates',
-          text: 'Double-click `toa.exe` and press Enter. No administrator rights, nothing else to download. `toa update` installs new versions after checking their checksum.',
-        },
-        {
-          title: 'English and Tiếng Việt',
-          text: 'toa follows your system language. Switch at any time with `toa lang en` or `toa lang vi`. Tab completes commands and account names.',
-        },
+      ],
+      items: [
+        { icon: 'usage', title: 'Usage at a glance', text: '5-hour and weekly usage per account, in `toa ls` and in Claude Code\'s status line.' },
+        { icon: 'two', title: 'Two accounts at once', text: '`toa run work` opens a second account next to the active one.' },
+        { icon: 'lock', title: 'Encrypted on your computer', text: 'Saved logins are encrypted on Windows and macOS and never sent anywhere.' },
+        { icon: 'shield', title: 'Safe by design', text: 'Only the account changes: your settings stay, and the original login is backed up.' },
+        { icon: 'download', title: 'One file, easy updates', text: 'No administrator rights. `toa update` installs new versions after checking them.' },
+        { icon: 'language', title: 'English and Tiếng Việt', text: 'Follows your system language. Tab completes commands and account names.' },
       ],
     },
     steps: {
@@ -300,43 +297,30 @@ export const ui: Record<Lang, Content> = {
     },
     features: {
       heading: 'Dành cho người dùng nhiều tài khoản Claude',
-      items: [
+      highlights: [
         {
-          title: 'Chuyển tức thì',
-          text: 'Chạy `toa work` là Claude Code dùng tài khoản đó. Chỉ cần gõ phần đầu tên, hoặc chạy `toa` rồi chọn trong menu bằng phím mũi tên.',
+          icon: 'switch',
+          title: 'Chuyển trong một giây',
+          text: 'Chạy `toa work`, hoặc chọn trong menu bằng phím mũi tên. Claude Code trong terminal và VS Code dùng ngay tài khoản đó.',
         },
         {
+          icon: 'tray',
           title: 'Một cú bấm trên thanh tác vụ',
-          text: 'Trên Windows, biểu tượng Toa cạnh đồng hồ cho biết tài khoản đang dùng và mức dùng khi bạn rê chuột lên. Bấm vào rồi chọn tài khoản: không cần mở terminal.',
+          text: 'Trên Windows, biểu tượng Toa cạnh đồng hồ cho biết tài khoản đang dùng và mức dùng. Bấm vào để chọn tài khoản khác.',
         },
         {
+          icon: 'renew',
           title: 'Đăng nhập luôn còn hạn',
-          text: 'Claude Code chỉ gia hạn tài khoản đang dùng. toa tự gia hạn các tài khoản còn lại ở chế độ nền, kể cả khi bạn không mở toa nhiều tuần, và báo cho bạn khi có tài khoản cần đăng nhập lại.',
+          text: 'toa tự gia hạn các tài khoản còn lại ở chế độ nền, kể cả khi nhiều tuần không dùng, và báo khi có tài khoản cần đăng nhập lại.',
         },
-        {
-          title: 'Xem mức dùng trong nháy mắt',
-          text: '`toa ls` cho biết mỗi tài khoản đã dùng bao nhiêu hạn mức 5 giờ và hạn mức tuần. `toa statusline on` hiện tài khoản đang dùng và mức dùng ở cuối màn hình Claude Code.',
-        },
-        {
-          title: 'Hai tài khoản cùng lúc',
-          text: '`toa run work` mở Claude Code bằng tài khoản khác ngay trong terminal này, song song với tài khoản đang dùng, vẫn giữ cài đặt, skill và MCP server của bạn.',
-        },
-        {
-          title: 'Được mã hóa, nằm trên máy bạn',
-          text: 'Trên Windows và macOS, đăng nhập đã lưu được mã hóa để chỉ bạn đọc được, và chỉ trên máy này. toa không gửi dữ liệu tới máy chủ riêng nào và chỉ gọi lệnh `claude auth` chính thức.',
-        },
-        {
-          title: 'An toàn ngay từ thiết kế',
-          text: 'Chỉ thông tin tài khoản thay đổi; mọi cài đặt khác của Claude Code giữ nguyên. File được ghi an toàn, và đăng nhập gốc được sao lưu ở lần dùng đầu.',
-        },
-        {
-          title: 'Cài bằng một file, cập nhật dễ dàng',
-          text: 'Nhấp đúp `toa.exe` và nhấn Enter. Không cần quyền quản trị, không phải tải thêm gì. `toa update` cài bản mới sau khi đã kiểm tra mã checksum.',
-        },
-        {
-          title: 'Tiếng Việt và English',
-          text: 'toa tự theo ngôn ngữ của hệ thống. Đổi bất cứ lúc nào bằng `toa lang vi` hoặc `toa lang en`. Nhấn Tab để gợi ý lệnh và tên tài khoản.',
-        },
+      ],
+      items: [
+        { icon: 'usage', title: 'Xem mức dùng ngay', text: 'Mức dùng 5 giờ và tuần của từng tài khoản, trong `toa ls` và trên thanh trạng thái Claude Code.' },
+        { icon: 'two', title: 'Hai tài khoản cùng lúc', text: '`toa run work` mở thêm một tài khoản song song với tài khoản đang dùng.' },
+        { icon: 'lock', title: 'Mã hóa trên máy bạn', text: 'Đăng nhập đã lưu được mã hóa trên Windows và macOS, không gửi đi đâu.' },
+        { icon: 'shield', title: 'An toàn ngay từ thiết kế', text: 'Chỉ đổi tài khoản: cài đặt của bạn giữ nguyên, đăng nhập gốc được sao lưu.' },
+        { icon: 'download', title: 'Một file, cập nhật dễ', text: 'Không cần quyền quản trị. `toa update` kiểm tra rồi mới cài bản mới.' },
+        { icon: 'language', title: 'Tiếng Việt và English', text: 'Tự theo ngôn ngữ của hệ thống. Nhấn Tab để gợi ý lệnh và tên tài khoản.' },
       ],
     },
     steps: {

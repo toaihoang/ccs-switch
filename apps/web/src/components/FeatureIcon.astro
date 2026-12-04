@@ -1,0 +1,26 @@
+---
+/** Line icons for the feature list, drawn on a 24x24 grid in the current text color. */
+import type { FeatureIconName } from '../i18n/ui';
+
+interface Props {
+  name: FeatureIconName;
+}
+
+const { name } = Astro.props;
+
+const paths: Record<FeatureIconName, string[]> = {
+  switch: ['M4 8h15l-4-4', 'M20 16H5l4 4'],
+  tray: ['M3 5h18v13H3z', 'M3 14h18', 'M15 16h3'],
+  renew: ['M20 12a8 8 0 1 1-2.3-5.7', 'M20 4v4.5h-4.5', 'M9 12.5l2 2 4-4'],
+  usage: ['M4 18a8 8 0 1 1 16 0', 'M12 18l4.5-5', 'M4 18h16'],
+  two: ['M3 8h12v12H3z', 'M9 4h12v12h-2'],
+  lock: ['M5 11h14v10H5z', 'M8 11V8a4 4 0 0 1 8 0v3', 'M12 15v2'],
+  shield: ['M12 3l8 3v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6z', 'M9 12l2 2 4-4'],
+  download: ['M12 4v11', 'M8 11l4 4 4-4', 'M5 20h14'],
+  language: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M3 12h18', 'M12 3c3 3.2 3 14.8 0 18', 'M12 3c-3 3.2-3 14.8 0 18'],
+};
+---
+
+<svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  {paths[name].map((d) => <path d={d} />)}
+</svg>

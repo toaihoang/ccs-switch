@@ -644,6 +644,74 @@ section[id] {
   color: var(--muted);
 }
 
+/* Features: three highlights as cards, the rest as a compact list. */
+.feature-highlight {
+  padding: 26px 24px;
+}
+
+.feature-highlight h3 {
+  font-size: 1.2rem;
+}
+
+.feature-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+.feature-icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.feature-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 32px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature-list li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.feature-list .feature-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--accent);
+}
+
+.feature-list h3 {
+  margin-bottom: 4px;
+  font-size: 1rem;
+}
+
+.feature-list p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* A command is never split over two lines. */
+.feature-highlight code,
+.feature-list code {
+  white-space: nowrap;
+}
+
 .steps {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   list-style: none;
@@ -1008,6 +1076,23 @@ details p {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .feature-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Stacked highlights put the icon beside the text. */
+  .feature-highlight {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: start;
+  }
+
+  .feature-badge {
+    grid-row: span 2;
+    margin-bottom: 0;
+  }
+
   .site-header nav {
     display: none;
   }
@@ -1020,6 +1105,10 @@ details p {
 @media (max-width: 560px) {
   .term-table .col-email {
     display: none;
+  }
+
+  .feature-list {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* Icon only on phones; the accessible name stays on the link. */

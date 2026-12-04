@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ExternalLink from './ExternalLink.astro';
+import FeatureIcon from './FeatureIcon.astro';
 import GitHubIcon from './GitHubIcon.astro';
 import InstallCommands from './InstallCommands.astro';
 import Terminal from './Terminal.astro';
@@ -81,14 +82,30 @@ const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
       <h2>{t.features.heading}</h2>
       <div class="grid features">
         {
-          t.features.items.map((item) => (
-            <article class="card">
+          t.features.highlights.map((item) => (
+            <article class="card feature-highlight">
+              <span class="feature-badge">
+                <FeatureIcon name={item.icon} />
+              </span>
               <h3>{item.title}</h3>
               <p set:html={inlineCode(item.text)} />
             </article>
           ))
         }
       </div>
+      <ul class="feature-list">
+        {
+          t.features.items.map((item) => (
+            <li>
+              <FeatureIcon name={item.icon} />
+              <div>
+                <h3>{item.title}</h3>
+                <p set:html={inlineCode(item.text)} />
+              </div>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 
