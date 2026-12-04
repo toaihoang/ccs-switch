@@ -30,6 +30,7 @@ func (a *App) runDoubleClick(ctx context.Context) error {
 		return err
 	}
 	a.addAccounts(ctx)
+	a.offerStatusLine()
 	a.writeln(a.t(msgAllSet))
 	return nil
 }
@@ -40,6 +41,7 @@ func (a *App) runInstallCommand() error {
 	if err := a.cmdInstall(); err != nil {
 		return err
 	}
+	a.offerStatusLine()
 	a.writeln(a.t(msgNextSteps))
 	for _, step := range []msgKey{msgStep1, msgStep2, msgStep3, msgStep4} {
 		a.writeln(a.t(step))

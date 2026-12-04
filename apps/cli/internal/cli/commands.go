@@ -46,6 +46,18 @@ var commands = []command{
 		Examples: []example{{"toa ls", msgNone}},
 	},
 	{
+		Name:    "refresh",
+		Aliases: []string{"renew"},
+		Arg:     msgArgName,
+		Group:   msgGroupAccounts,
+		Short:   msgRefreshShort,
+		Long:    msgRefreshLong,
+		Examples: []example{
+			{"toa refresh", msgRefreshExAll},
+			{"toa refresh bob", msgRefreshExOne},
+		},
+	},
+	{
 		Name:     "current",
 		Aliases:  []string{"whoami"},
 		Group:    msgGroupAccounts,
@@ -96,6 +108,33 @@ var commands = []command{
 		Short:    msgInstallShort,
 		Long:     msgInstallLong,
 		Examples: []example{{"toa install", msgNone}},
+	},
+	{
+		Name:     "update",
+		Aliases:  []string{"upgrade"},
+		Group:    msgGroupSetup,
+		Short:    msgUpdateShort,
+		Long:     msgUpdateLong,
+		Examples: []example{{"toa update", msgNone}},
+	},
+	{
+		Name:  "statusline",
+		Arg:   msgArgOnOff,
+		Group: msgGroupSetup,
+		Short: msgStatusLineShort,
+		Long:  msgStatusLineLong,
+		Examples: []example{
+			{"toa statusline on", msgStatusLineExOn},
+			{"toa statusline off", msgStatusLineExOff},
+			{"toa statusline", msgStatusLineExShow},
+		},
+	},
+	{
+		Name:     "doctor",
+		Group:    msgGroupSetup,
+		Short:    msgDoctorShort,
+		Long:     msgDoctorLong,
+		Examples: []example{{"toa doctor", msgNone}},
 	},
 	{
 		Name:     "uninstall",

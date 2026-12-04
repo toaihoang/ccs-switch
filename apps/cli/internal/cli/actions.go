@@ -34,11 +34,26 @@ func (a *App) cmdUse(ctx context.Context, input string) error {
 		return nil
 	}
 
+	// Hand Claude Code a fresh token rather than one that sat unused.
+	revoked := false
+	switch r := a.refreshProfile(ctx, name, false); r.outcome {
+	case refreshDone:
+		if target, err = a.store.Load(name); err != nil {
+			return err
+		}
+	case refreshRevoked:
+		revoked = true
+	default:
+	}
+
 	if err := claude.WriteSession(a.paths, target); err != nil {
 		return err
 	}
 
 	a.writeln(a.t(msgSwitched, name, target.AccountInfo().Email))
+	if revoked {
+		a.writeln(a.t(msgUseRevoked, target.AccountInfo().Email))
+	}
 	a.printReloadHint(ctx)
 	return nil
 }
@@ -106,8 +121,9 @@ func (a *App) captureLive() {
 	_, _ = a.syncLiveBack("")
 }
 
-func (a *App) cmdList() error {
+func (a *App) cmdList(ctx context.Context) error {
 	a.captureLive()
+	a.autoRefresh(ctx)
 	list, err := a.store.List()
 	if err != nil {
 		return err
@@ -123,6 +139,7 @@ func (a *App) cmdList() error {
 		a.writeln(a.t(msgSavedAccountsMany, len(list)))
 	}
 	a.printProfiles(list, false)
+	a.notifyUpdate(ctx)
 	return nil
 }
 
@@ -246,6 +263,7 @@ func (a *App) saveLive() (string, error) {
 
 func (a *App) cmdMenu(ctx context.Context) error {
 	a.captureLive()
+	a.autoRefresh(ctx)
 	list, err := a.store.List()
 	if err != nil {
 		return err
@@ -259,6 +277,7 @@ func (a *App) cmdMenu(ctx context.Context) error {
 	}
 
 	a.printProfiles(list, true)
+	a.notifyUpdate(ctx)
 	input := strings.ToLower(a.readLine(a.t(msgMenuPrompt)))
 	switch input {
 	case "":

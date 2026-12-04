@@ -7,10 +7,12 @@ import (
 )
 
 // Paths locates a Claude Code login: the token in Credentials (on macOS, in
-// Keychain first) and the account in Config.
+// Keychain first) and the account in Config. Settings is Claude Code's user
+// settings file, which holds the status line command.
 type Paths struct {
 	Credentials string
 	Config      string
+	Settings    string
 	Keychain    Keychain
 }
 
@@ -20,6 +22,7 @@ func DefaultPaths() (Paths, error) {
 	p := Paths{
 		Credentials: filepath.Join(dir, ".credentials.json"),
 		Config:      filepath.Join(dir, ".claude.json"),
+		Settings:    filepath.Join(dir, "settings.json"),
 	}
 	if dir == "" {
 		home, err := os.UserHomeDir()
@@ -28,6 +31,7 @@ func DefaultPaths() (Paths, error) {
 		}
 		p.Credentials = filepath.Join(home, ".claude", ".credentials.json")
 		p.Config = filepath.Join(home, ".claude.json")
+		p.Settings = filepath.Join(home, ".claude", "settings.json")
 	}
 
 	if runtime.GOOS == "darwin" {

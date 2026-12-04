@@ -32,6 +32,7 @@ func newTestApp(t *testing.T, stdin string) (*App, *bytes.Buffer) {
 		paths: claude.Paths{
 			Credentials: filepath.Join(live, ".credentials.json"),
 			Config:      filepath.Join(live, ".claude.json"),
+			Settings:    filepath.Join(live, "settings.json"),
 		},
 		store:       store,
 		configPath:  filepath.Join(store.Root(), "config.json"),
@@ -227,7 +228,7 @@ func TestExpiryOf(t *testing.T) {
 		want    string
 	}{
 		{"unknown", time.Time{}, "-"},
-		{"expired", now.Add(-time.Hour), "expired on 2026-11-04"},
+		{"past", now.Add(-time.Hour), "due for renewal (2026-11-04)"},
 		{"today", now.Add(time.Hour), "expires today (2026-11-04)"},
 		{"one day", now.AddDate(0, 0, 1), "valid until 2026-11-05 (1 day left)"},
 		{"thirty days", now.AddDate(0, 0, 30), "valid until 2026-12-04 (30 days left)"},

@@ -30,6 +30,15 @@ func Dir() (string, error) {
 	return defaultDir()
 }
 
+// Exe returns the path of the installed executable, whether or not it exists.
+func Exe() (string, error) {
+	dir, err := Dir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, exeName), nil
+}
+
 // IsInstalled reports whether the running executable is the installed copy.
 func IsInstalled() bool {
 	src, err := currentExe()
@@ -51,6 +60,12 @@ func Install(version string) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
+	return From(src, version)
+}
+
+// From is [Install] with the executable at src, such as a downloaded
+// update, instead of the running one.
+func From(src, version string) (Result, error) {
 	dir, err := Dir()
 	if err != nil {
 		return Result{}, err

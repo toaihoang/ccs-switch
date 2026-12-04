@@ -67,17 +67,21 @@ Repeat for each account.
 | `toa` | Open the menu (also the **Toa** Start menu shortcut): type a number to switch, `A` to add an account, or press Enter to close |
 | `toa alice@example.com` or `toa alice` | Switch immediately (a unique prefix of the name is enough) |
 | `toa ls` | Show each saved account as a card: plan, organization, 5-hour session and weekly usage, login expiry (`●` marks the active one) |
+| `toa refresh [name]` | Renew the saved logins now (toa also renews those about to expire on its own) |
 | `toa current` | Show the active account |
 | `toa rm alice` | Delete a saved account |
 | `toa login [email]` | Log in to a new account through `claude auth login` and save it |
 | `toa logout` | Log out of the active account (`claude auth logout`) and delete its profile |
 | `toa install` | Install or update toa for the current user (same as double-clicking `toa.exe`) |
+| `toa update` | Download the latest release from the website, verify its checksum and install it |
+| `toa statusline on\|off` | Show the active account and its 5-hour and weekly usage in Claude Code's status line |
+| `toa doctor` | Check for an outdated or duplicate toa on PATH, logins that need signing in again, and other setup problems |
 | `toa uninstall` | Remove toa; saved accounts are kept |
 | `toa lang [en\|vi\|auto]` | Show or change the display language |
 | `toa --help`, `toa help <command>`, `toa <command> -h` | Show general or per-command help |
 | `toa -v`, `toa version` | Show the version |
 
-Aliases: `list` = `ls`, `whoami` = `current`, `save` = `add`, `remove` = `rm`, `language` = `lang`.
+Aliases: `list` = `ls`, `whoami` = `current`, `save` = `add`, `remove` = `rm`, `language` = `lang`, `renew` = `refresh`, `upgrade` = `update`.
 
 After switching, start a new Claude Code session, or run **Developer: Reload Window** in VS Code.
 
@@ -100,7 +104,10 @@ Run `toa lang` to see the current language and where it comes from, and `toa lan
 - `toa <name>` first saves the active tokens back to their own profile (Claude Code rotates refresh tokens, so the saved copy must stay current), then writes the target profile. Only the `oauthAccount` key of `.claude.json` is replaced; all other keys are preserved. Every file is written atomically (temporary file plus rename).
 - On first use, the original login is backed up to `~/.toa/backup/`.
 - `toa login` and `toa logout` run `claude auth login` and `claude auth logout` from the Claude Code CLI, which must be in `PATH`. Check the account in the browser before you click **Authorize**; if claude.ai is signed in to a different account, open the link in a private window.
-- Usage limits in `toa ls` come from the snapshot Claude Code caches in `.claude.json` for the signed-in account; toa makes no network requests. Each account keeps its last snapshot, so an account you have not used lately shows older numbers (the card says when they were updated), and a window whose reset time has passed shows 0%.
+- Usage limits in `toa ls` come from the snapshot Claude Code caches in `.claude.json` for the signed-in account; toa makes no network requests for them. Each account keeps its last snapshot, so an account you have not used lately shows older numbers (the card says when they were updated), and a window whose reset time has passed shows 0%.
+- Claude Code renews only the token of the active account. So that saved accounts stay signed in, toa renews their tokens itself: when you run `toa`, `toa ls` or `toa use`, every saved account other than the active one whose access token expires within the hour is renewed with the same OAuth request Claude Code makes (`platform.claude.com/v1/oauth/token`), and `toa refresh` renews them all on demand. The active account is never renewed by toa, because rotating its token would sign out the running Claude Code. A token the server refuses is marked, its card asks for `toa login <email>`, and listings stop retrying it. A lock file per profile keeps two toa processes from renewing the same token. Set `TOA_NO_REFRESH=1` to turn renewal off.
+- `toa statusline on` sets `statusLine` in Claude Code's `settings.json` (in `~/.claude`, or in `CLAUDE_CONFIG_DIR`) to the installed toa and keeps every other setting. It never replaces a status line set up by another tool, and `toa statusline off` removes only its own. Claude Code then runs `toa statusline` while you work and passes the live 5-hour and weekly usage on standard input; the command only reads files, so it stays fast. The line also warns when the login expires within 7 days, when the account is not saved, and when saved logins need signing in again.
+- `toa update` reads `/download/latest.json` from the website (`TOA_UPDATE_URL` overrides the address), downloads the build for this operating system and CPU, checks its size and SHA-256 against that manifest and installs it like `toa install`. `toa` and `toa ls` check for a new release at most once a day, waiting at most 2 seconds, and print one line when there is one; set `TOA_NO_UPDATE_CHECK=1` to turn this off. Development builds are never told to update.
 - You do not need `toa logout` before `toa login`. Logging out may revoke the account's tokens, so `toa logout` also deletes its profile; use it only to remove an account from the machine for good.
 
 ## Development
@@ -124,8 +131,9 @@ internal/
   cli/                Command line: argument parsing, help, tables, menu, commands and
                       the English/Vietnamese message catalogs (messages_en.go, messages_vi.go)
   profile/            Profile store in ~/.toa (save, load, resolve, back up)
-  claude/             Claude Code login files and 'claude auth ...' calls
+  claude/             Claude Code login files, settings.json, token renewal and 'claude auth ...' calls
   install/            Per-user install: copy the executable, edit the user PATH
+  update/             Release manifest, verified download and version comparison for 'toa update'
   i18n/               Supported languages and system language detection
   config/             Settings file (~/.toa/config.json)
   atomicfile/         Crash-safe file writes (temporary file plus rename)
@@ -182,7 +190,7 @@ Every `//nolint` directive must name the linter and give a reason (enforced by n
 
 ### Releasing
 
-The version comes from the latest git tag: run `git tag v1.5.0`, then `.\scripts\release.ps1`, and `toa -v` prints `v1.5.0`.
+The version comes from the latest git tag: run `git tag v1.5.0`, then `.\scripts\release.ps1`, and `toa -v` prints `v1.5.0`. Installed copies learn about a release from `/download/latest.json`, which `npm run deploy` publishes with the binaries.
 
 ## Limitations
 
@@ -190,6 +198,7 @@ The version comes from the latest git tag: run `git tag v1.5.0`, then `.\scripts
 - On macOS, a `CLAUDE_CONFIG_DIR` path with accented letters may name a different Keychain item than Claude Code expects (Claude Code normalizes the path to Unicode NFC first; toa does not).
 - The executables are not code-signed, so Windows SmartScreen warns on first run (see [Installation](#windows)).
 - Saved tokens are plain files with the same protection as the original `.credentials.json` (on macOS, they are not kept in the Keychain).
+- Renewing rotates the refresh token, so if the same account is also signed in with the same saved token on another computer, that copy stops working. The renewal endpoint is not a documented API and may change; renewal then fails quietly and accounts behave as before.
 - A running Claude Code session keeps the previous token in memory and may write it back when it refreshes, so start a new session after switching.
 
 ## License

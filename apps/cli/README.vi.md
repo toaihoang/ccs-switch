@@ -67,17 +67,21 @@ Làm cho từng tài khoản.
 | `toa` | Mở menu (cũng là lối tắt **Toa** trong Start menu): gõ số để chuyển, `A` để thêm tài khoản, nhấn Enter để đóng |
 | `toa alice@example.com` hoặc `toa alice` | Chuyển ngay (chỉ cần phần đầu tên nếu không trùng) |
 | `toa ls` | Hiện từng tài khoản đã lưu dạng thẻ: gói, tổ chức, mức dùng phiên 5 giờ và tuần, hạn đăng nhập (`●` là tài khoản đang dùng) |
+| `toa refresh [tên]` | Gia hạn ngay đăng nhập đã lưu (toa cũng tự gia hạn các đăng nhập sắp hết hạn) |
 | `toa current` | Hiện tài khoản đang dùng |
 | `toa rm alice` | Xóa tài khoản đã lưu |
 | `toa login [email]` | Đăng nhập tài khoản mới qua `claude auth login` và tự lưu |
 | `toa logout` | Đăng xuất tài khoản đang dùng (`claude auth logout`) và xóa profile của nó |
 | `toa install` | Cài hoặc cập nhật toa (giống nhấp đúp `toa.exe`) |
+| `toa update` | Tải bản mới nhất từ trang web, kiểm tra mã SHA-256 rồi cài |
+| `toa statusline on\|off` | Hiện tài khoản đang dùng và mức dùng 5 giờ, tuần trên thanh trạng thái của Claude Code |
+| `toa doctor` | Kiểm tra toa cũ hoặc trùng trong PATH, tài khoản cần đăng nhập lại và các lỗi cài đặt khác |
 | `toa uninstall` | Gỡ toa; các tài khoản đã lưu vẫn được giữ |
 | `toa lang [en\|vi\|auto]` | Xem hoặc đổi ngôn ngữ hiển thị |
 | `toa --help`, `toa help <lệnh>`, `toa <lệnh> -h` | Xem hướng dẫn chung hoặc của từng lệnh |
 | `toa -v`, `toa version` | Xem phiên bản |
 
-Bí danh: `list` = `ls`, `whoami` = `current`, `save` = `add`, `remove` = `rm`, `language` = `lang`.
+Bí danh: `list` = `ls`, `whoami` = `current`, `save` = `add`, `remove` = `rm`, `language` = `lang`, `renew` = `refresh`, `upgrade` = `update`.
 
 Sau khi chuyển tài khoản: mở session Claude Code mới, hoặc chạy **Developer: Reload Window** trong VS Code.
 
@@ -102,7 +106,10 @@ Chạy `toa lang` để xem ngôn ngữ đang dùng và nguồn của nó, `toa 
 - `toa <tên>` trước tiên lưu token đang dùng về profile của nó (Claude Code tự làm mới token, nên bản lưu phải luôn được cập nhật), rồi ghi profile được chọn vào. Chỉ khóa `oauthAccount` của `.claude.json` bị thay, mọi khóa khác giữ nguyên. Mọi file được ghi an toàn (ghi file tạm rồi đổi tên).
 - Lần đầu sử dụng, đăng nhập gốc được sao lưu vào `~/.toa/backup/`.
 - `toa login` và `toa logout` gọi `claude auth login` và `claude auth logout` của Claude Code CLI (cần có lệnh `claude` trong `PATH`). Kiểm tra đúng tài khoản trên trình duyệt trước khi bấm **Authorize**; nếu claude.ai đang đăng nhập tài khoản khác, hãy mở link trong cửa sổ ẩn danh.
-- Mức dùng trong `toa ls` lấy từ số liệu Claude Code lưu sẵn trong `.claude.json` cho tài khoản đang đăng nhập; toa không gửi yêu cầu mạng nào. Mỗi tài khoản giữ số liệu lần cuối, nên tài khoản lâu không dùng sẽ hiện số cũ (thẻ ghi rõ thời điểm cập nhật), và khung đã qua giờ đặt lại hiện 0%.
+- Mức dùng trong `toa ls` lấy từ số liệu Claude Code lưu sẵn trong `.claude.json` cho tài khoản đang đăng nhập; toa không gửi yêu cầu mạng nào để lấy số liệu này. Mỗi tài khoản giữ số liệu lần cuối, nên tài khoản lâu không dùng sẽ hiện số cũ (thẻ ghi rõ thời điểm cập nhật), và khung đã qua giờ đặt lại hiện 0%.
+- Claude Code chỉ gia hạn token của tài khoản đang dùng. Để các tài khoản đã lưu không bị đăng xuất, toa tự gia hạn token của chúng: khi bạn chạy `toa`, `toa ls` hoặc `toa use`, mọi tài khoản đã lưu (trừ tài khoản đang dùng) có access token sắp hết hạn trong vòng một giờ sẽ được gia hạn bằng đúng yêu cầu OAuth mà Claude Code dùng (`platform.claude.com/v1/oauth/token`); `toa refresh` gia hạn tất cả ngay khi cần. toa không bao giờ gia hạn tài khoản đang dùng, vì đổi token của nó sẽ làm Claude Code đang chạy bị đăng xuất. Token bị server từ chối sẽ được đánh dấu, thẻ của nó nhắc chạy `toa login <email>`, và các lần liệt kê sau không thử lại nữa. Mỗi profile có một file khóa để hai tiến trình toa không gia hạn cùng một token. Đặt `TOA_NO_REFRESH=1` để tắt gia hạn.
+- `toa statusline on` đặt `statusLine` trong `settings.json` của Claude Code (trong `~/.claude`, hoặc trong `CLAUDE_CONFIG_DIR`) trỏ tới bản toa đã cài, giữ nguyên mọi thiết lập khác. Lệnh này không bao giờ thay thanh trạng thái do công cụ khác cài, và `toa statusline off` chỉ gỡ của chính nó. Sau đó Claude Code chạy `toa statusline` trong lúc bạn làm việc và truyền mức dùng 5 giờ và tuần theo thời gian thực qua đầu vào chuẩn; lệnh chỉ đọc file nên chạy rất nhanh. Dòng trạng thái cũng cảnh báo khi đăng nhập còn dưới 7 ngày, khi tài khoản chưa được lưu, và khi có tài khoản đã lưu cần đăng nhập lại.
+- `toa update` đọc `/download/latest.json` trên trang web (`TOA_UPDATE_URL` để đổi địa chỉ), tải bản dành cho hệ điều hành và CPU này, đối chiếu kích thước và SHA-256 với file đó rồi cài như `toa install`. `toa` và `toa ls` kiểm tra bản mới tối đa một lần mỗi ngày, chờ tối đa 2 giây, và in một dòng khi có bản mới; đặt `TOA_NO_UPDATE_CHECK=1` để tắt. Bản dev không bao giờ bị nhắc cập nhật.
 - Không cần `toa logout` trước `toa login`. Đăng xuất có thể thu hồi token của tài khoản, nên `toa logout` xóa luôn profile của nó; chỉ dùng khi muốn bỏ hẳn tài khoản khỏi máy.
 
 ## Giới hạn
@@ -111,6 +118,7 @@ Chạy `toa lang` để xem ngôn ngữ đang dùng và nguồn của nó, `toa 
 - Trên macOS, nếu đường dẫn `CLAUDE_CONFIG_DIR` có chữ có dấu, toa có thể tìm sai mục Keychain (Claude Code chuẩn hóa đường dẫn về Unicode NFC trước, toa thì không).
 - Token đã lưu là file thường, được bảo vệ giống file `.credentials.json` gốc (trên macOS, bản lưu không nằm trong Keychain).
 - File chạy chưa được ký số, nên Windows SmartScreen sẽ cảnh báo ở lần chạy đầu (xem [Cài đặt](#windows)).
+- Gia hạn sẽ đổi refresh token, nên nếu cùng tài khoản đó đang đăng nhập bằng cùng token đã lưu trên máy khác thì bản ở máy kia sẽ hết dùng được. Endpoint gia hạn không phải API có tài liệu và có thể thay đổi; khi đó việc gia hạn sẽ thất bại trong im lặng và tài khoản hoạt động như trước.
 - Session Claude Code đang chạy vẫn giữ token cũ trong bộ nhớ và có thể ghi lại khi làm mới, vì vậy hãy mở session mới sau khi chuyển tài khoản.
 
 ## Phát triển

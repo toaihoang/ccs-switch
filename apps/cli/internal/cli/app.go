@@ -17,6 +17,7 @@ import (
 	"toa/internal/i18n"
 	"toa/internal/install"
 	"toa/internal/profile"
+	"toa/internal/update"
 )
 
 // byteOrderMark is dropped from input because PowerShell adds one when piping.
@@ -48,6 +49,21 @@ type App struct {
 	hasClaudeCLI func() bool
 	getenv       func(string) string
 	detectLang   func() i18n.Lang
+	// refreshToken renews saved tokens over the network; nil turns renewal off.
+	refreshToken func(ctx context.Context, creds []byte) ([]byte, error)
+
+	// statusInput returns what Claude Code pipes to 'toa statusline'.
+	statusInput func() []byte
+
+	// Updates: a nil hook means no network; updateHints enables the daily check.
+	latestRelease  func(context.Context) (update.Release, error)
+	installRelease func(context.Context, update.Release) (install.Result, error)
+	updateHints    bool
+
+	// Doctor: where toa is installed, which copies are on PATH, and their versions.
+	installedExe func() string
+	toaOnPath    func() []string
+	exeVersion   func(ctx context.Context, exe string) string
 }
 
 // Main runs toa and returns the process exit code.
@@ -60,7 +76,8 @@ func Main(args []string, version string) int {
 	// A console that toa owns alone (File Explorer, the Start menu shortcut or
 	// "Uninstall" in Settings) closes as soon as toa exits, so pause first to
 	// let the user read the output.
-	ownConsole := startedByDoubleClick()
+	// Claude Code runs the status line in a console of its own; never pause it.
+	ownConsole := startedByDoubleClick() && (len(args) == 0 || args[0] != statusLineArg)
 	doubleClicked := len(args) == 0 && ownConsole
 	if ownConsole && app != nil {
 		defer app.waitForEnter()
@@ -111,6 +128,16 @@ func newDefaultApp(version string) (*App, error) {
 		getenv:       os.Getenv,
 		detectLang:   i18n.Detect,
 	}
+	a.refreshToken = defaultRefresher(a.getenv)
+	a.statusInput = readPipedStdin
+	a.latestRelease, a.installRelease = defaultUpdater(a.getenv)
+	a.updateHints = a.getenv(noUpdateCheckEnv) == ""
+	a.installedExe = func() string {
+		exe, _ := install.Exe()
+		return exe
+	}
+	a.toaOnPath = findToaOnPath
+	a.exeVersion = versionOf
 
 	// A broken config file must not lock the user out; it only loses the
 	// saved language until 'toa lang' rewrites it.
@@ -193,7 +220,15 @@ func (a *App) runCommand(ctx context.Context, c *command, arg string) error {
 	case "use":
 		return a.cmdUse(ctx, arg)
 	case "ls":
-		return a.cmdList()
+		return a.cmdList(ctx)
+	case "refresh":
+		return a.cmdRefresh(ctx, arg)
+	case "statusline":
+		return a.cmdStatusLine(arg)
+	case "doctor":
+		return a.cmdDoctor(ctx)
+	case "update":
+		return a.cmdUpdate(ctx)
 	case "current":
 		return a.cmdCurrent()
 	case "add":

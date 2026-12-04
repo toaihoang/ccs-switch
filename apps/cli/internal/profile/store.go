@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 
 	"toa/internal/atomicfile"
 	"toa/internal/claude"
@@ -20,6 +21,8 @@ const (
 	credentialsFile = "credentials.json"
 	accountFile     = "account.json"
 	usageFile       = "usage.json"
+	revokedFile     = "revoked"
+	lockFile        = ".lock"
 	dirPerm         = 0o700
 	filePerm        = 0o600
 )
@@ -60,7 +63,16 @@ type Profile struct {
 	Account claude.Account
 	Token   claude.Token
 	Usage   claude.Usage
+	// Revoked is set when the server last refused the saved refresh token.
+	Revoked bool
 }
+
+// ErrLocked means another toa process is updating the profile right now.
+var ErrLocked = errors.New("profile is being updated by another toa process")
+
+// staleLock is how old a lock file must be before it is taken over, so a
+// crashed toa cannot block a profile for good.
+const staleLock = time.Minute
 
 // Store reads and writes profiles; create it with [NewStore] or [DefaultStore].
 type Store struct {
@@ -136,6 +148,7 @@ func (s *Store) List() ([]Profile, error) {
 			Account: sess.AccountInfo(),
 			Token:   sess.TokenInfo(),
 			Usage:   sess.UsageInfo(),
+			Revoked: s.IsRevoked(e.Name()),
 		})
 	}
 
@@ -184,11 +197,81 @@ func (s *Store) Save(name string, sess claude.Session) error {
 	if err := atomicfile.Write(filepath.Join(dir, accountFile), sess.Account, filePerm); err != nil {
 		return err
 	}
+	if err := s.clearRevoked(name); err != nil {
+		return err
+	}
 	// Without a new snapshot the last known one is kept.
 	if len(sess.Usage) == 0 {
 		return nil
 	}
 	return atomicfile.Write(filepath.Join(dir, usageFile), sess.Usage, filePerm)
+}
+
+// SaveCredentials replaces only the token of an existing profile.
+func (s *Store) SaveCredentials(name string, creds []byte) error {
+	if err := ValidateName(name); err != nil {
+		return err
+	}
+	path := filepath.Join(s.profileDir(name), credentialsFile)
+	if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
+		return &NotFoundError{Name: name}
+	}
+	if err := atomicfile.Write(path, creds, filePerm); err != nil {
+		return err
+	}
+	return s.clearRevoked(name)
+}
+
+// MarkRevoked records that the server refused the profile's refresh token, so
+// it is shown as needing a new sign-in and not retried on every listing.
+func (s *Store) MarkRevoked(name string) error {
+	if err := ValidateName(name); err != nil {
+		return err
+	}
+	stamp := time.Now().UTC().Format(time.RFC3339) + "\n"
+	return atomicfile.Write(filepath.Join(s.profileDir(name), revokedFile), []byte(stamp), filePerm)
+}
+
+// IsRevoked reports whether [Store.MarkRevoked] was called since the profile's
+// token was last saved.
+func (s *Store) IsRevoked(name string) bool {
+	_, err := os.Stat(filepath.Join(s.profileDir(name), revokedFile))
+	return err == nil
+}
+
+func (s *Store) clearRevoked(name string) error {
+	err := os.Remove(filepath.Join(s.profileDir(name), revokedFile))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	return err
+}
+
+// Lock keeps other toa processes from refreshing the profile at the same
+// time: refresh tokens rotate, so a second refresh with the same token would
+// fail. It returns [ErrLocked] when another process holds the lock.
+func (s *Store) Lock(name string) (unlock func(), err error) {
+	if err := ValidateName(name); err != nil {
+		return nil, err
+	}
+	path := filepath.Join(s.profileDir(name), lockFile)
+
+	for range 2 {
+		f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, filePerm)
+		if err == nil {
+			_ = f.Close()
+			return func() { _ = os.Remove(path) }, nil
+		}
+		if !errors.Is(err, fs.ErrExist) {
+			return nil, err
+		}
+		info, statErr := os.Stat(path)
+		if statErr != nil || time.Since(info.ModTime()) < staleLock {
+			return nil, ErrLocked
+		}
+		_ = os.Remove(path) // Left behind by a toa that crashed; take it over.
+	}
+	return nil, ErrLocked
 }
 
 // Remove deletes profile name.

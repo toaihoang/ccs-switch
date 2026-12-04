@@ -16,6 +16,7 @@ func tempPaths(t *testing.T) Paths {
 	return Paths{
 		Credentials: filepath.Join(dir, ".credentials.json"),
 		Config:      filepath.Join(dir, ".claude.json"),
+		Settings:    filepath.Join(dir, "settings", "settings.json"),
 	}
 }
 

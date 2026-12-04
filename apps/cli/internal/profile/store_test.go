@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"toa/internal/claude"
 )
@@ -160,5 +161,75 @@ func TestValidateName(t *testing.T) {
 				t.Errorf("ValidateName(%q) error = %v, wantErr %v", tt.name, err, tt.wantErr)
 			}
 		})
+	}
+}
+
+func TestLockKeepsOutASecondProcess(t *testing.T) {
+	s := newTestStore(t, "alice")
+
+	unlock, err := s.Lock("alice")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Lock("alice"); !errors.Is(err, ErrLocked) {
+		t.Errorf("second Lock: err = %v, want ErrLocked", err)
+	}
+	unlock()
+
+	unlock, err = s.Lock("alice")
+	if err != nil {
+		t.Fatalf("Lock after unlock: %v", err)
+	}
+	unlock()
+}
+
+func TestLockTakesOverAStaleLock(t *testing.T) {
+	s := newTestStore(t, "alice")
+	path := filepath.Join(s.profileDir("alice"), lockFile)
+	if err := os.WriteFile(path, nil, filePerm); err != nil {
+		t.Fatal(err)
+	}
+	old := time.Now().Add(-2 * staleLock)
+	if err := os.Chtimes(path, old, old); err != nil {
+		t.Fatal(err)
+	}
+
+	unlock, err := s.Lock("alice")
+	if err != nil {
+		t.Fatalf("Lock over a stale lock: %v", err)
+	}
+	unlock()
+}
+
+func TestRevokedMarkClearedBySavingNewCredentials(t *testing.T) {
+	s := newTestStore(t, "alice")
+	if err := s.MarkRevoked("alice"); err != nil {
+		t.Fatal(err)
+	}
+	list, _ := s.List()
+	if len(list) != 1 || !list[0].Revoked {
+		t.Fatalf("List = %+v, want alice marked revoked", list)
+	}
+
+	if err := s.SaveCredentials("alice", []byte(`{"claudeAiOauth":{"refreshToken":"new"}}`)); err != nil {
+		t.Fatal(err)
+	}
+	if s.IsRevoked("alice") {
+		t.Error("mark kept after new credentials were saved")
+	}
+	sess, err := s.Load("alice")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(sess.Credentials, []byte(`"new"`)) || len(sess.Account) == 0 {
+		t.Errorf("SaveCredentials changed more than the token: %+v", sess)
+	}
+}
+
+func TestSaveCredentialsNeedsAnExistingProfile(t *testing.T) {
+	s := newTestStore(t)
+	var notFound *NotFoundError
+	if err := s.SaveCredentials("ghost", []byte(`{}`)); !errors.As(err, &notFound) {
+		t.Errorf("err = %v, want NotFoundError", err)
 	}
 }

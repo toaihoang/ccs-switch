@@ -31,6 +31,7 @@ func (a Account) Personal() bool {
 type Token struct {
 	Subscription   string
 	RateLimitTier  string
+	AccessExpires  time.Time
 	RefreshExpires time.Time
 }
 
@@ -56,6 +57,7 @@ func ParseToken(raw []byte) Token {
 		ClaudeAiOauth struct {
 			SubscriptionType      string  `json:"subscriptionType"`
 			RateLimitTier         string  `json:"rateLimitTier"`
+			ExpiresAt             float64 `json:"expiresAt"`
 			RefreshTokenExpiresAt float64 `json:"refreshTokenExpiresAt"`
 		} `json:"claudeAiOauth"`
 	}
@@ -64,6 +66,9 @@ func ParseToken(raw []byte) Token {
 	t := Token{
 		Subscription:  c.ClaudeAiOauth.SubscriptionType,
 		RateLimitTier: c.ClaudeAiOauth.RateLimitTier,
+	}
+	if ms := int64(c.ClaudeAiOauth.ExpiresAt); ms > 0 {
+		t.AccessExpires = time.UnixMilli(ms)
 	}
 	if ms := int64(c.ClaudeAiOauth.RefreshTokenExpiresAt); ms > 0 {
 		t.RefreshExpires = time.UnixMilli(ms)

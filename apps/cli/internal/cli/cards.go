@@ -180,10 +180,15 @@ func (a *App) cardBody(p *profile.Profile, now time.Time) []cell {
 		rows = append(rows, join(label(labels[2]), a.text(styleDim, a.t(msgUsageNone))))
 	}
 
-	if expires := p.Token.RefreshExpires; !expires.IsZero() {
+	switch expires := p.Token.RefreshExpires; {
+	case p.Revoked:
+		rows = append(rows, join(label(labels[3]), a.text(styleRed, a.t(msgLoginRevoked, acct.Email))))
+	case !expires.IsZero():
+		// A past date is not final: the server may still accept the token, and
+		// the next renewal or use tells.
 		code := ""
 		if now.After(expires) {
-			code = styleRed
+			code = styleYellow
 		}
 		rows = append(rows, join(label(labels[3]), a.text(code, a.expiryOf(expires, now))))
 	}

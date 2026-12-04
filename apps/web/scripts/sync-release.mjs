@@ -43,6 +43,9 @@ const files = readFileSync(sums, 'utf8')
 
 copyFileSync(sums, join(downloads, 'SHA256SUMS.txt'));
 
+// The same manifest is published for 'toa update' to find new releases.
+const release = JSON.stringify({ version: releaseVersion(), files }, null, 2) + '\n';
+writeFileSync(join(downloads, 'latest.json'), release);
 mkdirSync(dirname(dataFile), { recursive: true });
-writeFileSync(dataFile, JSON.stringify({ version: releaseVersion(), files }, null, 2) + '\n');
+writeFileSync(dataFile, release);
 console.log(`Synced ${files.length} downloads for toa ${releaseVersion()}`);

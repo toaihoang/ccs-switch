@@ -39,6 +39,7 @@ const (
 	msgArgCommand
 	msgArgArgument
 	msgArgLanguage
+	msgArgOnOff
 
 	// Command help.
 	msgUseShort
@@ -47,6 +48,10 @@ const (
 	msgUseExPrefix
 	msgLsShort
 	msgLsLong
+	msgRefreshShort
+	msgRefreshLong
+	msgRefreshExAll
+	msgRefreshExOne
 	msgCurrentShort
 	msgCurrentLong
 	msgAddShort
@@ -73,6 +78,15 @@ const (
 	msgHelpLong
 	msgVersionShort
 	msgVersionLong
+	msgUpdateShort
+	msgUpdateLong
+	msgStatusLineShort
+	msgStatusLineLong
+	msgStatusLineExOn
+	msgStatusLineExOff
+	msgStatusLineExShow
+	msgDoctorShort
+	msgDoctorLong
 
 	// Command output.
 	msgAlreadyUsing
@@ -110,6 +124,56 @@ const (
 	msgToday
 	msgInOneDay
 	msgInDays
+	msgLoginRevoked
+	msgRefreshDone
+	msgRefreshDoneNoDate
+	msgRefreshActive
+	msgRefreshBusy
+	msgRefreshRevoked
+	msgRefreshFailed
+	msgUseRevoked
+	msgStatusNotLoggedIn
+	msgStatusNotSaved
+	msgStatusNeedSignIn
+	msgStatusLineOn
+	msgStatusLineOff
+	msgStatusLineAlreadyOff
+	msgStatusLineNotOurs
+	msgStatusLinePrompt
+	msgUpdateChecking
+	msgUpdateDevBuild
+	msgUpToDate
+	msgUpdating
+	msgUpdated
+	msgUpdateAvailable
+	msgDoctorTitle
+	msgDoctorAllGood
+	msgDoctorVersion
+	msgDoctorNotInstalled
+	msgDoctorHintInstall
+	msgDoctorInstalledDiffers
+	msgDoctorHintUseInstalled
+	msgDoctorManyOnPath
+	msgDoctorHintPath
+	msgDoctorDevBuild
+	msgDoctorUpdateUnknown
+	msgDoctorUpdateAvailable
+	msgDoctorUpToDate
+	msgDoctorNoClaude
+	msgDoctorClaudeFound
+	msgDoctorConfigDir
+	msgDoctorClaudeRunning
+	msgDoctorNotLoggedIn
+	msgDoctorLoggedIn
+	msgDoctorLiveNotSaved
+	msgDoctorRevoked
+	msgDoctorExpiring
+	msgDoctorRenewalOff
+	msgDoctorProfilesOK
+	msgDoctorStatusLineOff
+	msgDoctorStatusLineOther
+	msgDoctorStatusLineBroken
+	msgDoctorStatusLineOn
 
 	// Installation.
 	msgWelcome
@@ -166,6 +230,12 @@ const (
 	msgErrInstallFailed
 	msgErrUninstallFailed
 	msgErrInvalidLang
+	msgErrRefreshOff
+	msgErrRefreshSome
+	msgErrStatusLineTaken
+	msgErrUpdateCheck
+	msgErrUpdateFailed
+	msgErrDoctorProblems
 
 	msgCount // Must stay last; the catalog test uses it.
 )

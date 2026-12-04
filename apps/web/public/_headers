@@ -14,6 +14,11 @@
   ! Content-Disposition
   Content-Type: text/plain; charset=utf-8
 
+# Read by 'toa update'; it is cached briefly so a release reaches users within minutes.
+/download/latest.json
+  ! Content-Disposition
+  Content-Type: application/json; charset=utf-8
+
 /install.ps1
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=300
