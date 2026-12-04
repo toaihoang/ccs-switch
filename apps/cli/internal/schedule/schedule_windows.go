@@ -17,18 +17,18 @@ import (
 )
 
 const (
-	// taskFolder groups the task of toa in Task Scheduler, the way vendors
-	// keep theirs under their own name.
-	taskFolder = `\Toa`
-	taskName   = taskFolder + `\Renew Saved Logins`
-	// rootTaskName is used where a policy does not let the user create task
-	// folders. Task Scheduler ignores case, so it also matches the task toa
-	// v1.13.0 created, "toa - renew saved logins", which is thus replaced.
-	rootTaskName = `\Toa - Renew Saved Logins`
+	// taskName is in the root folder, where any user may create tasks. Task
+	// Scheduler ignores case, so it also matches the task of toa v1.13.0,
+	// "toa - renew saved logins", which is thus replaced.
+	taskName = `\Toa - Renew Saved Logins`
+
+	// toa v1.13.1 kept its task in a folder of its own.
+	oldTaskFolder = `\Toa`
+	oldTaskName   = oldTaskFolder + `\Renew Saved Logins`
 )
 
 // taskNames are every name toa has given its task.
-var taskNames = []string{taskName, rootTaskName}
+var taskNames = []string{taskName, oldTaskName}
 
 func enable(exe string) error {
 	u, err := user.Current()
@@ -40,15 +40,10 @@ func enable(exe string) error {
 	}
 
 	// The logon trigger is a bonus; some policies refuse it to non-admins.
-	for _, name := range []string{taskName, rootTaskName} {
-		if err = createTask(name, taskXML(exe, u, true)); err == nil {
-			return nil
-		}
-		if err = createTask(name, taskXML(exe, u, false)); err == nil {
-			return nil
-		}
+	if err := createTask(taskName, taskXML(exe, u, true)); err == nil {
+		return nil
 	}
-	return err
+	return createTask(taskName, taskXML(exe, u, false))
 }
 
 func disable() error {
@@ -65,21 +60,24 @@ func enabled() (bool, error) {
 	return false, nil
 }
 
-// removeTasks deletes the task under any name toa has used, then the folder
-// if nothing else is in it.
+// removeTasks deletes the task under any name toa has used, and the folder of
+// v1.13.1 along with its task.
 func removeTasks() error {
 	for _, name := range taskNames {
 		ok, err := taskExists(name)
 		if err != nil {
 			return err
 		}
-		if ok {
-			if err := schtasks("/Delete", "/TN", name, "/F"); err != nil {
-				return err
-			}
+		if !ok {
+			continue
+		}
+		if err := schtasks("/Delete", "/TN", name, "/F"); err != nil {
+			return err
+		}
+		if name == oldTaskName {
+			removeOldFolder()
 		}
 	}
-	removeEmptyFolder()
 	return nil
 }
 
@@ -94,12 +92,12 @@ func taskExists(name string) (bool, error) {
 	return true, nil
 }
 
-// removeEmptyFolder deletes the Toa folder, which schtasks cannot do; the
-// Task Scheduler service refuses while the folder still holds a task, so
-// nothing but an empty folder is ever removed. Best effort.
-func removeEmptyFolder() {
+// removeOldFolder deletes the Toa folder, which schtasks cannot do; the Task
+// Scheduler service refuses while the folder still holds a task, so nothing
+// but an empty folder is ever removed. Best effort.
+func removeOldFolder() {
 	script := `try { $s = New-Object -ComObject Schedule.Service; $s.Connect(); ` +
-		`$s.GetFolder('\').DeleteFolder('` + strings.TrimPrefix(taskFolder, `\`) + `', 0) } catch {}`
+		`$s.GetFolder('\').DeleteFolder('` + strings.TrimPrefix(oldTaskFolder, `\`) + `', 0) } catch {}`
 	_ = exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script).Run() //nolint:gosec // G204: fixed script.
 }
 
