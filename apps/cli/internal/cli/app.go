@@ -281,7 +281,7 @@ func (a *App) runCommand(ctx context.Context, c *command, args []string) error {
 
 	switch c.Name {
 	case "run":
-		return a.cmdRun(args)
+		return a.cmdRun(ctx, args)
 	case "label":
 		return a.cmdLabel(arg, arg2, len(args) > 1)
 	case "rename":

@@ -52,7 +52,8 @@ func TestRefreshReplacesOnlyTokenFields(t *testing.T) {
 	req := fakeTokenServer(t, http.StatusOK, `{"access_token":"new-access","refresh_token":"new-refresh",`+
 		`"expires_in":28800,"refresh_token_expires_in":2592000,"scope":"user:inference user:profile"}`)
 
-	before := time.Now()
+	// Expiry times are stored in whole milliseconds, so compare from a whole millisecond.
+	before := time.Now().Truncate(time.Millisecond)
 	creds, err := Refresh(t.Context(), http.DefaultClient, []byte(savedCreds))
 	if err != nil {
 		t.Fatal(err)

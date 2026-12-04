@@ -40,19 +40,8 @@ func (a *App) cmdUse(ctx context.Context, input string) error {
 		return nil
 	}
 
-	// Hand Claude Code a fresh token rather than one that sat unused.
-	revoked := false
-	switch r := a.refreshProfile(ctx, name, false); r.outcome {
-	case refreshDone:
-		if target, err = a.store.Load(name); err != nil {
-			return err
-		}
-	case refreshRevoked:
-		revoked = true
-	default:
-	}
-
-	if err := claude.WriteSession(a.paths, target); err != nil {
+	target, revoked, err := a.handOver(ctx, name)
+	if err != nil {
 		return err
 	}
 
@@ -62,6 +51,27 @@ func (a *App) cmdUse(ctx context.Context, input string) error {
 	}
 	a.printReloadHint(ctx)
 	return nil
+}
+
+// handOver gives Claude Code the login of profile name, renewed first if it
+// is about to expire, so Claude Code gets a fresh token rather than one that
+// sat unused. It holds the profile's lock throughout: a renewal by another toa
+// rotates the token, and the one read before it would no longer work.
+func (a *App) handOver(ctx context.Context, name string) (target claude.Session, revoked bool, err error) {
+	unlock, err := a.waitLock(ctx, name)
+	if err != nil {
+		return claude.Session{}, false, err
+	}
+	defer unlock()
+
+	revoked = a.renewLocked(ctx, name, false).outcome == refreshRevoked
+	if target, err = a.store.Load(name); err != nil {
+		return claude.Session{}, false, err
+	}
+	if err := claude.WriteSession(a.paths, target); err != nil {
+		return claude.Session{}, false, err
+	}
+	return target, revoked, nil
 }
 
 // syncLiveBack saves the live tokens first: Claude Code rotates refresh tokens, so the saved copy goes stale.

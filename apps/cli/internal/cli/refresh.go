@@ -124,29 +124,75 @@ func (a *App) refreshProfiles(ctx context.Context, only string, force bool) ([]r
 	return results, nil
 }
 
-// refreshProfile renews one profile that is not the active account.
+// refreshProfile renews one profile that is not the active account, unless
+// another toa holds its lock.
 func (a *App) refreshProfile(ctx context.Context, name string, force bool) refreshResult {
+	if a.refreshToken == nil {
+		return refreshResult{name: name}
+	}
+	unlock, err := a.store.Lock(name)
+	if errors.Is(err, profile.ErrLocked) {
+		return refreshResult{name: name, outcome: refreshBusy}
+	}
+	if err != nil {
+		return refreshResult{name: name, outcome: refreshFailed, err: err}
+	}
+	defer unlock()
+	return a.renewLocked(ctx, name, force)
+}
+
+// lockWait is how long 'toa use' and 'toa run' wait for a renewal of the
+// account by another toa: the server call takes at most about 20 seconds.
+const lockWait = 30 * time.Second
+
+// waitLock takes the profile's lock, waiting while another toa renews it.
+// What is read under the lock is current: a token read before could have
+// been rotated by that renewal, and handing it to Claude Code would sign
+// Claude Code out.
+func (a *App) waitLock(ctx context.Context, name string) (func(), error) {
+	ctx, cancel := context.WithTimeout(ctx, lockWait)
+	defer cancel()
+	for {
+		unlock, err := a.store.Lock(name)
+		if !errors.Is(err, profile.ErrLocked) {
+			return unlock, err
+		}
+		select {
+		case <-ctx.Done():
+			return nil, err
+		case <-time.After(lockRetry):
+		}
+	}
+}
+
+// lockRetry is how often waitLock tries again; tests shorten it.
+var lockRetry = 200 * time.Millisecond
+
+// renewLocked renews a profile whose lock the caller holds.
+func (a *App) renewLocked(ctx context.Context, name string, force bool) refreshResult {
 	r := refreshResult{name: name}
 	if a.refreshToken == nil {
 		return r
 	}
-
-	unlock, err := a.store.Lock(name)
-	if errors.Is(err, profile.ErrLocked) {
-		r.outcome = refreshBusy
-		return r
-	}
-	if err != nil {
-		r.outcome, r.err = refreshFailed, err
-		return r
-	}
-	defer unlock()
 
 	// Read again under the lock: another toa may have just renewed it.
 	sess, err := a.store.Load(name)
 	if err != nil {
 		r.outcome, r.err = refreshFailed, err
 		return r
+	}
+	// The account may have become the active one, or been opened with
+	// 'toa run', since the profiles were listed; its token then belongs to
+	// that Claude Code.
+	if uuid := sess.AccountInfo().UUID; uuid != "" {
+		switch {
+		case uuid == a.activeUUID():
+			r.outcome = refreshActive
+			return r
+		case a.running(uuid):
+			r.outcome = refreshRunning
+			return r
+		}
 	}
 	if !force && !needsRefresh(sess.TokenInfo(), time.Now()) {
 		return r

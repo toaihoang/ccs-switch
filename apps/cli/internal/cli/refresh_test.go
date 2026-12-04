@@ -178,3 +178,54 @@ func TestRefreshCanBeTurnedOff(t *testing.T) {
 		t.Errorf("toa refresh with renewal off: err = %v, want a hint about %s", err, noRefreshEnv)
 	}
 }
+
+// A renewal by another toa may hold alice's lock while she is switched to:
+// 'toa use' waits for it and hands Claude Code the token it saved, not the one
+// read before, which that renewal has rotated.
+func TestUseWaitsForARenewalByAnotherToa(t *testing.T) {
+	a, _ := newTestApp(t, "")
+	twoAccounts(t, a)
+	f := useFakeRefresher(a)
+	saved := lockRetry
+	lockRetry = 5 * time.Millisecond
+	t.Cleanup(func() { lockRetry = saved })
+
+	unlock, err := a.store.Lock("alice@example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	renewed := fmt.Appendf(nil, `{"claudeAiOauth":{"refreshToken":"refA-other","expiresAt":%d}}`,
+		time.Now().Add(8*time.Hour).UnixMilli())
+	go func() {
+		time.Sleep(50 * time.Millisecond)
+		_ = a.store.SaveCredentials("alice@example.com", renewed)
+		unlock()
+	}()
+
+	mustRun(t, a, "use", "alice")
+	live, err := claude.ReadSession(a.paths)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(live.Credentials, []byte(`"refA-other"`)) {
+		t.Errorf("Claude Code got %s, want the token the other toa saved", live.Credentials)
+	}
+	if f.count("refA") != 0 {
+		t.Error("the rotated token was renewed again")
+	}
+}
+
+// The active account is checked again under the lock: it may have become
+// active since the profiles were listed.
+func TestRenewalSkipsTheActiveAccountUnderTheLock(t *testing.T) {
+	a, _ := newTestApp(t, "")
+	twoAccounts(t, a) // bob is active.
+	f := useFakeRefresher(a)
+
+	if r := a.refreshProfile(t.Context(), "bob@example.com", true); r.outcome != refreshActive {
+		t.Errorf("outcome = %v, want refreshActive", r.outcome)
+	}
+	if f.count("refB") != 0 {
+		t.Error("the active account's token was renewed")
+	}
+}

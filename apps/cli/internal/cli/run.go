@@ -3,6 +3,7 @@ package cli
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -49,7 +50,7 @@ func (e *exitCodeError) Error() string { return "exit status " + strconv.Itoa(e.
 
 // cmdRun starts Claude Code, or the command after "--", as another account
 // than the active one, in a config folder of its own.
-func (a *App) cmdRun(args []string) error {
+func (a *App) cmdRun(ctx context.Context, args []string) error {
 	input, command, err := a.splitRunArgs(args)
 	if err != nil {
 		return err
@@ -91,12 +92,7 @@ func (a *App) cmdRun(args []string) error {
 	}
 	defer unlock()
 
-	// The folder may hold a newer token than the profile from the last run.
-	a.syncRunBack(name, dir)
-	if target, err = a.store.Load(name); err != nil {
-		return err
-	}
-	if err := a.prepareRunDir(dir, target); err != nil {
+	if err := a.fillRunDir(ctx, name, dir); err != nil {
 		return err
 	}
 
@@ -116,6 +112,25 @@ func (a *App) cmdRun(args []string) error {
 		return &exitCodeError{code: code}
 	}
 	return nil
+}
+
+// fillRunDir prepares the run folder under the profile's lock, so a renewal
+// by another toa that began before the folder was marked as in use cannot
+// rotate the token just written there. Renewals after that skip the account.
+func (a *App) fillRunDir(ctx context.Context, name, dir string) error {
+	unlock, err := a.waitLock(ctx, name)
+	if err != nil {
+		return err
+	}
+	defer unlock()
+
+	// The folder may hold a newer token than the profile from the last run.
+	a.syncRunBack(name, dir)
+	target, err := a.store.Load(name)
+	if err != nil {
+		return err
+	}
+	return a.prepareRunDir(dir, target)
 }
 
 // splitRunArgs reads "[name] [-- command ...]".
