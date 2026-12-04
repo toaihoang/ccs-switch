@@ -236,6 +236,8 @@ func (a *App) Run(ctx context.Context, args []string) error {
 		return nil
 	case notify.OpenURLFlag:
 		return a.cmdOpenURL(ctx, rest)
+	case completeArg:
+		return a.cmdComplete(rest)
 	}
 
 	c, ok := findCommand(first)
@@ -295,6 +297,8 @@ func (a *App) runCommand(ctx context.Context, c *command, args []string) error {
 		return a.cmdSchedule(arg)
 	case "tray":
 		return a.cmdTray(arg)
+	case "completion":
+		return a.cmdCompletion(arg)
 	case "update":
 		return a.cmdUpdate(ctx)
 	case "current":

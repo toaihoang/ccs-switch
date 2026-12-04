@@ -55,6 +55,7 @@ var commands = []command{
 		Examples: []example{
 			{"toa ls", msgLsExShort},
 			{"toa ls -l", msgLsExLong},
+			{"toa ls --json", msgLsExJSON},
 		},
 	},
 	{
@@ -242,6 +243,19 @@ var commands = []command{
 		Short:    msgHelpShort,
 		Long:     msgHelpLong,
 		Examples: []example{{"toa help login", msgNone}},
+	},
+	{
+		Name:        "completion",
+		Arg:         msgArgShell,
+		ArgRequired: true,
+		Group:       msgGroupOther,
+		Short:       msgCompletionShort,
+		Long:        msgCompletionLong,
+		Examples: []example{
+			{"toa completion powershell | Out-String | Invoke-Expression", msgCompletionExPowerShell},
+			{`eval "$(toa completion bash)"`, msgCompletionExBash},
+			{"source <(toa completion zsh)", msgCompletionExZsh},
+		},
 	},
 	{
 		Name:     "version",

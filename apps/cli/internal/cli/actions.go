@@ -130,11 +130,13 @@ func (a *App) captureLive() {
 
 // cmdList prints the compact table, or with -l the detailed cards.
 func (a *App) cmdList(ctx context.Context, flag string) error {
-	long := false
+	long, asJSON := false, false
 	switch flag {
 	case "":
 	case "-l", "--long":
 		long = true
+	case jsonFlag:
+		asJSON = true
 	default:
 		return errors.New(a.t(msgErrUnknownFlag, flag))
 	}
@@ -146,6 +148,9 @@ func (a *App) cmdList(ctx context.Context, flag string) error {
 	list, err := a.store.List()
 	if err != nil {
 		return err
+	}
+	if asJSON {
+		return a.printJSON(list) // Nothing else, so scripts can parse all of it.
 	}
 	if len(list) == 0 {
 		a.writeln(a.t(msgNoAccounts))

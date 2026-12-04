@@ -68,6 +68,7 @@ Làm cho từng tài khoản.
 | `toa alice@example.com` hoặc `toa alice` | Chuyển ngay (chỉ cần phần đầu tên nếu không trùng) |
 | `toa ls` | Mỗi tài khoản đã lưu một dòng: tên, email, nhãn, gói, mức dùng 5 giờ và tuần (`●` là tài khoản đang dùng); tài khoản cần xử lý được liệt kê bên dưới |
 | `toa ls -l` | Thẻ chi tiết cho từng tài khoản, kèm giờ đặt lại và hạn đăng nhập |
+| `toa ls --json` | Cùng nội dung dạng JSON cho script: tên, email, nhãn, tổ chức, gói, đang dùng, cần đăng nhập lại, hạn đăng nhập và mức dùng; không bao giờ có token |
 | `toa run [tên] [-- lệnh]` | Mở Claude Code bằng tài khoản khác ngay trong terminal này, cùng lúc với tài khoản đang dùng; không ghi tên thì dùng tài khoản trong file `.toa` |
 | `toa refresh [tên]` | Gia hạn ngay đăng nhập đã lưu (toa cũng tự gia hạn các đăng nhập sắp hết hạn) |
 | `toa label dev R1 Concepts` | Gắn nhãn cho tài khoản, ví dụ tên công ty trả tiền cho nó; hiện trên thẻ và thanh trạng thái (`--clear` để xóa) |
@@ -84,6 +85,7 @@ Làm cho từng tài khoản.
 | `toa doctor` | Kiểm tra toa cũ hoặc trùng trong PATH, tài khoản cần đăng nhập lại và các lỗi cài đặt khác |
 | `toa uninstall` | Gỡ toa; các tài khoản đã lưu vẫn được giữ |
 | `toa lang [en\|vi\|auto]` | Xem hoặc đổi ngôn ngữ hiển thị |
+| `toa completion powershell\|bash\|zsh` | In script gợi ý khi nhấn Tab: lệnh, tên profile đã lưu, email, on/off và ngôn ngữ (xem bên dưới) |
 | `toa --help`, `toa help <lệnh>`, `toa <lệnh> -h` | Xem hướng dẫn chung hoặc của từng lệnh |
 | `toa -v`, `toa version` | Xem phiên bản |
 
@@ -92,6 +94,19 @@ Bí danh: `list` = `ls`, `whoami` = `current`, `save` = `add`, `remove` = `rm`, 
 Sau khi chuyển tài khoản: mở session Claude Code mới, hoặc chạy **Developer: Reload Window** trong VS Code.
 
 Khi toa hỏi `[y/N]`, có thể trả lời `y` hoặc `c` (có).
+
+
+### Gợi ý khi nhấn Tab
+
+Thêm một dòng vào file khởi động của shell, rồi mở cửa sổ mới:
+
+| Shell | File | Dòng |
+|---|---|---|
+| PowerShell | file mà `$PROFILE` chỉ tới (tạo nếu chưa có) | `toa completion powershell \| Out-String \| Invoke-Expression` |
+| bash | `~/.bashrc` | `eval "$(toa completion bash)"` |
+| zsh | `~/.zshrc`, sau `compinit` | `source <(toa completion zsh)` |
+
+Sau đó phím Tab gợi ý lệnh, tên profile đã lưu (`toa use r<Tab>`), email cho `toa login`, `on`/`off`, ngôn ngữ và các cờ. Script hỏi `toa` mỗi lần nhấn Tab, nên tài khoản thêm sau cũng được gợi ý. Windows PowerShell 5.1 không gợi ý khi mới gõ `-` hoặc `--` cho chương trình ngoài; hãy gõ thêm chữ đầu của cờ (`--j<Tab>`), hoặc dùng PowerShell 7.
 
 ## Ngôn ngữ
 

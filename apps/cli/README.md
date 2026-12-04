@@ -68,6 +68,7 @@ Repeat for each account.
 | `toa alice@example.com` or `toa alice` | Switch immediately (a unique prefix of the name is enough) |
 | `toa ls` | One line per saved account: name, email, label, plan, 5-hour and weekly usage (`●` marks the active one); logins that need attention are listed below |
 | `toa ls -l` | A detailed card per account, with reset times and login expiry |
+| `toa ls --json` | The same as JSON for scripts: name, email, label, organization, plan, active, needs sign-in, login expiry and usage; never a token |
 | `toa run [name] [-- command]` | Open Claude Code as another account in this terminal, next to the active one; without a name, the account in a `.toa` file |
 | `toa refresh [name]` | Renew the saved logins now (toa also renews those about to expire on its own) |
 | `toa label dev R1 Concepts` | Label an account, e.g. with the company that pays for it; shown on its card and in the status line (`--clear` removes it) |
@@ -84,12 +85,25 @@ Repeat for each account.
 | `toa doctor` | Check for an outdated or duplicate toa on PATH, logins that need signing in again, and other setup problems |
 | `toa uninstall` | Remove toa; saved accounts are kept |
 | `toa lang [en\|vi\|auto]` | Show or change the display language |
+| `toa completion powershell\|bash\|zsh` | Print a Tab completion script: commands, saved profile names, emails, on/off and languages (see below) |
 | `toa --help`, `toa help <command>`, `toa <command> -h` | Show general or per-command help |
 | `toa -v`, `toa version` | Show the version |
 
 Aliases: `list` = `ls`, `whoami` = `current`, `save` = `add`, `remove` = `rm`, `language` = `lang`, `renew` = `refresh`, `upgrade` = `update`, `tag` = `label`, `mv` = `rename`.
 
 After switching, start a new Claude Code session, or run **Developer: Reload Window** in VS Code.
+
+### Tab completion
+
+Add one line to your shell's startup file, then open a new window:
+
+| Shell | File | Line |
+|---|---|---|
+| PowerShell | the file `$PROFILE` names (create it if needed) | `toa completion powershell \| Out-String \| Invoke-Expression` |
+| bash | `~/.bashrc` | `eval "$(toa completion bash)"` |
+| zsh | `~/.zshrc`, after `compinit` | `source <(toa completion zsh)` |
+
+Tab then completes commands, saved profile names (`toa use r<Tab>`), emails for `toa login`, `on`/`off`, languages and flags. The script asks `toa` on each Tab, so accounts added later are completed too. Windows PowerShell 5.1 does not complete a bare `-` or `--` for programs; type the first letter of the flag (`--j<Tab>`), or use PowerShell 7.
 
 ## Language
 

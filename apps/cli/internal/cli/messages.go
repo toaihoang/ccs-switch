@@ -43,6 +43,14 @@ const (
 	msgArgLabel
 	msgArgNewName
 	msgArgLong
+	msgArgShell
+	msgLsExJSON
+	msgCompletionShort
+	msgCompletionLong
+	msgCompletionExPowerShell
+	msgCompletionExBash
+	msgCompletionExZsh
+	msgErrUnknownShell
 
 	// Command help.
 	msgUseShort
