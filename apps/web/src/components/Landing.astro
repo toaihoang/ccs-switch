@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import ExternalLink from './ExternalLink.astro';
 import FeatureIcon from './FeatureIcon.astro';
 import GitHubIcon from './GitHubIcon.astro';
+import HeroGet from './HeroGet.astro';
 import InstallCommands from './InstallCommands.astro';
 import Terminal from './Terminal.astro';
 import release from '../data/release.json';
@@ -19,7 +20,6 @@ const osOrder = ['windows', 'darwin', 'linux'];
 const files = release.files
   .map((f) => ({ ...f, key: `${f.os}-${f.arch}` }))
   .sort((a, b) => osOrder.indexOf(a.os) - osOrder.indexOf(b.os));
-const windows = files.find((f) => f.key === 'windows-amd64');
 const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
 ---
 
@@ -30,57 +30,21 @@ const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
         <p class="eyebrow">{t.hero.eyebrow}</p>
         <h1>{t.hero.title}</h1>
         <p class="lead">{t.hero.lead}</p>
-        <div class="actions">
-          {
-            windows && (
-              <a
-                class="button primary"
-                href={windows.path}
-                download
-                data-os-download
-                data-mac={t.hero.installMac}
-                data-linux={t.hero.installLinux}
-              >
-                {t.hero.download}
-              </a>
-            )
-          }
-          <a class="button" href="#download">{t.hero.other}</a>
-          {
-            showSource && (
+        <HeroGet lang={lang} />
+        {
+          showSource && (
+            <div class="actions">
               <ExternalLink class="button" href={repo.url} locale={lang}>
                 <GitHubIcon />
                 {t.github.star}
               </ExternalLink>
-            )
-          }
-        </div>
-        <p class="fine-print">
-          {release.version}
-          {windows && <span data-windows-size> · {megabytes(windows.size)}</span>} · {t.hero.requirement}
-        </p>
+            </div>
+          )
+        }
       </div>
       <Terminal lang={lang} caption={t.terminalCaption} />
     </div>
   </section>
-  <script is:inline>
-    // On a Mac or Linux the main button leads to the install command, which picks the right build;
-    // the size shown is the Windows file's. Phones and tablets keep the Windows download.
-    (() => {
-      const button = document.querySelector('[data-os-download]');
-      if (!button) return;
-      const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
-      const os = /Mac/i.test(platform) ? 'mac' : /Linux/i.test(platform) ? 'linux' : '';
-      // An iPad asking for the desktop site reports itself as a Mac with a touch screen.
-      if (!os || (os === 'mac' && navigator.maxTouchPoints > 1)) return;
-      button.textContent = button.dataset[os];
-      button.href = '#install';
-      button.removeAttribute('download');
-      const size = document.querySelector('[data-windows-size]');
-      if (size) size.remove();
-    })();
-  </script>
 
   <section class="section video-section">
     <div class="container narrow">

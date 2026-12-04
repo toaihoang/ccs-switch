@@ -53,10 +53,19 @@ export interface Content {
     title: string;
     lead: string;
     download: string;
-    /** Shown instead of download on a Mac or Linux visitor's button, which then leads to the install command. */
+    /** Above the install command shown to Mac and Linux visitors instead of the download button. */
     installMac: string;
     installLinux: string;
+    /** Under that command. */
+    unixNote: string;
+    /** The other-builds menu; allBuilds is its label on phones, where nothing is preselected. */
     other: string;
+    allBuilds: string;
+    terminal: string;
+    /** Phones and tablets: toa cannot run there, so they are offered to send the link on. */
+    mobile: string;
+    sendLink: string;
+    linkCopied: string;
     requirement: string;
   };
   terminalCaption: string;
@@ -114,7 +123,7 @@ export interface Content {
 export const ui: Record<Lang, Content> = {
   en: {
     meta: {
-      title: 'toa - switch Claude Code accounts in one command',
+      title: 'toa - switch Claude Code accounts in a second',
       description:
         'toa saves the logins of several Claude accounts and switches Claude Code (CLI and VS Code) between them instantly, from the terminal or the Windows taskbar. It keeps every saved login fresh and shows each account\'s usage. One-file install for Windows, macOS and Linux.',
     },
@@ -124,9 +133,15 @@ export const ui: Record<Lang, Content> = {
       title: 'Switch Claude accounts in a second',
       lead: 'toa saves each Claude login and switches Claude Code, in the terminal and in VS Code, with one click next to the clock or one command. No more logging out and waiting for the browser.',
       download: 'Download for Windows',
-      installMac: 'Install on macOS',
-      installLinux: 'Install on Linux',
-      other: 'Other platforms',
+      installMac: 'Install on macOS with one command:',
+      installLinux: 'Install on Linux with one command:',
+      unixNote: 'Picks the right build for your machine',
+      other: 'Other builds',
+      allBuilds: 'All downloads',
+      terminal: 'Install from the terminal',
+      mobile: 'toa runs on Windows, macOS and Linux computers.',
+      sendLink: 'Send the link to your computer',
+      linkCopied: 'Link copied',
       requirement: 'Requires Claude Code. No administrator rights needed.',
     },
     terminalCaption: 'Switching accounts with toa',
@@ -283,7 +298,7 @@ export const ui: Record<Lang, Content> = {
       ],
     },
     footer: {
-      tagline: 'Switch Claude Code between your Claude accounts in one command.',
+      tagline: 'Switch Claude Code between your Claude accounts in a second.',
       product: 'Product',
       resources: 'Resources',
       contact: 'Contact',
@@ -307,7 +322,7 @@ export const ui: Record<Lang, Content> = {
 
   vi: {
     meta: {
-      title: 'toa - chuyển tài khoản Claude Code chỉ bằng một lệnh',
+      title: 'toa - chuyển tài khoản Claude Code trong một giây',
       description:
         'toa lưu đăng nhập của nhiều tài khoản Claude và chuyển Claude Code (CLI và VS Code) qua lại ngay lập tức, từ terminal hoặc thanh tác vụ Windows. toa giữ mọi đăng nhập đã lưu luôn còn hạn và cho xem mức dùng của từng tài khoản. Cài bằng một file cho Windows, macOS và Linux.',
     },
@@ -317,9 +332,15 @@ export const ui: Record<Lang, Content> = {
       title: 'Chuyển tài khoản Claude trong một giây',
       lead: 'toa lưu đăng nhập của từng tài khoản Claude và chuyển Claude Code, cả trong terminal lẫn VS Code, chỉ bằng một cú bấm cạnh đồng hồ hoặc một lệnh. Không còn phải đăng xuất và chờ trình duyệt.',
       download: 'Tải về cho Windows',
-      installMac: 'Cài cho macOS',
-      installLinux: 'Cài cho Linux',
-      other: 'Hệ điều hành khác',
+      installMac: 'Cài cho macOS bằng một lệnh:',
+      installLinux: 'Cài cho Linux bằng một lệnh:',
+      unixNote: 'Tự chọn đúng bản cho máy của bạn',
+      other: 'Bản khác',
+      allBuilds: 'Xem các bản tải',
+      terminal: 'Cài bằng dòng lệnh',
+      mobile: 'toa chạy trên máy tính Windows, macOS và Linux.',
+      sendLink: 'Gửi link sang máy tính',
+      linkCopied: 'Đã chép link',
       requirement: 'Cần có Claude Code. Không cần quyền quản trị.',
     },
     terminalCaption: 'Chuyển tài khoản bằng toa',
@@ -476,7 +497,7 @@ export const ui: Record<Lang, Content> = {
       ],
     },
     footer: {
-      tagline: 'Chuyển Claude Code giữa các tài khoản Claude chỉ bằng một lệnh.',
+      tagline: 'Chuyển Claude Code giữa các tài khoản Claude trong một giây.',
       product: 'Sản phẩm',
       resources: 'Tài nguyên',
       contact: 'Liên hệ',

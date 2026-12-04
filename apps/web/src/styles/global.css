@@ -446,6 +446,162 @@ section[id],
   color: var(--accent-text);
 }
 
+/* Hero download area: HeroGet's script shows the variant for the visitor's system. */
+.get [data-variant][hidden] {
+  display: none;
+}
+
+.get-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.get-note {
+  margin: 0 0 14px;
+  font-weight: 600;
+}
+
+.get-unix {
+  margin-bottom: 14px;
+}
+
+.get-label {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+/* The whole command must stay visible here, so it wraps instead of scrolling. */
+.get .install-box code {
+  font-size: 0.8rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.get .install-box {
+  gap: 8px;
+  padding-left: 14px;
+}
+
+.get .copy-button {
+  min-width: 0;
+  padding: 6px 10px;
+}
+
+button.button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.builds {
+  position: relative;
+  padding: 0;
+  border: 0;
+}
+
+.builds summary {
+  gap: 8px;
+  list-style: none;
+  user-select: none;
+}
+
+.builds summary::-webkit-details-marker {
+  display: none;
+}
+
+.builds summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.builds[open] summary {
+  border-color: var(--muted);
+}
+
+.builds svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.builds .chevron {
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.builds[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.builds-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  min-width: 270px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.3);
+}
+
+.builds-menu a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.builds-menu a:hover,
+.builds-menu a:focus-visible {
+  background: var(--bg-alt);
+  outline: none;
+}
+
+.build-name {
+  flex: 1;
+}
+
+.build-size {
+  color: var(--muted);
+  font: 0.75rem var(--mono);
+}
+
+.builds-menu .check {
+  color: var(--accent);
+  visibility: hidden;
+}
+
+.builds-menu [aria-current] {
+  font-weight: 600;
+}
+
+.builds-menu [aria-current] .check {
+  visibility: visible;
+}
+
+.builds-terminal {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.builds-menu .builds-terminal a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .fine-print {
   margin: 16px 0 0;
   color: var(--muted);

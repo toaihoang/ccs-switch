@@ -1,0 +1,190 @@
+---
+/**
+ * The hero's download area. It is rendered for Windows; the script below swaps in the
+ * install command on a Mac or Linux, and a send-the-link button on a phone or tablet.
+ * The other-builds menu is a <details> element, so it also works without JavaScript.
+ */
+import release from '../data/release.json';
+import { installCommands } from '../install/scripts';
+import { ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const osOrder = ['windows', 'darwin', 'linux'];
+const builds = release.files
+  .map((f) => ({ ...f, key: `${f.os}-${f.arch}` }))
+  .sort((a, b) => osOrder.indexOf(a.os) - osOrder.indexOf(b.os));
+const x64 = builds.find((f) => f.key === 'windows-amd64');
+const arm = builds.find((f) => f.key === 'windows-arm64');
+const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
+const name = (key: string) => t.download.platforms[key] ?? key;
+const command = installCommands(Astro.site).linux;
+---
+
+<div class="get" data-get>
+  <p class="get-note" data-variant="mobile" hidden>{t.hero.mobile}</p>
+
+  <div class="get-unix" data-variant="unix" hidden>
+    <p class="get-label" data-unix-label data-mac={t.hero.installMac} data-linux={t.hero.installLinux}>
+      {t.hero.installMac}
+    </p>
+    <div class="install-box">
+      {/* Non-breaking spaces keep "| sh" with the address if the command has to wrap. */}
+      <code>{command.replace(/ (?=\|)|(?<=\|) /g, '\u00a0')}</code>
+      <button
+        type="button"
+        class="copy-button"
+        data-copy={command}
+        data-copied={t.download.terminal.copied}
+        hidden
+      >
+        {t.download.terminal.copy}
+      </button>
+    </div>
+  </div>
+
+  <div class="get-row">
+    {
+      x64 && (
+        <a
+          class="button primary"
+          href={x64.path}
+          download
+          data-variant="windows"
+          data-windows-link
+          data-arm-path={arm?.path}
+          data-arm-label={arm && name(arm.key)}
+          data-arm-size={arm && megabytes(arm.size)}
+        >
+          {t.hero.download}
+        </a>
+      )
+    }
+    <button type="button" class="button primary" data-variant="mobile" data-send data-copied={t.hero.linkCopied} hidden>
+      {t.hero.sendLink}
+    </button>
+
+    <details class="builds" data-builds>
+      <summary class="button" data-mobile-label={t.hero.allBuilds}>
+        <span>{t.hero.other}</span>
+        <svg class="chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+      </summary>
+      <ul class="builds-menu">
+        {
+          builds.map((f) => (
+            <li>
+              <a href={f.path} download data-build={f.key}>
+                <span class="build-name">{name(f.key)}</span>
+                <span class="build-size">{megabytes(f.size)}</span>
+                <svg class="check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d="m5 12 5 5 9-10" />
+                </svg>
+              </a>
+            </li>
+          ))
+        }
+        <li class="builds-terminal">
+          <a href="#install">{t.hero.terminal} →</a>
+        </li>
+      </ul>
+    </details>
+  </div>
+
+  {
+    x64 && (
+      <p class="fine-print" data-variant="windows">
+        <span data-windows-label>{name(x64.key)}</span> · <span data-windows-size>{megabytes(x64.size)}</span> ·{' '}
+        {release.version} · {t.hero.requirement}
+      </p>
+    )
+  }
+  <p class="fine-print" data-variant="unix" hidden>
+    {t.hero.unixNote} · {release.version} · {t.hero.requirement}
+  </p>
+</div>
+
+<script is:inline>
+  // Shows the download area for the visitor's system. Unknown systems keep the Windows download.
+  (() => {
+    const root = document.querySelector('[data-get]');
+    if (!root) return;
+    const agentData = navigator.userAgentData;
+    const agent = navigator.userAgent;
+    const platform = (agentData && agentData.platform) || navigator.platform || '';
+    const isMac = /Mac/i.test(platform);
+    // An iPad asking for the desktop site reports itself as a Mac with a touch screen.
+    const mobile =
+      (agentData && agentData.mobile) || /Android|iPhone|iPad|iPod/i.test(agent) || (isMac && navigator.maxTouchPoints > 1);
+    const os = mobile ? 'mobile' : isMac ? 'mac' : /Linux|CrOS|Chrome OS/i.test(platform + ' ' + agent) ? 'linux' : 'windows';
+    const variant = os === 'mac' || os === 'linux' ? 'unix' : os;
+    root.querySelectorAll('[data-variant]').forEach((el) => {
+      el.hidden = el.dataset.variant !== variant;
+    });
+
+    const mark = (key) =>
+      root.querySelectorAll('[data-build]').forEach((link) => {
+        if (link.dataset.build === key) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+
+    if (variant === 'unix') {
+      const label = root.querySelector('[data-unix-label]');
+      label.textContent = label.dataset[os];
+    }
+
+    if (os === 'windows') {
+      mark('windows-amd64');
+      // Chrome and Edge can tell an ARM PC apart; other browsers keep the x64 build, which also runs there.
+      const link = root.querySelector('[data-windows-link]');
+      if (link && link.dataset.armPath && agentData && agentData.getHighEntropyValues) {
+        agentData
+          .getHighEntropyValues(['architecture'])
+          .then((values) => {
+            if (values.architecture !== 'arm') return;
+            link.href = link.dataset.armPath;
+            root.querySelector('[data-windows-label]').textContent = link.dataset.armLabel;
+            root.querySelector('[data-windows-size]').textContent = link.dataset.armSize;
+            mark('windows-arm64');
+          })
+          .catch(() => {});
+      }
+    }
+
+    if (os === 'mobile') {
+      const summary = root.querySelector('[data-builds] summary span');
+      summary.textContent = root.querySelector('[data-builds] summary').dataset.mobileLabel;
+      const send = root.querySelector('[data-send]');
+      const url = location.href.split('#')[0];
+      if (navigator.share) {
+        send.addEventListener('click', () => navigator.share({ title: document.title, url }).catch(() => {}));
+      } else if (navigator.clipboard) {
+        send.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(url);
+            send.textContent = send.dataset.copied;
+          } catch {}
+        });
+      } else {
+        send.hidden = true;
+      }
+    }
+
+    // Close the menu on Escape, on clicks outside it and after choosing an entry.
+    const menu = root.querySelector('[data-builds]');
+    document.addEventListener('click', (event) => {
+      if (menu.open && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary').focus();
+      }
+    });
+  })();
+</script>
