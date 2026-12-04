@@ -17,6 +17,7 @@ import (
 	"toa/internal/i18n"
 	"toa/internal/install"
 	"toa/internal/profile"
+	"toa/internal/schedule"
 	"toa/internal/update"
 )
 
@@ -64,6 +65,11 @@ type App struct {
 	installedExe func() string
 	toaOnPath    func() []string
 	exeVersion   func(ctx context.Context, exe string) string
+
+	// Background renewal; nil hooks mean the system has no scheduler toa uses.
+	scheduleEnable  func(exe string) error
+	scheduleDisable func() error
+	scheduleEnabled func() (bool, error)
 }
 
 // Main runs toa and returns the process exit code.
@@ -76,8 +82,10 @@ func Main(args []string, version string) int {
 	// A console that toa owns alone (File Explorer, the Start menu shortcut or
 	// "Uninstall" in Settings) closes as soon as toa exits, so pause first to
 	// let the user read the output.
-	// Claude Code runs the status line in a console of its own; never pause it.
-	ownConsole := startedByDoubleClick() && (len(args) == 0 || args[0] != statusLineArg)
+	// Claude Code and the scheduler run toa in a console of its own, where
+	// nobody can press Enter; never pause there.
+	unattended := len(args) > 0 && (args[0] == statusLineArg || slices.Contains(args, schedule.BackgroundFlag))
+	ownConsole := startedByDoubleClick() && !unattended
 	doubleClicked := len(args) == 0 && ownConsole
 	if ownConsole && app != nil {
 		defer app.waitForEnter()
@@ -138,6 +146,7 @@ func newDefaultApp(version string) (*App, error) {
 	}
 	a.toaOnPath = findToaOnPath
 	a.exeVersion = versionOf
+	a.scheduleEnable, a.scheduleDisable, a.scheduleEnabled = schedule.Enable, schedule.Disable, schedule.Enabled
 
 	// A broken config file must not lock the user out; it only loses the
 	// saved language until 'toa lang' rewrites it.
@@ -244,6 +253,8 @@ func (a *App) runCommand(ctx context.Context, c *command, args []string) error {
 		return a.cmdStatusLine(arg)
 	case "doctor":
 		return a.cmdDoctor(ctx)
+	case "schedule":
+		return a.cmdSchedule(arg)
 	case "update":
 		return a.cmdUpdate(ctx)
 	case "current":

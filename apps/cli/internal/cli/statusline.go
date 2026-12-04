@@ -219,17 +219,25 @@ func (a *App) disableStatusLine() error {
 // status line keeps working after a development build is deleted. Forward
 // slashes work in every shell Claude Code may use on Windows, including bash.
 func (a *App) statusLineCommand() (string, error) {
-	exe := a.installedExe()
-	if _, err := os.Stat(exe); exe == "" || err != nil {
-		if exe, err = os.Executable(); err != nil {
-			return "", err
-		}
+	exe, err := a.toaExe()
+	if err != nil {
+		return "", err
 	}
 	exe = filepath.ToSlash(exe)
 	if strings.ContainsAny(exe, " '") {
 		exe = `"` + exe + `"`
 	}
 	return exe + " " + statusLineArg, nil
+}
+
+// toaExe is the installed copy when there is one, so the status line and the
+// background job keep working after a development build is deleted.
+func (a *App) toaExe() (string, error) {
+	exe := a.installedExe()
+	if _, err := os.Stat(exe); exe == "" || err != nil {
+		return os.Executable()
+	}
+	return exe, nil
 }
 
 // offerStatusLine asks once, at the end of setup, whether to turn the status

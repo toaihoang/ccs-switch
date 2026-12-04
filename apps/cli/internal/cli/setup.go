@@ -31,6 +31,7 @@ func (a *App) runDoubleClick(ctx context.Context) error {
 	}
 	a.addAccounts(ctx)
 	a.offerStatusLine()
+	a.offerSchedule()
 	a.writeln(a.t(msgAllSet))
 	return nil
 }
@@ -42,6 +43,7 @@ func (a *App) runInstallCommand() error {
 		return err
 	}
 	a.offerStatusLine()
+	a.offerSchedule()
 	a.writeln(a.t(msgNextSteps))
 	for _, step := range []msgKey{msgStep1, msgStep2, msgStep3, msgStep4} {
 		a.writeln(a.t(step))
@@ -138,6 +140,12 @@ func (a *App) cmdUninstall() error {
 	if !a.confirm(a.t(msgUninstallPrompt, a.store.Root())) {
 		a.writeln(a.t(msgCanceled))
 		return nil
+	}
+	// A schedule left behind would run a deleted executable every day.
+	if a.scheduleDisable != nil {
+		if err := a.scheduleDisable(); err != nil {
+			a.writeln(a.t(msgErrScheduleFailed, err))
+		}
 	}
 	if err := a.uninstall(); err != nil {
 		return errors.New(a.t(msgErrUninstallFailed, err))

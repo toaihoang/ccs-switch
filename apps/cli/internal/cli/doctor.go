@@ -42,6 +42,7 @@ func (a *App) cmdDoctor(ctx context.Context) error {
 		a.checkLogin,
 		a.checkProfiles,
 		a.checkStatusLine,
+		a.checkSchedule,
 	}
 
 	a.writeln(a.style(styleBold, a.t(msgDoctorTitle)))

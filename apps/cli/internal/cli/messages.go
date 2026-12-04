@@ -99,6 +99,11 @@ const (
 	msgRenameLong
 	msgLsExShort
 	msgLsExLong
+	msgScheduleShort
+	msgScheduleLong
+	msgScheduleExOn
+	msgScheduleExOff
+	msgScheduleExShow
 
 	// Command output.
 	msgAlreadyUsing
@@ -199,6 +204,21 @@ const (
 	msgColSession
 	msgColWeek
 	msgNoteRevoked
+	msgScheduleOn
+	msgScheduleOff
+	msgScheduleAlreadyOff
+	msgScheduleStatusOn
+	msgScheduleStatusOff
+	msgScheduleLastRun
+	msgScheduleRunRevoked
+	msgScheduleRunFailed
+	msgScheduleNeverRun
+	msgScheduleWhenWindows
+	msgScheduleWhenCron
+	msgSchedulePrompt
+	msgDoctorScheduleOff
+	msgDoctorScheduleOn
+	msgDoctorScheduleStale
 
 	// Installation.
 	msgWelcome
@@ -264,6 +284,7 @@ const (
 	msgErrInvalidLabel
 	msgErrProfileExists
 	msgErrProfileBusy
+	msgErrScheduleFailed
 
 	msgCount // Must stay last; the catalog test uses it.
 )

@@ -11,6 +11,7 @@ import (
 
 	"toa/internal/claude"
 	"toa/internal/profile"
+	"toa/internal/schedule"
 )
 
 const (
@@ -168,6 +169,10 @@ func (a *App) refreshProfile(ctx context.Context, name string, force bool) refre
 func (a *App) cmdRefresh(ctx context.Context, input string) error {
 	if a.refreshToken == nil {
 		return errors.New(a.t(msgErrRefreshOff, noRefreshEnv))
+	}
+
+	if input == schedule.BackgroundFlag {
+		return a.runBackgroundRefresh(ctx)
 	}
 
 	name := ""

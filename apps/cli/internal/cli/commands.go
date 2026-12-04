@@ -167,6 +167,18 @@ var commands = []command{
 		},
 	},
 	{
+		Name:  "schedule",
+		Arg:   msgArgOnOff,
+		Group: msgGroupSetup,
+		Short: msgScheduleShort,
+		Long:  msgScheduleLong,
+		Examples: []example{
+			{"toa schedule on", msgScheduleExOn},
+			{"toa schedule off", msgScheduleExOff},
+			{"toa schedule", msgScheduleExShow},
+		},
+	},
+	{
 		Name:     "doctor",
 		Group:    msgGroupSetup,
 		Short:    msgDoctorShort,
