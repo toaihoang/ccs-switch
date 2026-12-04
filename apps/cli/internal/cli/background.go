@@ -112,8 +112,11 @@ func (a *App) lastRunText(r schedule.Run) string {
 }
 
 func (a *App) scheduleWhen() string {
-	if runtime.GOOS == "windows" {
+	switch runtime.GOOS {
+	case "windows":
 		return a.t(msgScheduleWhenWindows)
+	case "darwin":
+		return a.t(msgScheduleWhenMac)
 	}
 	return a.t(msgScheduleWhenCron)
 }
@@ -122,6 +125,9 @@ func (a *App) scheduleWhen() string {
 // it records the outcome for 'toa schedule' and 'toa doctor' instead, and it
 // does not fail: a failure would only fill the scheduler's history.
 func (a *App) runBackgroundRefresh(ctx context.Context) error {
+	if a.oldSchedule != nil && a.oldSchedule() {
+		return nil // A crontab line left by an older toa; the LaunchAgent does the work.
+	}
 	ctx, cancel := context.WithTimeout(ctx, backgroundTimeout)
 	defer cancel()
 
@@ -247,6 +253,9 @@ func (a *App) ensureSchedule() {
 		return
 	}
 	if cfg, err := a.loadConfig(); err != nil || cfg.Schedule != "" {
+		if err == nil && cfg.Schedule == scheduleOn {
+			a.upgradeSchedule()
+		}
 		return
 	}
 
@@ -270,6 +279,22 @@ func (a *App) ensureSchedule() {
 	a.saveScheduleChoice(scheduleOn)
 	a.writeln(a.t(msgScheduleAutoOn, a.scheduleWhen()))
 	a.writeln()
+}
+
+// upgradeSchedule replaces a schedule an older toa made, such as the crontab
+// line that macOS used before the LaunchAgent. It costs one file check once
+// that is done.
+func (a *App) upgradeSchedule() {
+	if a.scheduleUpgrade == nil {
+		return
+	}
+	exe, err := a.toaExe()
+	if err != nil {
+		return
+	}
+	if err := a.scheduleUpgrade(exe); err != nil {
+		a.logBackground("updating background renewal: " + err.Error())
+	}
 }
 
 // autoSchedule is ensureSchedule for everyday commands, which may run from a

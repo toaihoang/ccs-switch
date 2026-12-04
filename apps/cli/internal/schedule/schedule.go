@@ -1,7 +1,7 @@
 // Package schedule runs 'toa refresh --background' on its own, so saved
 // logins stay renewed even when toa is not opened for weeks: with Task
-// Scheduler on Windows and with cron elsewhere. Nothing needs administrator
-// rights; the job runs as the current user.
+// Scheduler on Windows, a LaunchAgent on macOS and cron on Linux. Nothing
+// needs administrator rights; the job runs as the current user.
 package schedule
 
 import (
@@ -38,6 +38,20 @@ func Disable() error {
 // Enabled reports whether the schedule exists.
 func Enabled() (bool, error) {
 	return enabled()
+}
+
+// Upgrade brings a schedule made by an older toa up to date, pointing it at
+// exe: on macOS it replaces the crontab line with a LaunchAgent. It is cheap
+// once there is nothing to do, so it can run with every command.
+func Upgrade(exe string) error {
+	return upgrade(exe)
+}
+
+// StartedByOldSchedule reports that this background run was started by a
+// schedule of an older toa that a newer one replaced but could not remove,
+// so it should do nothing.
+func StartedByOldSchedule() bool {
+	return startedByOldSchedule()
 }
 
 // Run is the outcome of the last background renewal.

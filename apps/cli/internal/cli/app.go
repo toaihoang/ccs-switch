@@ -79,6 +79,10 @@ type App struct {
 	scheduleEnable  func(exe string) error
 	scheduleDisable func() error
 	scheduleEnabled func() (bool, error)
+	// scheduleUpgrade updates a schedule left by an older toa; oldSchedule
+	// reports a background run started by one that could not be removed.
+	scheduleUpgrade func(exe string) error
+	oldSchedule     func() bool
 
 	// Desktop notifications from the background renewal; nil shows none.
 	notify       func(notify.Note) error
@@ -176,6 +180,7 @@ func newDefaultApp(version string) (*App, error) {
 	a.toaOnPath = findToaOnPath
 	a.exeVersion = versionOf
 	a.scheduleEnable, a.scheduleDisable, a.scheduleEnabled = schedule.Enable, schedule.Disable, schedule.Enabled
+	a.scheduleUpgrade, a.oldSchedule = schedule.Upgrade, schedule.StartedByOldSchedule
 	a.notify, a.forgetNotify, a.notifyClicks = notify.Show, notify.Forget, notify.Clickable
 	a.launch = launchCommand
 	a.trayCtl, a.runToa = defaultTray(), runToaCommand

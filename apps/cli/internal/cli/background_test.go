@@ -12,11 +12,13 @@ import (
 	"toa/internal/schedule"
 )
 
-// fakeScheduler stands in for Task Scheduler or cron.
+// fakeScheduler stands in for Task Scheduler, launchd or cron.
 type fakeScheduler struct {
-	on  bool
-	exe string
-	err error
+	on       bool
+	exe      string
+	err      error
+	upgrades []string // The exe of each Upgrade call.
+	old      bool     // Runs come from a schedule an older toa left behind.
 }
 
 func useFakeScheduler(a *App) *fakeScheduler {
@@ -39,6 +41,11 @@ func useFakeScheduler(a *App) *fakeScheduler {
 		return nil
 	}
 	a.scheduleEnabled = func() (bool, error) { return s.on, s.err }
+	a.scheduleUpgrade = func(exe string) error {
+		s.upgrades = append(s.upgrades, exe)
+		return nil
+	}
+	a.oldSchedule = func() bool { return s.old }
 	return s
 }
 
@@ -179,6 +186,43 @@ func TestEverydayCommandsTurnBackgroundRenewalOnOnce(t *testing.T) {
 	mustRun(t, a, "ls")
 	if s.on {
 		t.Error("turned on again although it was done once already")
+	}
+}
+
+func TestEverydayCommandsUpgradeAnOlderSchedule(t *testing.T) {
+	a, _ := newTestApp(t, "")
+	twoAccounts(t, a)
+	s := useFakeScheduler(a)
+	a.isInstalled = func() bool { return true }
+	mustRun(t, a, "ls") // Turns it on and records that in config.json.
+	s.upgrades = nil
+
+	mustRun(t, a, "ls")
+	if len(s.upgrades) != 1 || s.upgrades[0] != s.exe {
+		t.Errorf("upgrades = %q, want one for %q", s.upgrades, s.exe)
+	}
+
+	mustRun(t, a, "schedule", "off")
+	s.upgrades = nil
+	mustRun(t, a, "ls")
+	if len(s.upgrades) != 0 {
+		t.Errorf("upgraded a schedule the user turned off: %q", s.upgrades)
+	}
+}
+
+func TestBackgroundRefreshFromAnOldScheduleDoesNothing(t *testing.T) {
+	a, _ := newTestApp(t, "")
+	twoAccounts(t, a)
+	f := useFakeRefresher(a)
+	s := useFakeScheduler(a)
+	s.old = true
+
+	mustRun(t, a, "refresh", schedule.BackgroundFlag)
+	if f.count("refA") != 0 {
+		t.Error("a run from an old crontab line renewed a login")
+	}
+	if run := schedule.LoadRun(a.runFile()); !run.At.IsZero() {
+		t.Errorf("a run from an old crontab line was recorded: %+v", run)
 	}
 }
 

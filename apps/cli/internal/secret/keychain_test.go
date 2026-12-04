@@ -3,23 +3,16 @@ package secret
 import (
 	"bytes"
 	"errors"
-	"regexp"
 	"testing"
 )
 
-// fakeKeychain stands in for /usr/bin/security with an in-memory Keychain.
-type fakeKeychain struct {
-	items  map[string]string
-	locked bool // Every call fails, as over SSH before unlocking.
-	calls  int
-}
-
-var interactiveAdd = regexp.MustCompile(`^add-generic-password -a "([^"]*)" -s "([^"]*)" -w ([0-9a-f]+)\n$`)
+// fakeKeychain is the in-memory Keychain, inspected by the tests.
+type fakeKeychain = memoryKeychain
 
 func useFakeKeychain(t *testing.T) *fakeKeychain {
 	t.Helper()
 	t.Setenv("USER", "alice")
-	f := &fakeKeychain{items: map[string]string{}}
+	f := newMemoryKeychain()
 	saved := security
 	security = f.run
 	keys.reset()
@@ -28,32 +21,6 @@ func useFakeKeychain(t *testing.T) *fakeKeychain {
 		keys.reset()
 	})
 	return f
-}
-
-func (f *fakeKeychain) run(stdin []byte, args ...string) ([]byte, error) {
-	f.calls++
-	if f.locked {
-		return nil, &securityError{code: 36, msg: "User interaction is not allowed."}
-	}
-	switch {
-	case len(args) == 1 && args[0] == "-i":
-		m := interactiveAdd.FindSubmatch(stdin)
-		if m == nil {
-			return nil, nil // security -i reports problems only on stderr.
-		}
-		key := string(m[2]) + "/" + string(m[1])
-		if _, ok := f.items[key]; !ok { // No -U: an existing item is kept.
-			f.items[key] = string(m[3])
-		}
-		return nil, nil
-	case args[0] == "find-generic-password":
-		v, ok := f.items[args[4]+"/"+args[2]]
-		if !ok {
-			return nil, &securityError{code: securityNotFound, msg: "The specified item could not be found in the keychain."}
-		}
-		return []byte(v + "\n"), nil
-	}
-	return nil, errors.New("unexpected security call")
 }
 
 func TestKeychainSealAndOpen(t *testing.T) {

@@ -50,6 +50,11 @@ func disable() error {
 	return removeTasks()
 }
 
+// upgrade has nothing to do: enable already replaces the tasks of older toa.
+func upgrade(string) error { return nil }
+
+func startedByOldSchedule() bool { return false }
+
 func enabled() (bool, error) {
 	for _, name := range taskNames {
 		ok, err := taskExists(name)

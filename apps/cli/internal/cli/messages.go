@@ -261,6 +261,7 @@ const (
 	msgScheduleNeverRun
 	msgScheduleWhenWindows
 	msgScheduleWhenCron
+	msgScheduleWhenMac
 	msgScheduleAutoOn
 	msgDoctorScheduleOff
 	msgDoctorScheduleOn

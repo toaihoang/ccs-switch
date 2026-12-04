@@ -7,70 +7,19 @@ import (
 	"errors"
 	"io/fs"
 	"os"
-	"regexp"
 	"testing"
 )
 
-// fakeSecurity stands in for /usr/bin/security with an in-memory Keychain.
-type fakeSecurity struct {
-	items map[string][]byte
-	// ignoreStdin drops commands sent through security -i, as when a line is too long.
-	ignoreStdin bool
-	// locked fails every call, as over SSH.
-	locked bool
-	calls  [][]string
-}
-
-var interactiveAdd = regexp.MustCompile(`^add-generic-password -U -a "([^"]*)" -s "([^"]*)" -X ([0-9a-f]+)\n$`)
+// fakeSecurity is the in-memory Keychain, inspected by the tests.
+type fakeSecurity = memorySecurity
 
 func useFakeSecurity(t *testing.T) *fakeSecurity {
 	t.Helper()
-	f := &fakeSecurity{items: map[string][]byte{}}
+	f := newMemorySecurity()
 	saved := security
 	security = f.run
 	t.Cleanup(func() { security = saved })
 	return f
-}
-
-func (f *fakeSecurity) run(stdin []byte, args ...string) ([]byte, error) {
-	f.calls = append(f.calls, args)
-	if f.locked {
-		return nil, &securityError{code: 36, msg: "User interaction is not allowed."}
-	}
-	if len(args) == 1 && args[0] == "-i" {
-		m := interactiveAdd.FindSubmatch(stdin)
-		if f.ignoreStdin || m == nil {
-			return nil, nil // security -i reports problems only on stderr.
-		}
-		args = []string{"add-generic-password", "-U", "-a", string(m[1]), "-s", string(m[2]), "-X", string(m[3])}
-	}
-
-	flags := map[string]string{}
-	for i := 1; i+1 < len(args); i++ {
-		switch args[i] {
-		case "-a", "-s", "-X":
-			flags[args[i]] = args[i+1]
-			i++
-		}
-	}
-	key := flags["-s"] + "/" + flags["-a"]
-
-	switch args[0] {
-	case "find-generic-password":
-		data, ok := f.items[key]
-		if !ok {
-			return nil, &securityError{code: securityNotFound}
-		}
-		return append(bytes.Clone(data), '\n'), nil
-	case "add-generic-password":
-		data, err := hex.DecodeString(flags["-X"])
-		if err != nil {
-			return nil, &securityError{code: 1, msg: "bad hex"}
-		}
-		f.items[key] = data
-		return nil, nil
-	}
-	return nil, &securityError{code: 2, msg: "unknown command"}
 }
 
 func keychainPaths(t *testing.T) Paths {
