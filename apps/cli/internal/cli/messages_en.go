@@ -37,7 +37,7 @@ var catalogEN = map[msgKey]string{
 	msgUseExFull:    "Full name",
 	msgUseExPrefix:  "Short form with a prefix",
 	msgLsShort:      "List saved accounts",
-	msgLsLong:       "Shows a card for each saved account: name, organization, plan, 5-hour session and weekly usage with reset times, and login expiration. Usage comes from Claude Code's local cache and is updated whenever an account is in use. Saved logins about to expire are renewed first (see 'toa refresh'). ● marks the active account.",
+	msgLsLong:       "Shows one line per saved account: name, email, label, plan, and the share of the 5-hour and weekly allowance used. ● marks the active account; logins that need attention are listed below the table. -l shows a detailed card per account instead, with reset times and login expiry. Usage comes from Claude Code's local cache and is updated whenever an account is in use. Saved logins about to expire are renewed first (see 'toa refresh').",
 	msgRefreshShort: "Renew the logins of saved accounts",
 	msgRefreshLong: "Renews the saved token of every account, or of the named one, so accounts you have not used for a while stay signed in.\n" +
 		"toa also does this on its own for tokens about to expire whenever you run 'toa', 'toa ls' or 'toa use'.\n" +
@@ -251,4 +251,14 @@ var catalogEN = map[msgKey]string{
 	msgErrInvalidLabel:        "A label must be 1 to %d characters, without control characters",
 	msgErrProfileExists:       "A profile named %q already exists",
 	msgErrProfileBusy:         "Another toa is renewing this account right now; try again in a moment",
+	msgArgLong:                "-l",
+	msgLsExShort:              "One line per account",
+	msgLsExLong:               "Detailed cards",
+	msgColName:                "Name",
+	msgColEmail:               "Email",
+	msgColLabel:               "Label",
+	msgColPlan:                "Plan",
+	msgColSession:             "5h",
+	msgColWeek:                "Week",
+	msgNoteRevoked:            "%s: login expired, run 'toa login %s'",
 }

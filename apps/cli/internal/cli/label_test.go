@@ -31,7 +31,7 @@ func TestLabelShowsOnCardsAndStatusLine(t *testing.T) {
 	mustRun(t, a, "add")
 
 	out.Reset()
-	mustRun(t, a, "ls")
+	mustRun(t, a, "ls", "-l")
 	if !strings.Contains(out.String(), "Individual plan") {
 		t.Errorf("unlabeled individual plan:\n%s", out)
 	}
@@ -43,7 +43,7 @@ func TestLabelShowsOnCardsAndStatusLine(t *testing.T) {
 	}
 
 	out.Reset()
-	mustRun(t, a, "ls")
+	mustRun(t, a, "ls", "-l")
 	if !strings.Contains(out.String(), "R1 Concepts - Work") || strings.Contains(out.String(), "Individual plan") {
 		t.Errorf("card should show the label instead of the plan kind:\n%s", out)
 	}

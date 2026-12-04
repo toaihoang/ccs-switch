@@ -237,7 +237,7 @@ func (a *App) runCommand(ctx context.Context, c *command, args []string) error {
 	case "use":
 		return a.cmdUse(ctx, arg)
 	case "ls":
-		return a.cmdList(ctx)
+		return a.cmdList(ctx, arg)
 	case "refresh":
 		return a.cmdRefresh(ctx, arg)
 	case "statusline":

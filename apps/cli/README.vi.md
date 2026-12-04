@@ -66,7 +66,8 @@ Làm cho từng tài khoản.
 |---|---|
 | `toa` | Mở menu (cũng là lối tắt **Toa** trong Start menu): gõ số để chuyển, `A` để thêm tài khoản, nhấn Enter để đóng |
 | `toa alice@example.com` hoặc `toa alice` | Chuyển ngay (chỉ cần phần đầu tên nếu không trùng) |
-| `toa ls` | Hiện từng tài khoản đã lưu dạng thẻ: gói, tổ chức, mức dùng phiên 5 giờ và tuần, hạn đăng nhập (`●` là tài khoản đang dùng) |
+| `toa ls` | Mỗi tài khoản đã lưu một dòng: tên, email, nhãn, gói, mức dùng 5 giờ và tuần (`●` là tài khoản đang dùng); tài khoản cần xử lý được liệt kê bên dưới |
+| `toa ls -l` | Thẻ chi tiết cho từng tài khoản, kèm giờ đặt lại và hạn đăng nhập |
 | `toa refresh [tên]` | Gia hạn ngay đăng nhập đã lưu (toa cũng tự gia hạn các đăng nhập sắp hết hạn) |
 | `toa label dev R1 Concepts` | Gắn nhãn cho tài khoản, ví dụ tên công ty trả tiền cho nó; hiện trên thẻ và thanh trạng thái (`--clear` để xóa) |
 | `toa rename dev@r1concepts.com work` | Đặt tên profile ngắn hơn cho tài khoản đã lưu, rồi chuyển bằng `toa work` |

@@ -42,6 +42,7 @@ const (
 	msgArgOnOff
 	msgArgLabel
 	msgArgNewName
+	msgArgLong
 
 	// Command help.
 	msgUseShort
@@ -96,6 +97,8 @@ const (
 	msgLabelExClear
 	msgRenameShort
 	msgRenameLong
+	msgLsExShort
+	msgLsExLong
 
 	// Command output.
 	msgAlreadyUsing
@@ -189,6 +192,13 @@ const (
 	msgLabelCleared
 	msgRenameSame
 	msgRenamed
+	msgColName
+	msgColEmail
+	msgColLabel
+	msgColPlan
+	msgColSession
+	msgColWeek
+	msgNoteRevoked
 
 	// Installation.
 	msgWelcome

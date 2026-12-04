@@ -66,7 +66,8 @@ Repeat for each account.
 |---|---|
 | `toa` | Open the menu (also the **Toa** Start menu shortcut): type a number to switch, `A` to add an account, or press Enter to close |
 | `toa alice@example.com` or `toa alice` | Switch immediately (a unique prefix of the name is enough) |
-| `toa ls` | Show each saved account as a card: plan, organization, 5-hour session and weekly usage, login expiry (`●` marks the active one) |
+| `toa ls` | One line per saved account: name, email, label, plan, 5-hour and weekly usage (`●` marks the active one); logins that need attention are listed below |
+| `toa ls -l` | A detailed card per account, with reset times and login expiry |
 | `toa refresh [name]` | Renew the saved logins now (toa also renews those about to expire on its own) |
 | `toa label dev R1 Concepts` | Label an account, e.g. with the company that pays for it; shown on its card and in the status line (`--clear` removes it) |
 | `toa rename dev@r1concepts.com work` | Give a saved account a shorter profile name, then switch with `toa work` |

@@ -121,7 +121,17 @@ func (a *App) captureLive() {
 	_, _ = a.syncLiveBack("")
 }
 
-func (a *App) cmdList(ctx context.Context) error {
+// cmdList prints the compact table, or with -l the detailed cards.
+func (a *App) cmdList(ctx context.Context, flag string) error {
+	long := false
+	switch flag {
+	case "":
+	case "-l", "--long":
+		long = true
+	default:
+		return errors.New(a.t(msgErrUnknownFlag, flag))
+	}
+
 	a.captureLive()
 	a.autoRefresh(ctx)
 	list, err := a.store.List()
@@ -133,12 +143,16 @@ func (a *App) cmdList(ctx context.Context) error {
 		return nil
 	}
 
-	if len(list) == 1 {
-		a.writeln(a.t(msgSavedAccountsOne))
+	if long {
+		if len(list) == 1 {
+			a.writeln(a.t(msgSavedAccountsOne))
+		} else {
+			a.writeln(a.t(msgSavedAccountsMany, len(list)))
+		}
+		a.printProfiles(list, false)
 	} else {
-		a.writeln(a.t(msgSavedAccountsMany, len(list)))
+		a.printTable(list, false)
 	}
-	a.printProfiles(list, false)
 	a.notifyUpdate(ctx)
 	return nil
 }
@@ -276,8 +290,9 @@ func (a *App) cmdMenu(ctx context.Context) error {
 		return nil
 	}
 
-	a.printProfiles(list, true)
+	a.printTable(list, true)
 	a.notifyUpdate(ctx)
+	a.writeln()
 	input := strings.ToLower(a.readLine(a.t(msgMenuPrompt)))
 	switch input {
 	case "":

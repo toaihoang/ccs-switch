@@ -68,8 +68,9 @@ func TestVietnameseOutput(t *testing.T) {
 
 	out.Reset()
 	mustRun(t, a, "--help")
+	mustRun(t, a, "ls", "-l")
 	mustRun(t, a, "ls")
-	for _, want := range []string{"CÁCH DÙNG", "LỆNH TÀI KHOẢN", "toa <tên>", "Giới hạn", "chưa có số liệu", "Tài khoản đang dùng", "1 tài khoản đã lưu:"} {
+	for _, want := range []string{"CÁCH DÙNG", "LỆNH TÀI KHOẢN", "toa <tên>", "Giới hạn", "chưa có số liệu", "Tài khoản đang dùng", "1 tài khoản đã lưu:", "Tên", "Tuần"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("Vietnamese output is missing %q", want)
 		}

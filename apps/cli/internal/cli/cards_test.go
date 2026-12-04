@@ -63,7 +63,7 @@ func TestUsageIsKeptPerAccount(t *testing.T) {
 
 	cacheUsage(t, a, "uuid-b", 0, 61, resets)
 	out.Reset()
-	mustRun(t, a, "ls")
+	mustRun(t, a, "ls", "-l")
 
 	if got := usageOf(t, a, "bob@example.com").Weekly.Percent; got != 61 {
 		t.Errorf("bob weekly = %v, want 61 captured by ls", got)

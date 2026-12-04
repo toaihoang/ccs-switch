@@ -43,12 +43,16 @@ var commands = []command{
 		},
 	},
 	{
-		Name:     "ls",
-		Aliases:  []string{"list"},
-		Group:    msgGroupAccounts,
-		Short:    msgLsShort,
-		Long:     msgLsLong,
-		Examples: []example{{"toa ls", msgNone}},
+		Name:    "ls",
+		Aliases: []string{"list"},
+		Arg:     msgArgLong,
+		Group:   msgGroupAccounts,
+		Short:   msgLsShort,
+		Long:    msgLsLong,
+		Examples: []example{
+			{"toa ls", msgLsExShort},
+			{"toa ls -l", msgLsExLong},
+		},
 	},
 	{
 		Name:    "refresh",

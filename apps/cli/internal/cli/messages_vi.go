@@ -37,7 +37,7 @@ var catalogVI = map[msgKey]string{
 	msgUseExFull:    "Gõ đủ tên",
 	msgUseExPrefix:  "Gõ tắt bằng phần đầu tên",
 	msgLsShort:      "Liệt kê tài khoản đã lưu",
-	msgLsLong:       "Hiện thẻ cho từng tài khoản đã lưu: tên, tổ chức, gói, mức dùng phiên 5 giờ và tuần kèm giờ đặt lại, và hạn đăng nhập. Mức dùng lấy từ bộ nhớ đệm trên máy của Claude Code và được cập nhật mỗi khi tài khoản đang được dùng. Đăng nhập đã lưu sắp hết hạn sẽ được gia hạn trước (xem 'toa refresh'). Dấu ● là tài khoản đang dùng.",
+	msgLsLong:       "Hiện mỗi tài khoản đã lưu một dòng: tên, email, nhãn, gói, và phần trăm hạn mức 5 giờ và tuần đã dùng. Dấu ● là tài khoản đang dùng; tài khoản cần xử lý được liệt kê bên dưới bảng. -l hiện thẻ chi tiết cho từng tài khoản, kèm giờ đặt lại và hạn đăng nhập. Mức dùng lấy từ bộ nhớ đệm trên máy của Claude Code và được cập nhật mỗi khi tài khoản đang được dùng. Đăng nhập đã lưu sắp hết hạn sẽ được gia hạn trước (xem 'toa refresh').",
 	msgRefreshShort: "Gia hạn đăng nhập của các tài khoản đã lưu",
 	msgRefreshLong: "Gia hạn token đã lưu của mọi tài khoản, hoặc của tài khoản được chỉ định, để tài khoản lâu không dùng vẫn giữ đăng nhập.\n" +
 		"toa cũng tự làm việc này cho token sắp hết hạn mỗi khi bạn chạy 'toa', 'toa ls' hoặc 'toa use'.\n" +
@@ -251,4 +251,14 @@ var catalogVI = map[msgKey]string{
 	msgErrInvalidLabel:        "Nhãn phải dài từ 1 đến %d ký tự và không chứa ký tự điều khiển",
 	msgErrProfileExists:       "Đã có profile tên %q",
 	msgErrProfileBusy:         "Một tiến trình toa khác đang gia hạn tài khoản này; hãy thử lại sau giây lát",
+	msgArgLong:                "-l",
+	msgLsExShort:              "Mỗi tài khoản một dòng",
+	msgLsExLong:               "Thẻ chi tiết",
+	msgColName:                "Tên",
+	msgColEmail:               "Email",
+	msgColLabel:               "Nhãn",
+	msgColPlan:                "Gói",
+	msgColSession:             "5 giờ",
+	msgColWeek:                "Tuần",
+	msgNoteRevoked:            "%s: đăng nhập đã hết hạn, chạy 'toa login %s'",
 }
