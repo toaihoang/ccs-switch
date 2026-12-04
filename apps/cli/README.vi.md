@@ -15,7 +15,7 @@ Máy cần cài [Claude Code](https://claude.com/claude-code) trước. Không c
 2. **Nhấn Enter** để cài, rồi trả lời các câu hỏi ngay trong cửa sổ đó:
    - Nếu bạn đang đăng nhập Claude Code, nhấn Enter để lưu luôn tài khoản đó.
    - Nhấn Enter để thêm tài khoản khác. Trình duyệt mở ra; đăng nhập bằng tài khoản đó, bấm **Authorize** rồi quay lại cửa sổ. Làm lại cho từng tài khoản.
-3. **Chuyển tài khoản bất cứ lúc nào:** mở **Toa** trong Start menu rồi gõ số của tài khoản muốn dùng.
+3. **Chuyển tài khoản bất cứ lúc nào:** mở **Toa** trong Start menu, chọn tài khoản bằng phím mũi tên rồi nhấn Enter.
 
 Trình cài đặt chép toa vào `%LOCALAPPDATA%\Programs\toa`, thêm vào `PATH`, tạo lối tắt **Toa** trong Start menu và đưa toa vào **Settings > Apps**. Cài xong có thể xóa file `toa.exe` vừa tải về. Muốn cập nhật, nhấp đúp file `toa.exe` mới hơn và cài lại.
 
@@ -64,7 +64,7 @@ Làm cho từng tài khoản.
 
 | Lệnh | Tác dụng |
 |---|---|
-| `toa` | Mở menu (cũng là lối tắt **Toa** trong Start menu): gõ số để chuyển, `A` để thêm tài khoản, nhấn Enter để đóng |
+| `toa` | Mở menu (cũng là lối tắt **Toa** trong Start menu): ↑↓ để chọn, Enter để chuyển, gõ một phần tên, email hoặc nhãn để lọc, gõ số để nhảy tới dòng đó, `+` để thêm tài khoản, Esc để đóng. Khi đầu vào hoặc đầu ra không phải terminal, toa hỏi số như trước (`A` để thêm tài khoản) |
 | `toa alice@example.com` hoặc `toa alice` | Chuyển ngay (chỉ cần phần đầu tên nếu không trùng) |
 | `toa ls` | Mỗi tài khoản đã lưu một dòng: tên, email, nhãn, gói, mức dùng 5 giờ và tuần (`●` là tài khoản đang dùng); tài khoản cần xử lý được liệt kê bên dưới |
 | `toa ls -l` | Thẻ chi tiết cho từng tài khoản, kèm giờ đặt lại và hạn đăng nhập |

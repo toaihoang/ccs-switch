@@ -127,6 +127,11 @@ const (
 	msgLogoutDeletePrompt
 	msgLoggedOut
 	msgMenuPrompt
+	msgMenuAdd
+	msgMenuNoMatch
+	msgMenuKeys
+	msgMenuFilter
+	msgMenuFilterKeys
 	msgReloadHint
 	msgLegendActive
 	msgPersonalAccount

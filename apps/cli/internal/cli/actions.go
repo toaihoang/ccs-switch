@@ -298,6 +298,13 @@ func (a *App) cmdMenu(ctx context.Context) error {
 		return nil
 	}
 
+	if a.openKeys != nil {
+		if keys, err := a.openKeys(); err == nil {
+			a.notifyUpdate(ctx)
+			return a.menuInteractive(ctx, list, keys)
+		}
+	}
+
 	a.printTable(list, true)
 	a.notifyUpdate(ctx)
 	a.writeln()

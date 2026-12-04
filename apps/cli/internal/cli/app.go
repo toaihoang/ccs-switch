@@ -19,6 +19,7 @@ import (
 	"toa/internal/notify"
 	"toa/internal/profile"
 	"toa/internal/schedule"
+	"toa/internal/term"
 	"toa/internal/update"
 )
 
@@ -53,6 +54,11 @@ type App struct {
 	detectLang   func() i18n.Lang
 	// refreshToken renews saved tokens over the network; nil turns renewal off.
 	refreshToken func(ctx context.Context, creds []byte) ([]byte, error)
+
+	// openKeys switches the terminal to key-by-key input for the arrow-key
+	// menu; nil when input or output is not an interactive terminal, and the
+	// menu then asks for a number instead.
+	openKeys func() (keyReader, error)
 
 	// statusInput returns what Claude Code pipes to 'toa statusline'.
 	statusInput func() []byte
@@ -133,6 +139,7 @@ func newDefaultApp(version string) (*App, error) {
 		return nil, err
 	}
 
+	ansi := enableANSI(os.Stdout)
 	a := &App{
 		paths:        paths,
 		store:        store,
@@ -140,7 +147,7 @@ func newDefaultApp(version string) (*App, error) {
 		version:      version,
 		in:           bufio.NewScanner(os.Stdin),
 		out:          os.Stdout,
-		color:        os.Getenv("NO_COLOR") == "" && enableANSI(os.Stdout),
+		color:        os.Getenv("NO_COLOR") == "" && ansi,
 		isRunning:    claude.IsRunning,
 		isInstalled:  install.IsInstalled,
 		install:      func() (install.Result, error) { return install.Install(version) },
@@ -163,6 +170,9 @@ func newDefaultApp(version string) (*App, error) {
 	a.scheduleEnable, a.scheduleDisable, a.scheduleEnabled = schedule.Enable, schedule.Disable, schedule.Enabled
 	a.notify, a.forgetNotify, a.notifyClicks = notify.Show, notify.Forget, notify.Clickable
 	a.launch = launchCommand
+	if ansi && term.IsTerminal(os.Stdin) && os.Getenv("TERM") != "dumb" {
+		a.openKeys = openTerminalKeys
+	}
 
 	// A broken config file must not lock the user out; it only loses the
 	// saved language until 'toa lang' rewrites it.

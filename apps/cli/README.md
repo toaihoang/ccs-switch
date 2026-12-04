@@ -15,7 +15,7 @@ You need [Claude Code](https://claude.com/claude-code) installed first. No progr
 2. **Press Enter** to install, then follow the questions in the same window:
    - If you are already logged in to Claude Code, press Enter to save that account.
    - Press Enter to add another account. Your browser opens; sign in with that account, click **Authorize** and come back to the window. Repeat for each account.
-3. **Switch any time:** open **Toa** from the Start menu and type the number of the account you want.
+3. **Switch any time:** open **Toa** from the Start menu, pick the account with the arrow keys and press Enter.
 
 The installer copies toa to `%LOCALAPPDATA%\Programs\toa`, adds it to your `PATH`, creates the **Toa** Start menu shortcut and lists toa in **Settings > Apps**. You can delete the downloaded `toa.exe` afterwards. To update, double-click a newer `toa.exe` and install again.
 
@@ -64,7 +64,7 @@ Repeat for each account.
 
 | Command | Description |
 |---|---|
-| `toa` | Open the menu (also the **Toa** Start menu shortcut): type a number to switch, `A` to add an account, or press Enter to close |
+| `toa` | Open the menu (also the **Toa** Start menu shortcut): ↑↓ to move, Enter to switch, type part of a name, email or label to filter, a digit to jump to that row, `+` to add an account, Esc to close. When input or output is not a terminal, it asks for a number instead (`A` adds an account) |
 | `toa alice@example.com` or `toa alice` | Switch immediately (a unique prefix of the name is enough) |
 | `toa ls` | One line per saved account: name, email, label, plan, 5-hour and weekly usage (`●` marks the active one); logins that need attention are listed below |
 | `toa ls -l` | A detailed card per account, with reset times and login expiry |
@@ -147,6 +147,7 @@ internal/
   notify/             Desktop notifications: Windows toast, macOS Notification Center, notify-send
   link/               Folder links for 'toa run': directory junctions on Windows, symbolic links elsewhere
   proc/               Whether a process is still running, for the 'toa run' marker
+  term/               Key-by-key terminal input and key decoding for the arrow-key menu
   i18n/               Supported languages and system language detection
   config/             Settings file (~/.toa/config.json)
   atomicfile/         Crash-safe file writes (temporary file plus rename)

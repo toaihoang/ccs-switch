@@ -15,6 +15,29 @@ import (
 // 'toa ls'; 'toa ls -l' prints the detailed cards instead. Columns that are
 // empty for every account are left out, and problems follow as short notes.
 func (a *App) printTable(list []profile.Profile, numbered bool) {
+	t := a.accountTable(list, numbered)
+	a.writeln(t.line(t.header).styled)
+	for _, row := range t.rows {
+		a.writeln(t.line(row).styled)
+	}
+	a.printNotes(t.notes)
+}
+
+// table is the account list laid out in columns, ready to print line by
+// line; the interactive menu prints it with one row highlighted.
+type table struct {
+	header       []cell
+	rows         [][]cell
+	widths       []int
+	hidden       map[int]bool
+	rightAligned map[int]bool
+	notes        []string
+	active       int // Row of the account in use, or -1.
+}
+
+const colName = 2
+
+func (a *App) accountTable(list []profile.Profile, numbered bool) *table {
 	active := a.activeUUID()
 	now := time.Now()
 
@@ -29,14 +52,15 @@ func (a *App) printTable(list []profile.Profile, numbered bool) {
 		a.text(styleDim, a.t(msgColWeek)),
 	}
 	const colNumber, colEmail, colLabel, colPlan = 1, 3, 4, 5
-	rightAligned := map[int]bool{6: true, 7: true}
 
 	rows := make([][]cell, 0, len(list))
+	activeRow := -1
 	for i := range list {
 		p := &list[i]
 		mark := cell{" ", " "}
 		if p.Account.UUID != "" && p.Account.UUID == active {
 			mark = a.text(styleGreen, "●")
+			activeRow = i
 		}
 		email := p.Account.Email
 		if email == p.Name {
@@ -54,42 +78,48 @@ func (a *App) printTable(list []profile.Profile, numbered bool) {
 		})
 	}
 
-	hidden := map[int]bool{colNumber: !numbered}
+	t := &table{
+		header:       headers,
+		rows:         rows,
+		widths:       make([]int, len(headers)),
+		hidden:       map[int]bool{colNumber: !numbered},
+		rightAligned: map[int]bool{6: true, 7: true},
+		notes:        a.notes(list, active, now),
+		active:       activeRow,
+	}
 	for _, col := range []int{colEmail, colLabel, colPlan} {
-		hidden[col] = true
+		t.hidden[col] = true
 		for _, row := range rows {
-			hidden[col] = hidden[col] && row[col].plain == ""
+			t.hidden[col] = t.hidden[col] && row[col].plain == ""
 		}
 	}
-
-	widths := make([]int, len(headers))
 	for _, row := range append([][]cell{headers}, rows...) {
 		for i, c := range row {
-			widths[i] = max(widths[i], runes(c.plain))
+			t.widths[i] = max(t.widths[i], runes(c.plain))
 		}
 	}
-	line := func(row []cell) {
-		var b strings.Builder
-		for i, c := range row {
-			if hidden[i] {
-				continue
-			}
-			pad := strings.Repeat(" ", widths[i]-runes(c.plain))
-			if rightAligned[i] {
-				b.WriteString(pad + c.styled)
-			} else {
-				b.WriteString(c.styled + pad)
-			}
-			b.WriteString("  ")
-		}
-		a.writeln(strings.TrimRight(b.String(), " "))
-	}
+	return t
+}
 
-	line(headers)
-	for _, row := range rows {
-		line(row)
+// line lays out one row; plain is the same text without colors, to measure it.
+func (t *table) line(row []cell) cell {
+	var plain, styled strings.Builder
+	for i, c := range row {
+		if t.hidden[i] {
+			continue
+		}
+		pad := strings.Repeat(" ", t.widths[i]-runes(c.plain))
+		if t.rightAligned[i] {
+			plain.WriteString(pad + c.plain)
+			styled.WriteString(pad + c.styled)
+		} else {
+			plain.WriteString(c.plain + pad)
+			styled.WriteString(c.styled + pad)
+		}
+		plain.WriteString("  ")
+		styled.WriteString("  ")
 	}
-	a.printNotes(list, active, now)
+	return cell{plain: strings.TrimRight(plain.String(), " "), styled: strings.TrimRight(styled.String(), " ")}
 }
 
 // tableLabel is the user's label, else a Team or Enterprise organization; an
@@ -116,9 +146,9 @@ func (a *App) usageCell(l *claude.Limit, known bool, now time.Time) cell {
 	return a.text(code, fmt.Sprintf("%.0f%%", pct))
 }
 
-// printNotes lists only what needs attention: logins to sign in to again,
-// and logins that expire within a week or are past their date.
-func (a *App) printNotes(list []profile.Profile, active string, now time.Time) {
+// notes lists only what needs attention: logins to sign in to again, and
+// logins that expire within a week or are past their date.
+func (a *App) notes(list []profile.Profile, active string, now time.Time) []string {
 	var notes []string
 	for i := range list {
 		p := &list[i]
@@ -130,6 +160,10 @@ func (a *App) printNotes(list []profile.Profile, active string, now time.Time) {
 			notes = append(notes, a.style(styleYellow, "!")+" "+p.Name+": "+a.expiryOf(exp, now))
 		}
 	}
+	return notes
+}
+
+func (a *App) printNotes(notes []string) {
 	if len(notes) > 0 {
 		a.writeln()
 		for _, n := range notes {

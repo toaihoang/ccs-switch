@@ -150,7 +150,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Switch any time',
-          text: 'Open Toa from the Start menu and type the number of the account you want. Prefer the terminal? Run `toa`.',
+          text: 'Open Toa from the Start menu, pick the account with the arrow keys and press Enter. Prefer the terminal? Run `toa`.',
         },
       ],
     },
@@ -306,7 +306,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Chuyển bất cứ lúc nào',
-          text: 'Mở Toa trong Start menu rồi gõ số của tài khoản muốn dùng. Quen dùng terminal? Chạy `toa`.',
+          text: 'Mở Toa trong Start menu, chọn tài khoản bằng phím mũi tên rồi nhấn Enter. Quen dùng terminal? Chạy `toa`.',
         },
       ],
     },
