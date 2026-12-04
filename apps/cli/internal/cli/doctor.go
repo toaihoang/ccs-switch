@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"toa/internal/claude"
+	"toa/internal/secret"
 	"toa/internal/update"
 )
 
@@ -41,6 +42,7 @@ func (a *App) cmdDoctor(ctx context.Context) error {
 		a.checkClaudeCode,
 		a.checkLogin,
 		a.checkProfiles,
+		a.checkSealing,
 		a.checkStatusLine,
 		a.checkSchedule,
 	}
@@ -164,6 +166,21 @@ func (a *App) checkLogin(context.Context) []finding {
 		return []finding{{sev: sevOK, text: a.t(msgDoctorLoggedIn, name)}}
 	}
 	return []finding{{sev: sevWarn, text: a.t(msgDoctorLiveNotSaved, acct.Email), hint: "toa add"}}
+}
+
+// checkSealing tells how saved logins are protected, and names those that
+// cannot be opened, which toa then leaves out of every list.
+func (a *App) checkSealing(context.Context) []finding {
+	var out []finding
+	for _, name := range a.store.Unreadable() {
+		out = append(out, finding{sev: sevWarn, text: a.t(msgDoctorUnreadable, name), hint: "toa login <email>"})
+	}
+	if secret.Supported {
+		out = append(out, finding{sev: sevOK, text: a.t(msgDoctorSealed)})
+	} else {
+		out = append(out, finding{sev: sevInfo, text: a.t(msgDoctorNotSealed)})
+	}
+	return out
 }
 
 func (a *App) checkProfiles(context.Context) []finding {

@@ -106,6 +106,7 @@ Run `toa lang` to see the current language and where it comes from, and `toa lan
 
 - A Claude Code login consists of `~/.claude/.credentials.json` (tokens) and the `oauthAccount` key in `~/.claude.json` (email, organization). If `CLAUDE_CONFIG_DIR` is set, both live in that directory instead.
 - On macOS, Claude Code keeps the tokens in the login Keychain instead, as the item `Claude Code-credentials` (with `CLAUDE_CONFIG_DIR` set, the name ends with the first 8 hex digits of the SHA-256 of that path). toa reads and writes that item with `/usr/bin/security`, passing the token on standard input so it does not appear in the process list. When the Keychain is locked, as over SSH, Claude Code and toa use `.credentials.json` instead.
+- On Windows, the tokens toa saves in `~/.toa/profiles/<name>/credentials.json` are encrypted with DPAPI (`CryptProtectData`, tied to toa by an extra key): only your Windows account on this computer can decrypt them, so a copy of `~/.toa` is useless on another computer or to another user. The file stays JSON, `{"sealed":"dpapi","data":"..."}`. Logins saved by an older toa are encrypted the first time toa reads them, under the profile's lock, so a renewal running at the same moment is never overwritten. toa decrypts a token only to hand it to Claude Code when switching. An older toa cannot read encrypted logins, so do not go back to a version before 1.19.0. `toa doctor` shows whether saved logins are encrypted and names any it cannot open, such as a `~/.toa` copied from another computer, which `toa ls` leaves out; sign in to those again.
 - `toa add` copies both into `~/.toa/profiles/<name>/`.
 - `toa <name>` first saves the active tokens back to their own profile (Claude Code rotates refresh tokens, so the saved copy must stay current), then writes the target profile. Only the `oauthAccount` key of `.claude.json` is replaced; all other keys are preserved. Every file is written atomically (temporary file plus rename).
 - On first use, the original login is backed up to `~/.toa/backup/`.
@@ -151,6 +152,7 @@ internal/
   proc/               Whether a process is still running, for the 'toa run' marker
   term/               Key-by-key terminal input and key decoding for the arrow-key menu
   tray/               Windows notification area icon, its menu and its start at sign-in
+  secret/             Encryption of saved logins: DPAPI on Windows
   i18n/               Supported languages and system language detection
   config/             Settings file (~/.toa/config.json)
   atomicfile/         Crash-safe file writes (temporary file plus rename)
@@ -214,7 +216,7 @@ The version comes from the latest git tag: run `git tag v1.5.0`, then `.\scripts
 - The macOS build is not notarized: install it with the `install.sh` command, or remove the quarantine mark as shown in [Installation](#macos-and-linux-manual).
 - On macOS, a `CLAUDE_CONFIG_DIR` path with accented letters may name a different Keychain item than Claude Code expects (Claude Code normalizes the path to Unicode NFC first; toa does not).
 - The executables are not code-signed, so Windows SmartScreen warns on first run (see [Installation](#windows)).
-- Saved tokens are plain files with the same protection as the original `.credentials.json` (on macOS, they are not kept in the Keychain).
+- On macOS and Linux, saved tokens are plain files with the same protection as the original `.credentials.json` (on macOS, they are not kept in the Keychain). On Windows they are encrypted, but the logins Claude Code itself uses (`~/.claude/.credentials.json`, and the copies `toa run` gives it in `~/.toa/run`) stay plain, as Claude Code needs them, and so does the one-time copy in `~/.toa/backup`, kept so it can be restored by hand.
 - Renewing rotates the refresh token, so if the same account is also signed in with the same saved token on another computer, that copy stops working. The renewal endpoint is not a documented API and may change; renewal then fails quietly and accounts behave as before.
 - A running Claude Code session keeps the previous token in memory and may write it back when it refreshes, so start a new session after switching.
 

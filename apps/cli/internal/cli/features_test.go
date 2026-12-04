@@ -223,7 +223,7 @@ func TestDoctor(t *testing.T) {
 	for _, want := range []string{
 		"2 copies of toa are on PATH", `D:\dev\toa.exe  (v1.10.0)`, `C:\Programs\toa\toa.exe  (v1.9.0)`,
 		"toa is up to date", `Logged in as "bob@example.com"`, "2 saved account(s), all signed in",
-		"The status line shows the toa account", "No problems found.",
+		"The status line shows the toa account", "Saved logins are", "No problems found.",
 	} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("doctor output is missing %q:\n%s", want, out)

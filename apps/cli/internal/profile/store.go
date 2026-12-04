@@ -2,6 +2,7 @@
 package profile
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,6 +16,7 @@ import (
 
 	"toa/internal/atomicfile"
 	"toa/internal/claude"
+	"toa/internal/secret"
 )
 
 const (
@@ -169,16 +171,43 @@ func (s *Store) List() ([]Profile, error) {
 	return list, nil
 }
 
+// Unreadable lists the profiles whose saved login cannot be opened, such as
+// one sealed on another computer; [Store.List] leaves them out.
+func (s *Store) Unreadable() []string {
+	entries, err := os.ReadDir(s.profilesDir())
+	if err != nil {
+		return nil
+	}
+	var names []string
+	for _, e := range entries {
+		raw, err := os.ReadFile(filepath.Join(s.profileDir(e.Name()), credentialsFile))
+		if !e.IsDir() || err != nil {
+			continue // Not a profile, or half written.
+		}
+		if _, err := secret.Open(raw); err != nil {
+			names = append(names, e.Name())
+		}
+	}
+	return names
+}
+
 // Load returns the saved login or a [*NotFoundError].
 func (s *Store) Load(name string) (claude.Session, error) {
 	dir := s.profileDir(name)
 
-	creds, err := os.ReadFile(filepath.Join(dir, credentialsFile))
+	raw, err := os.ReadFile(filepath.Join(dir, credentialsFile))
 	if errors.Is(err, fs.ErrNotExist) {
 		return claude.Session{}, &NotFoundError{Name: name}
 	}
 	if err != nil {
 		return claude.Session{}, err
+	}
+	creds, err := secret.Open(raw)
+	if err != nil {
+		return claude.Session{}, err
+	}
+	if !secret.IsSealed(raw) {
+		s.sealSaved(name, raw)
 	}
 
 	acct, err := os.ReadFile(filepath.Join(dir, accountFile))
@@ -204,7 +233,7 @@ func (s *Store) Save(name string, sess claude.Session) error {
 	if err := os.MkdirAll(dir, dirPerm); err != nil {
 		return err
 	}
-	if err := atomicfile.Write(filepath.Join(dir, credentialsFile), sess.Credentials, filePerm); err != nil {
+	if err := writeCredentials(filepath.Join(dir, credentialsFile), sess.Credentials); err != nil {
 		return err
 	}
 	if err := atomicfile.Write(filepath.Join(dir, accountFile), sess.Account, filePerm); err != nil {
@@ -229,10 +258,39 @@ func (s *Store) SaveCredentials(name string, creds []byte) error {
 	if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
 		return &NotFoundError{Name: name}
 	}
-	if err := atomicfile.Write(path, creds, filePerm); err != nil {
+	if err := writeCredentials(path, creds); err != nil {
 		return err
 	}
 	return s.clearRevoked(name)
+}
+
+// writeCredentials saves a login sealed with [secret.Seal].
+func writeCredentials(path string, creds []byte) error {
+	sealed, err := secret.Seal(creds)
+	if err != nil {
+		return err
+	}
+	return atomicfile.Write(path, sealed, filePerm)
+}
+
+// sealSaved seals a login saved in the clear by an older toa. It holds the
+// profile's lock and checks the file did not change, so it cannot write back
+// an old token over one a refresh has just saved; when the lock is taken it
+// leaves the file for a later run.
+func (s *Store) sealSaved(name string, raw []byte) {
+	if !secret.Supported {
+		return
+	}
+	unlock, err := s.Lock(name)
+	if err != nil {
+		return
+	}
+	defer unlock()
+	path := filepath.Join(s.profileDir(name), credentialsFile)
+	if now, err := os.ReadFile(path); err != nil || !bytes.Equal(now, raw) {
+		return
+	}
+	_ = writeCredentials(path, raw)
 }
 
 // MarkRevoked records that the server refused the profile's refresh token, so

@@ -216,6 +216,9 @@ const (
 	msgDoctorRevoked
 	msgDoctorExpiring
 	msgDoctorRenewalOff
+	msgDoctorSealed
+	msgDoctorNotSealed
+	msgDoctorUnreadable
 	msgDoctorProfilesOK
 	msgDoctorStatusLineOff
 	msgDoctorStatusLineOther
