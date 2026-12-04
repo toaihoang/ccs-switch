@@ -34,6 +34,11 @@ interface Item {
 /** Line icons for the features, drawn by components/FeatureIcon.astro. */
 export type FeatureIconName = 'switch' | 'tray' | 'renew' | 'usage' | 'two' | 'lock' | 'shield' | 'download' | 'language';
 
+interface CommandGroup {
+  heading: string;
+  rows: [command: string, description: string][];
+}
+
 interface Feature {
   icon: FeatureIconName;
   title: string;
@@ -56,7 +61,14 @@ export interface Content {
   /** highlights are shown large; items are the shorter list below them. */
   features: { heading: string; highlights: Feature[]; items: Feature[] };
   steps: { heading: string; items: Item[] };
-  commands: { heading: string; rows: [command: string, description: string][] };
+  /** Commands by how often they are needed; more is a closing line with inline `code`. */
+  commands: {
+    heading: string;
+    daily: CommandGroup;
+    setup: CommandGroup;
+    asNeeded: CommandGroup;
+    more: string;
+  };
   download: {
     heading: string;
     /** Opens the lead: price, or price and license when showSource is true. */
@@ -165,20 +177,34 @@ export const ui: Record<Lang, Content> = {
     },
     commands: {
       heading: 'For terminal users',
-      rows: [
-        ['toa', 'Open the account menu: arrow keys to choose, Enter to switch'],
-        ['toa alice', 'Switch to the account whose name starts with "alice"'],
-        ['toa ls', 'List saved accounts with their 5-hour and weekly usage'],
-        ['toa ls --json', 'The same list as JSON for scripts, without any token'],
-        ['toa login [email]', 'Log in to a new account and save it'],
-        ['toa run work', 'Open Claude Code as another account, next to the active one'],
-        ['toa statusline on', "Show the account in use and its usage in Claude Code's status line"],
-        ['toa tray on', 'Show toa next to the clock (Windows)'],
-        ['toa doctor', 'Find setup problems and logins that need signing in again'],
-        ['toa update', 'Install the latest version'],
-        ['toa completion powershell', 'Print the script that makes Tab complete commands and account names'],
-        ['toa --help', 'See every command'],
-      ],
+      daily: {
+        heading: 'Every day',
+        rows: [
+          ['toa', 'Open the menu and choose with the arrow keys'],
+          ['toa work', 'Switch to the account "work" at once'],
+          ['toa ls', 'See your accounts and their usage'],
+        ],
+      },
+      setup: {
+        heading: 'Once, to set up',
+        rows: [
+          ['toa statusline on', 'Show the account in use and its usage at the bottom of Claude Code'],
+          [
+            'toa completion powershell | Out-String | Invoke-Expression',
+            'Add this line to your PowerShell `$PROFILE` so Tab completes commands and account names. For bash and zsh, see `toa help completion`.',
+          ],
+        ],
+      },
+      asNeeded: {
+        heading: 'When you need it',
+        rows: [
+          ['toa login [email]', 'Add a new account'],
+          ['toa run work', 'Open a second account next to the active one'],
+          ['toa doctor', 'Find setup problems and logins to sign in to again'],
+          ['toa update', 'Install the latest version'],
+        ],
+      },
+      more: 'Every command: `toa --help` · JSON for scripts: `toa ls --json`',
     },
     download: {
       heading: 'Download toa',
@@ -342,20 +368,34 @@ export const ui: Record<Lang, Content> = {
     },
     commands: {
       heading: 'Dành cho người dùng terminal',
-      rows: [
-        ['toa', 'Mở menu chọn tài khoản: phím mũi tên để chọn, Enter để chuyển'],
-        ['toa alice', 'Chuyển sang tài khoản có tên bắt đầu bằng "alice"'],
-        ['toa ls', 'Xem các tài khoản đã lưu cùng mức dùng 5 giờ và tuần'],
-        ['toa ls --json', 'Danh sách đó ở dạng JSON cho script, không kèm token nào'],
-        ['toa login [email]', 'Đăng nhập tài khoản mới và tự lưu'],
-        ['toa run work', 'Mở Claude Code bằng tài khoản khác, song song với tài khoản đang dùng'],
-        ['toa statusline on', 'Hiện tài khoản đang dùng và mức dùng trên thanh trạng thái Claude Code'],
-        ['toa tray on', 'Hiện toa cạnh đồng hồ (Windows)'],
-        ['toa doctor', 'Tìm lỗi cài đặt và tài khoản cần đăng nhập lại'],
-        ['toa update', 'Cài phiên bản mới nhất'],
-        ['toa completion powershell', 'In script giúp phím Tab gợi ý lệnh và tên tài khoản'],
-        ['toa --help', 'Xem tất cả các lệnh'],
-      ],
+      daily: {
+        heading: 'Hằng ngày',
+        rows: [
+          ['toa', 'Mở menu, chọn bằng phím mũi tên'],
+          ['toa work', 'Chuyển ngay sang tài khoản "work"'],
+          ['toa ls', 'Xem các tài khoản và mức dùng'],
+        ],
+      },
+      setup: {
+        heading: 'Cài một lần',
+        rows: [
+          ['toa statusline on', 'Hiện tài khoản đang dùng và mức dùng ở cuối màn hình Claude Code'],
+          [
+            'toa completion powershell | Out-String | Invoke-Expression',
+            'Thêm dòng này vào `$PROFILE` của PowerShell để phím Tab gợi ý lệnh và tên tài khoản. Với bash và zsh, xem `toa help completion`.',
+          ],
+        ],
+      },
+      asNeeded: {
+        heading: 'Khi cần',
+        rows: [
+          ['toa login [email]', 'Thêm tài khoản mới'],
+          ['toa run work', 'Mở tài khoản thứ hai song song với tài khoản đang dùng'],
+          ['toa doctor', 'Tìm lỗi cài đặt và tài khoản cần đăng nhập lại'],
+          ['toa update', 'Cài phiên bản mới nhất'],
+        ],
+      },
+      more: 'Mọi lệnh: `toa --help` · JSON cho script: `toa ls --json`',
     },
     download: {
       heading: 'Tải toa',

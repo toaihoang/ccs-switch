@@ -127,22 +127,41 @@ const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
       </ol>
 
       <h2 class="sub-heading">{t.commands.heading}</h2>
-      <div class="table-wrap">
-        <table class="commands">
-          <tbody>
-            {
-              t.commands.rows.map(([command, description]) => (
-                <tr>
-                  <td>
-                    <code>{command}</code>
-                  </td>
-                  <td>{description}</td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
+      <div class="card commands-daily">
+        <h3>{t.commands.daily.heading}</h3>
+        <dl>
+          {
+            t.commands.daily.rows.map(([command, description]) => (
+              <div>
+                <dt>
+                  <code>{command}</code>
+                </dt>
+                <dd set:html={inlineCode(description)} />
+              </div>
+            ))
+          }
+        </dl>
       </div>
+      <div class="commands-groups">
+        {
+          [t.commands.setup, t.commands.asNeeded].map((group) => (
+            <section>
+              <h3>{group.heading}</h3>
+              <dl>
+                {group.rows.map(([command, description]) => (
+                  <div>
+                    <dt>
+                      <code>{command}</code>
+                    </dt>
+                    <dd set:html={inlineCode(description)} />
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))
+        }
+      </div>
+      <p class="commands-more" set:html={inlineCode(t.commands.more)} />
     </div>
   </section>
 
