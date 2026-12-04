@@ -7,7 +7,9 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
+	"toa/internal/claude"
 	"toa/internal/config"
 )
 
@@ -230,7 +232,7 @@ func TestTrayMenu(t *testing.T) {
 		t.Fatal(err)
 	}
 	items = a.trayMenu()
-	if !strings.Contains(items[0].Title, "sign in again") {
+	if !strings.HasSuffix(items[0].Title, "\tsign in again") {
 		t.Errorf("refused login title = %q", items[0].Title)
 	}
 	items[0].OnClick()
@@ -248,6 +250,20 @@ func TestTraySwitchFailureIsShown(t *testing.T) {
 	a.traySwitch("alice")
 	if len(*notes) != 1 || (*notes)[0] != "Could not switch to alice: Account is open in 'toa run'" {
 		t.Errorf("notes = %q", *notes)
+	}
+}
+
+func TestTrayUsageNamesEachNumber(t *testing.T) {
+	a, _ := newTestApp(t, "")
+	if got := a.trayUsage(0, 1, 22, 2); got != "Session 0% · Weekly 22%" {
+		t.Errorf("trayUsage = %q", got)
+	}
+	if got := a.trayUsage(5, 2, 3, 3); got != "Session \u20075% · Weekly \u2007\u20073%" {
+		t.Errorf("padded trayUsage = %q", got)
+	}
+	now := time.Now()
+	if got := trayPercent(&claude.Limit{Percent: 21.6, ResetsAt: now.Add(time.Hour)}, now); got != 22 {
+		t.Errorf("trayPercent = %d, want 22", got)
 	}
 }
 

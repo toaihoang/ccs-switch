@@ -2,10 +2,10 @@ package cli
 
 import (
 	"errors"
-	"fmt"
 	"math"
 	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 	"time"
 
@@ -213,6 +213,8 @@ func (a *App) trayMenu() []tray.Item {
 	}
 
 	var items []tray.Item
+	type usageRow struct{ item, session, weekly int }
+	var usage []usageRow
 	for i := range list {
 		p := &list[i]
 		name := p.Name
@@ -228,25 +230,31 @@ func (a *App) trayMenu() []tray.Item {
 			}
 		}
 
+		// A tab puts what follows in a right-aligned column of the menu.
 		item := tray.Item{Title: title, Checked: isActive}
 		switch {
 		case p.Revoked:
-			item.Title += " — " + a.t(msgTrayNeedsSignIn)
+			item.Title += "\t" + a.t(msgTrayNeedsSignIn)
 			item.OnClick = func() { a.trayOpen("--open-url", loginLink(name)) }
-		case isActive:
-			if known {
-				item.Title += " — " + trayPercent(session, now) + " · " + trayPercent(weekly, now)
-			}
-		default:
-			if known {
-				item.Title += " — " + trayPercent(session, now) + " · " + trayPercent(weekly, now)
-			}
+		case known:
+			usage = append(usage, usageRow{len(items), trayPercent(session, now), trayPercent(weekly, now)})
+		}
+		if !p.Revoked && !isActive {
 			item.OnClick = func() { a.traySwitch(name) }
 		}
 		items = append(items, item)
 	}
 	if len(items) == 0 {
 		items = append(items, tray.Item{Title: a.t(msgTrayNoAccounts), Disabled: true})
+	}
+	// Numbers padded to the same width keep the labels of every line in line.
+	sessionWidth, weeklyWidth := 0, 0
+	for _, u := range usage {
+		sessionWidth = max(sessionWidth, len(strconv.Itoa(u.session)))
+		weeklyWidth = max(weeklyWidth, len(strconv.Itoa(u.weekly)))
+	}
+	for _, u := range usage {
+		items[u.item].Title += "\t" + a.trayUsage(u.session, sessionWidth, u.weekly, weeklyWidth)
 	}
 
 	autostart := a.trayCtl != nil && a.trayCtl.Autostart()
@@ -259,8 +267,23 @@ func (a *App) trayMenu() []tray.Item {
 	)
 }
 
-func trayPercent(l *claude.Limit, now time.Time) string {
-	return fmt.Sprintf("%.0f%%", math.Min(math.Max(l.At(now), 0), 100))
+// trayUsage names each number, as the status line does: "Session 0% · Weekly 22%".
+// Each number is padded to width digits with figure spaces, which are as wide
+// as a digit, so the right-aligned column lines up on every line.
+func (a *App) trayUsage(session, sessionWidth, weekly, weeklyWidth int) string {
+	return a.t(msgLabelSession) + " " + padPercent(session, sessionWidth) + " · " +
+		a.t(msgLabelWeekly) + " " + padPercent(weekly, weeklyWidth)
+}
+
+const figureSpace = "\u2007"
+
+func padPercent(n, width int) string {
+	s := strconv.Itoa(n)
+	return strings.Repeat(figureSpace, max(width-len(s), 0)) + s + "%"
+}
+
+func trayPercent(l *claude.Limit, now time.Time) int {
+	return int(math.Round(math.Min(math.Max(l.At(now), 0), 100)))
 }
 
 // traySwitch runs 'toa use' and shows what it said as a notification.

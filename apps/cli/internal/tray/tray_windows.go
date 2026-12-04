@@ -420,13 +420,29 @@ func Start(exe string) error {
 
 // OpenConsole runs exe with args in a new console window, as the Start menu
 // shortcut does, so toa pauses before the window closes.
+//
+// It calls CreateProcess itself: os/exec always hands the child standard
+// handles, the null device when none are set, so toa would read no keys and
+// print nothing in the new window, and close it at once. Without them the
+// child uses the keyboard and screen of its new console.
 func OpenConsole(exe string, args ...string) error {
-	cmd := exec.Command(exe, args...) //nolint:gosec // G204: toa runs itself.
-	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: createNewConsole}
-	if err := cmd.Start(); err != nil {
+	words := []string{syscall.EscapeArg(exe)}
+	for _, a := range args {
+		words = append(words, syscall.EscapeArg(a))
+	}
+	cmdLine, err := syscall.UTF16PtrFromString(strings.Join(words, " "))
+	if err != nil {
 		return err
 	}
-	return cmd.Process.Release()
+	si := syscall.StartupInfo{}
+	si.Cb = uint32(unsafe.Sizeof(si))
+	var pi syscall.ProcessInformation
+	if err := syscall.CreateProcess(nil, cmdLine, nil, nil, false,
+		createNewConsole, nil, nil, &si, &pi); err != nil {
+		return err
+	}
+	_ = syscall.CloseHandle(pi.Thread)
+	return syscall.CloseHandle(pi.Process)
 }
 
 const (
