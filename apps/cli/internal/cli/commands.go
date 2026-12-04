@@ -18,10 +18,15 @@ type command struct {
 	Aliases     []string
 	Arg         msgKey // Placeholder shown in usage; msgNone when the command takes no argument.
 	ArgRequired bool
-	Group       msgKey
-	Short       msgKey
-	Long        msgKey
-	Examples    []example
+	// Arg2 is a second argument, after Arg; msgNone when there is none. With
+	// Arg2Rest it takes every remaining word, so a label needs no quotes.
+	Arg2         msgKey
+	Arg2Required bool
+	Arg2Rest     bool
+	Group        msgKey
+	Short        msgKey
+	Long         msgKey
+	Examples     []example
 }
 
 var commands = []command{
@@ -56,6 +61,34 @@ var commands = []command{
 			{"toa refresh", msgRefreshExAll},
 			{"toa refresh bob", msgRefreshExOne},
 		},
+	},
+	{
+		Name:        "label",
+		Aliases:     []string{"tag"},
+		Arg:         msgArgName,
+		ArgRequired: true,
+		Arg2:        msgArgLabel,
+		Arg2Rest:    true,
+		Group:       msgGroupAccounts,
+		Short:       msgLabelShort,
+		Long:        msgLabelLong,
+		Examples: []example{
+			{"toa label dev R1 Concepts - Work", msgLabelExSet},
+			{"toa label dev", msgLabelExShow},
+			{"toa label dev --clear", msgLabelExClear},
+		},
+	},
+	{
+		Name:         "rename",
+		Aliases:      []string{"mv"},
+		Arg:          msgArgName,
+		ArgRequired:  true,
+		Arg2:         msgArgNewName,
+		Arg2Required: true,
+		Group:        msgGroupAccounts,
+		Short:        msgRenameShort,
+		Long:         msgRenameLong,
+		Examples:     []example{{"toa rename dev@r1concepts.com work", msgNone}},
 	},
 	{
 		Name:     "current",
@@ -189,35 +222,50 @@ func isCommandName(name string) bool {
 	return ok
 }
 
-// argLabel returns, for example, "<name>" or "[email]" in the app's language.
+// argLabel returns, for example, "<name>", "[email]" or "<name> [label]" in
+// the app's language.
 func (a *App) argLabel(c *command) string {
-	if c.Arg == msgNone {
-		return ""
+	label := func(key msgKey, required bool) string {
+		if key == msgNone {
+			return ""
+		}
+		if required {
+			return "<" + a.t(key) + ">"
+		}
+		return "[" + a.t(key) + "]"
 	}
-	if c.ArgRequired {
-		return "<" + a.t(c.Arg) + ">"
-	}
-	return "[" + a.t(c.Arg) + "]"
+	return strings.TrimSpace(label(c.Arg, c.ArgRequired) + " " + label(c.Arg2, c.Arg2Required))
 }
 
 func (a *App) usageLine(c *command) string {
 	return strings.TrimSpace("toa " + c.Name + " " + a.argLabel(c))
 }
 
-func (a *App) checkArgs(c *command, rest []string) (string, error) {
+// checkArgs returns the arguments of c, at most two: with Arg2Rest the words
+// after the first are joined into the second.
+func (a *App) checkArgs(c *command, rest []string) ([]string, error) {
 	minArgs, maxArgs := 0, 0
-	switch {
-	case c.ArgRequired:
-		minArgs, maxArgs = 1, 1
-	case c.Arg != msgNone:
+	if c.Arg != msgNone {
 		maxArgs = 1
+		if c.ArgRequired {
+			minArgs = 1
+		}
+	}
+	if c.Arg2 != msgNone {
+		maxArgs = 2
+		if c.Arg2Required {
+			minArgs = 2
+		}
+		if c.Arg2Rest {
+			maxArgs = len(rest) + 2
+		}
 	}
 
 	if len(rest) < minArgs || len(rest) > maxArgs {
-		return "", errors.New(a.t(msgErrWrongArgs, a.usageLine(c), c.Name))
+		return nil, errors.New(a.t(msgErrWrongArgs, a.usageLine(c), c.Name))
 	}
-	if len(rest) == 1 {
-		return rest[0], nil
+	if c.Arg2Rest && len(rest) > 2 {
+		rest = []string{rest[0], strings.Join(rest[1:], " ")}
 	}
-	return "", nil
+	return rest, nil
 }

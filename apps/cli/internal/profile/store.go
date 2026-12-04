@@ -22,6 +22,7 @@ const (
 	accountFile     = "account.json"
 	usageFile       = "usage.json"
 	revokedFile     = "revoked"
+	labelFile       = "label.txt"
 	lockFile        = ".lock"
 	dirPerm         = 0o700
 	filePerm        = 0o600
@@ -45,6 +46,15 @@ func (e *InvalidNameError) Error() string {
 	return fmt.Sprintf("invalid name %q: use up to 64 letters, digits or . _ - @ +, not starting with -", e.Name)
 }
 
+// ExistsError reports that a profile named Name already exists.
+type ExistsError struct {
+	Name string
+}
+
+func (e *ExistsError) Error() string {
+	return fmt.Sprintf("profile %q already exists", e.Name)
+}
+
 // AmbiguousNameError reports a prefix that matches more than one profile.
 type AmbiguousNameError struct {
 	Input   string
@@ -65,6 +75,8 @@ type Profile struct {
 	Usage   claude.Usage
 	// Revoked is set when the server last refused the saved refresh token.
 	Revoked bool
+	// Label is the user's own description, e.g. "Work"; empty when none is set.
+	Label string
 }
 
 // ErrLocked means another toa process is updating the profile right now.
@@ -149,6 +161,7 @@ func (s *Store) List() ([]Profile, error) {
 			Token:   sess.TokenInfo(),
 			Usage:   sess.UsageInfo(),
 			Revoked: s.IsRevoked(e.Name()),
+			Label:   s.Label(e.Name()),
 		})
 	}
 
@@ -272,6 +285,74 @@ func (s *Store) Lock(name string) (unlock func(), err error) {
 		_ = os.Remove(path) // Left behind by a toa that crashed; take it over.
 	}
 	return nil, ErrLocked
+}
+
+// Label returns the label of profile name, or "" when it has none.
+func (s *Store) Label(name string) string {
+	data, err := os.ReadFile(filepath.Join(s.profileDir(name), labelFile))
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(data))
+}
+
+// SetLabel sets the label of an existing profile; an empty label removes it.
+// It is kept in its own file, so saving new tokens never touches it.
+func (s *Store) SetLabel(name, label string) error {
+	if err := ValidateName(name); err != nil {
+		return err
+	}
+	if _, err := os.Stat(filepath.Join(s.profileDir(name), credentialsFile)); errors.Is(err, fs.ErrNotExist) {
+		return &NotFoundError{Name: name}
+	}
+
+	path := filepath.Join(s.profileDir(name), labelFile)
+	if label == "" {
+		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+		return nil
+	}
+	return atomicfile.Write(path, []byte(label+"\n"), filePerm)
+}
+
+// Rename gives profile oldName the name newName, with its tokens, limits and
+// label. Only the letter case may change when the names are otherwise equal.
+func (s *Store) Rename(oldName, newName string) error {
+	if err := ValidateName(oldName); err != nil {
+		return err
+	}
+	if err := ValidateName(newName); err != nil {
+		return err
+	}
+	oldDir, newDir := s.profileDir(oldName), s.profileDir(newName)
+	if _, err := os.Stat(filepath.Join(oldDir, credentialsFile)); errors.Is(err, fs.ErrNotExist) {
+		return &NotFoundError{Name: oldName}
+	}
+	if !strings.EqualFold(oldName, newName) {
+		if _, err := os.Stat(newDir); !errors.Is(err, fs.ErrNotExist) {
+			return &ExistsError{Name: newName}
+		}
+	}
+
+	// Wait for no renewal: taking the lock and letting it go proves none runs.
+	unlock, err := s.Lock(oldName)
+	if err != nil {
+		return err
+	}
+	unlock()
+
+	// A detour through a temporary name makes case-only renames work on
+	// file systems that ignore case, such as Windows and macOS.
+	tmp := oldDir + ".renaming"
+	if err := os.Rename(oldDir, tmp); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, newDir); err != nil {
+		_ = os.Rename(tmp, oldDir)
+		return err
+	}
+	return nil
 }
 
 // Remove deletes profile name.

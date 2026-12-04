@@ -40,6 +40,8 @@ const (
 	msgArgArgument
 	msgArgLanguage
 	msgArgOnOff
+	msgArgLabel
+	msgArgNewName
 
 	// Command help.
 	msgUseShort
@@ -87,6 +89,13 @@ const (
 	msgStatusLineExShow
 	msgDoctorShort
 	msgDoctorLong
+	msgLabelShort
+	msgLabelLong
+	msgLabelExSet
+	msgLabelExShow
+	msgLabelExClear
+	msgRenameShort
+	msgRenameLong
 
 	// Command output.
 	msgAlreadyUsing
@@ -174,6 +183,12 @@ const (
 	msgDoctorStatusLineOther
 	msgDoctorStatusLineBroken
 	msgDoctorStatusLineOn
+	msgLabelShow
+	msgLabelNone
+	msgLabelSet
+	msgLabelCleared
+	msgRenameSame
+	msgRenamed
 
 	// Installation.
 	msgWelcome
@@ -236,6 +251,9 @@ const (
 	msgErrUpdateCheck
 	msgErrUpdateFailed
 	msgErrDoctorProblems
+	msgErrInvalidLabel
+	msgErrProfileExists
+	msgErrProfileBusy
 
 	msgCount // Must stay last; the catalog test uses it.
 )

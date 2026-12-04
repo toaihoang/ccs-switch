@@ -153,6 +153,7 @@ func (a *App) formatError(err error) string {
 		notFound  *profile.NotFoundError
 		invalid   *profile.InvalidNameError
 		ambiguous *profile.AmbiguousNameError
+		exists    *profile.ExistsError
 		failed    *claude.CommandError
 	)
 	switch {
@@ -162,6 +163,10 @@ func (a *App) formatError(err error) string {
 		return a.t(msgErrClaudeMissing)
 	case errors.As(err, &notFound):
 		return a.t(msgErrNoProfile, notFound.Name)
+	case errors.As(err, &exists):
+		return a.t(msgErrProfileExists, exists.Name)
+	case errors.Is(err, profile.ErrLocked):
+		return a.t(msgErrProfileBusy)
 	case errors.As(err, &invalid):
 		return a.t(msgErrInvalidName, invalid.Name)
 	case errors.As(err, &ambiguous):
@@ -197,11 +202,11 @@ func (a *App) Run(ctx context.Context, args []string) error {
 		return nil
 	}
 
-	arg, err := a.checkArgs(c, rest)
+	args, err := a.checkArgs(c, rest)
 	if err != nil {
 		return err
 	}
-	return a.runCommand(ctx, c, arg)
+	return a.runCommand(ctx, c, args)
 }
 
 // runShortcut handles "toa <name>", the short form of "toa use <name>".
@@ -215,8 +220,20 @@ func (a *App) runShortcut(ctx context.Context, first string, rest []string) erro
 	return a.cmdUse(ctx, first)
 }
 
-func (a *App) runCommand(ctx context.Context, c *command, arg string) error {
+func (a *App) runCommand(ctx context.Context, c *command, args []string) error {
+	arg, arg2 := "", ""
+	if len(args) > 0 {
+		arg = args[0]
+	}
+	if len(args) > 1 {
+		arg2 = args[1]
+	}
+
 	switch c.Name {
+	case "label":
+		return a.cmdLabel(arg, arg2, len(args) > 1)
+	case "rename":
+		return a.cmdRename(arg, arg2)
 	case "use":
 		return a.cmdUse(ctx, arg)
 	case "ls":

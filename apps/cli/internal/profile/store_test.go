@@ -233,3 +233,36 @@ func TestSaveCredentialsNeedsAnExistingProfile(t *testing.T) {
 		t.Errorf("err = %v, want NotFoundError", err)
 	}
 }
+
+func TestRenameAndLabel(t *testing.T) {
+	s := newTestStore(t, "alice", "bob")
+
+	var notFound *NotFoundError
+	if err := s.SetLabel("ghost", "x"); !errors.As(err, &notFound) {
+		t.Errorf("SetLabel on a missing profile: err = %v", err)
+	}
+	if err := s.SetLabel("alice", "Work"); err != nil {
+		t.Fatal(err)
+	}
+
+	var exists *ExistsError
+	if err := s.Rename("alice", "bob"); !errors.As(err, &exists) {
+		t.Errorf("Rename onto bob: err = %v, want ExistsError", err)
+	}
+	if err := s.Rename("ghost", "carol"); !errors.As(err, &notFound) {
+		t.Errorf("Rename of a missing profile: err = %v, want NotFoundError", err)
+	}
+
+	if err := s.Rename("alice", "work"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Load("alice"); !errors.As(err, &notFound) {
+		t.Error("old name still loads")
+	}
+	if got := s.Label("work"); got != "Work" {
+		t.Errorf("label after rename = %q", got)
+	}
+	if name, ok := s.FindByUUID("A"); !ok || name != "work" {
+		t.Errorf("FindByUUID = %q, %v", name, ok)
+	}
+}

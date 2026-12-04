@@ -26,6 +26,7 @@ const (
 	styleRed    = "31"
 	styleGreen  = "32"
 	styleYellow = "33"
+	styleCyan   = "36"
 )
 
 var viWeekdays = [...]string{"CN", "T2", "T3", "T4", "T5", "T6", "T7"}
@@ -158,7 +159,16 @@ func (a *App) cardBody(p *profile.Profile, now time.Time) []cell {
 	if who != "" {
 		rows = append(rows, a.text("", who))
 	}
-	if org := a.organization(acct); org != "" {
+	// The user's label says whose account it is better than "Individual plan",
+	// which only names the kind of plan; a Team or Enterprise name still shows.
+	org := a.organization(acct)
+	if p.Label != "" {
+		rows = append(rows, a.text(styleCyan, p.Label))
+		if acct.Personal() {
+			org = ""
+		}
+	}
+	if org != "" {
 		rows = append(rows, a.text(styleDim, org))
 	}
 	rows = append(rows, cell{})

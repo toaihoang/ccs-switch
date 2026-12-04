@@ -68,6 +68,8 @@ Repeat for each account.
 | `toa alice@example.com` or `toa alice` | Switch immediately (a unique prefix of the name is enough) |
 | `toa ls` | Show each saved account as a card: plan, organization, 5-hour session and weekly usage, login expiry (`●` marks the active one) |
 | `toa refresh [name]` | Renew the saved logins now (toa also renews those about to expire on its own) |
+| `toa label dev R1 Concepts` | Label an account, e.g. with the company that pays for it; shown on its card and in the status line (`--clear` removes it) |
+| `toa rename dev@r1concepts.com work` | Give a saved account a shorter profile name, then switch with `toa work` |
 | `toa current` | Show the active account |
 | `toa rm alice` | Delete a saved account |
 | `toa login [email]` | Log in to a new account through `claude auth login` and save it |
@@ -81,7 +83,7 @@ Repeat for each account.
 | `toa --help`, `toa help <command>`, `toa <command> -h` | Show general or per-command help |
 | `toa -v`, `toa version` | Show the version |
 
-Aliases: `list` = `ls`, `whoami` = `current`, `save` = `add`, `remove` = `rm`, `language` = `lang`, `renew` = `refresh`, `upgrade` = `update`.
+Aliases: `list` = `ls`, `whoami` = `current`, `save` = `add`, `remove` = `rm`, `language` = `lang`, `renew` = `refresh`, `upgrade` = `update`, `tag` = `label`, `mv` = `rename`.
 
 After switching, start a new Claude Code session, or run **Developer: Reload Window** in VS Code.
 
@@ -108,6 +110,7 @@ Run `toa lang` to see the current language and where it comes from, and `toa lan
 - Claude Code renews only the token of the active account. So that saved accounts stay signed in, toa renews their tokens itself: when you run `toa`, `toa ls` or `toa use`, every saved account other than the active one whose access token expires within the hour is renewed with the same OAuth request Claude Code makes (`platform.claude.com/v1/oauth/token`), and `toa refresh` renews them all on demand. The active account is never renewed by toa, because rotating its token would sign out the running Claude Code. A token the server refuses is marked, its card asks for `toa login <email>`, and listings stop retrying it. A lock file per profile keeps two toa processes from renewing the same token. Set `TOA_NO_REFRESH=1` to turn renewal off.
 - `toa statusline on` sets `statusLine` in Claude Code's `settings.json` (in `~/.claude`, or in `CLAUDE_CONFIG_DIR`) to the installed toa and keeps every other setting. It never replaces a status line set up by another tool, and `toa statusline off` removes only its own. Claude Code then runs `toa statusline` while you work and passes the live 5-hour and weekly usage on standard input; the command only reads files, so it stays fast. The line also warns when the login expires within 7 days, when the account is not saved, and when saved logins need signing in again.
 - `toa update` reads `/download/latest.json` from the website (`TOA_UPDATE_URL` overrides the address), downloads the build for this operating system and CPU, checks its size and SHA-256 against that manifest and installs it like `toa install`. `toa` and `toa ls` check for a new release at most once a day, waiting at most 2 seconds, and print one line when there is one; set `TOA_NO_UPDATE_CHECK=1` to turn this off. Development builds are never told to update.
+- Claude reports a Pro or Max plan the same way whether a company or a person pays for it: as a one-person organization named after the email. toa therefore shows such accounts as **Individual plan**, and only Team and Enterprise accounts with the organization name. Use `toa label` to mark which accounts belong to which company; the label is kept in `label.txt` next to the profile, so renewing or syncing tokens never removes it.
 - You do not need `toa logout` before `toa login`. Logging out may revoke the account's tokens, so `toa logout` also deletes its profile; use it only to remove an account from the machine for good.
 
 ## Development

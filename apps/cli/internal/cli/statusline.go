@@ -100,7 +100,11 @@ func (a *App) printStatusLine(now time.Time) {
 
 	parts := []string{}
 	if name, ok := a.store.FindByUUID(acct.UUID); ok {
-		parts = append(parts, a.style(styleGreen, "●")+" "+a.style(styleBold, name))
+		head := a.style(styleGreen, "●") + " " + a.style(styleBold, name)
+		if label := a.store.Label(name); label != "" {
+			head += " " + a.style(styleCyan, "("+label+")")
+		}
+		parts = append(parts, head)
 	} else {
 		parts = append(parts, a.style(styleYellow, "●")+" "+acct.Email+" "+a.style(styleYellow, a.t(msgStatusNotSaved)))
 	}
