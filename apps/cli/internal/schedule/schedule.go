@@ -1,7 +1,8 @@
 // Package schedule runs 'toa refresh --background' on its own, so saved
 // logins stay renewed even when toa is not opened for weeks: with Task
-// Scheduler on Windows, a LaunchAgent on macOS and cron on Linux. Nothing
-// needs administrator rights; the job runs as the current user.
+// Scheduler on Windows, a LaunchAgent on macOS and a systemd user timer on
+// Linux, or cron where systemd is missing. Nothing needs administrator
+// rights; the job runs as the current user.
 package schedule
 
 import (

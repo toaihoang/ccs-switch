@@ -10,12 +10,27 @@ import (
 	"strings"
 )
 
-// Linux runs the background renewal from a crontab line. macOS used to as
-// well; it now uses a LaunchAgent and only removes that line.
+// toa 1.21 and earlier renewed in the background from a crontab line on
+// macOS and Linux. Linux still does where systemd is missing; elsewhere the
+// newer schedule replaces that line.
 
 // cronMarker ends the crontab line of toa, so it can be found and replaced
 // without touching the user's other jobs.
 const cronMarker = "# toa: renew saved logins"
+
+// hasCronLine and cleanCron find and remove the crontab line of toa; tests
+// replace them.
+var (
+	hasCronLine = cronEnabled
+	cleanCron   = func() {
+		if on, err := hasCronLine(); err == nil && on {
+			// macOS may ask once to let the terminal change the crontab. If the
+			// answer is no, the line stays, and startedByOldSchedule makes it
+			// do nothing.
+			_ = cronDisable()
+		}
+	}
+)
 
 func cronDisable() error {
 	lines, err := readCrontab()

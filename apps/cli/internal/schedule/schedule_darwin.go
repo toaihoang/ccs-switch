@@ -29,20 +29,6 @@ var launchctl = func(args ...string) error {
 	return nil
 }
 
-// hasCronLine and cleanCron find and remove the crontab line of an older
-// toa; tests replace them.
-var (
-	hasCronLine = cronEnabled
-	cleanCron   = func() {
-		if on, err := hasCronLine(); err == nil && on {
-			// macOS may ask once to let the terminal change the crontab. If the
-			// answer is no, the line stays, and startedByOldSchedule makes it
-			// do nothing.
-			_ = cronDisable()
-		}
-	}
-)
-
 func agentFile() (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {

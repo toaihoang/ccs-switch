@@ -280,7 +280,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Will an account I rarely use stop working?',
-          text: 'No. Claude Code renews only the account in use, so toa renews the others in the background: every day with Task Scheduler on Windows, every 12 hours with a LaunchAgent on macOS and with cron on Linux. If the server refuses a login, toa shows a notification; on Windows, click it to sign in again.',
+          text: 'No. Claude Code renews only the account in use, so toa renews the others in the background: every day with Task Scheduler on Windows, every 12 hours with a LaunchAgent on macOS and with a systemd timer (or cron) on Linux. If the server refuses a login, toa shows a notification; on Windows, click it to sign in again.',
         },
         {
           title: 'Where is the Toa icon, and how do I hide it?',
@@ -482,7 +482,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Tài khoản lâu không dùng có bị hết hạn không?',
-          text: 'Không. Claude Code chỉ gia hạn tài khoản đang dùng, nên toa tự gia hạn các tài khoản còn lại ở chế độ nền: mỗi ngày bằng Task Scheduler trên Windows, 12 giờ một lần bằng LaunchAgent trên macOS và bằng cron trên Linux. Nếu máy chủ từ chối một đăng nhập, toa hiện thông báo; trên Windows, bấm vào thông báo để đăng nhập lại.',
+          text: 'Không. Claude Code chỉ gia hạn tài khoản đang dùng, nên toa tự gia hạn các tài khoản còn lại ở chế độ nền: mỗi ngày bằng Task Scheduler trên Windows, 12 giờ một lần bằng LaunchAgent trên macOS và bằng systemd timer (hoặc cron) trên Linux. Nếu máy chủ từ chối một đăng nhập, toa hiện thông báo; trên Windows, bấm vào thông báo để đăng nhập lại.',
         },
         {
           title: 'Biểu tượng Toa ở đâu, và ẩn nó thế nào?',

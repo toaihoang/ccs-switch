@@ -281,7 +281,7 @@ var catalogEN = map[msgKey]string{
 	msgColWeek:                "Week",
 	msgNoteRevoked:            "%s: login expired, run 'toa login %s'",
 	msgScheduleShort:          "Renew saved logins in the background",
-	msgScheduleLong:           "'on' renews the saved logins on a schedule, even when you do not open toa for weeks: on Windows with a Task Scheduler task that runs daily and after you sign in, without a window; on macOS with a LaunchAgent that runs every 12 hours, after sleep if a time was missed, and when you sign in; on Linux with a crontab line every 12 hours. It runs as you and needs no administrator rights. 'off' removes it. Without an argument, shows whether it is on and how the last run went.",
+	msgScheduleLong:           "'on' renews the saved logins on a schedule, even when you do not open toa for weeks: on Windows with a Task Scheduler task that runs daily and after you sign in, without a window; on macOS with a LaunchAgent that runs every 12 hours, after sleep if a time was missed, and when you sign in; on Linux with a systemd user timer that runs every 12 hours and catches up on a missed time, or a crontab line where systemd is missing. It runs as you and needs no administrator rights. 'off' removes it. Without an argument, shows whether it is on and how the last run went.",
 	msgScheduleExOn:           "Turn background renewal on",
 	msgScheduleExOff:          "Turn it off",
 	msgScheduleExShow:         "Show its state and last run",
