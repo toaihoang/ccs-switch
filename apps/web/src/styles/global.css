@@ -173,7 +173,8 @@ h3 {
 }
 
 /* Anchored sections stop below the sticky header instead of under it. */
-section[id] {
+section[id],
+#install {
   scroll-margin-top: 60px;
 }
 

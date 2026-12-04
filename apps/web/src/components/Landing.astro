@@ -33,7 +33,14 @@ const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
         <div class="actions">
           {
             windows && (
-              <a class="button primary" href={windows.path} download>
+              <a
+                class="button primary"
+                href={windows.path}
+                download
+                data-os-download
+                data-mac={t.hero.installMac}
+                data-linux={t.hero.installLinux}
+              >
                 {t.hero.download}
               </a>
             )
@@ -50,12 +57,30 @@ const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
         </div>
         <p class="fine-print">
           {release.version}
-          {windows && <> · {megabytes(windows.size)}</>} · {t.hero.requirement}
+          {windows && <span data-windows-size> · {megabytes(windows.size)}</span>} · {t.hero.requirement}
         </p>
       </div>
       <Terminal lang={lang} caption={t.terminalCaption} />
     </div>
   </section>
+  <script is:inline>
+    // On a Mac or Linux the main button leads to the install command, which picks the right build;
+    // the size shown is the Windows file's. Phones and tablets keep the Windows download.
+    (() => {
+      const button = document.querySelector('[data-os-download]');
+      if (!button) return;
+      const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+      const os = /Mac/i.test(platform) ? 'mac' : /Linux/i.test(platform) ? 'linux' : '';
+      // An iPad asking for the desktop site reports itself as a Mac with a touch screen.
+      if (!os || (os === 'mac' && navigator.maxTouchPoints > 1)) return;
+      button.textContent = button.dataset[os];
+      button.href = '#install';
+      button.removeAttribute('download');
+      const size = document.querySelector('[data-windows-size]');
+      if (size) size.remove();
+    })();
+  </script>
 
   <section class="section video-section">
     <div class="container narrow">

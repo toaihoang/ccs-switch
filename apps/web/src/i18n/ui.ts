@@ -53,6 +53,9 @@ export interface Content {
     title: string;
     lead: string;
     download: string;
+    /** Shown instead of download on a Mac or Linux visitor's button, which then leads to the install command. */
+    installMac: string;
+    installLinux: string;
     other: string;
     requirement: string;
   };
@@ -118,9 +121,11 @@ export const ui: Record<Lang, Content> = {
     nav: { features: 'Features', howItWorks: 'How it works', download: 'Download', faq: 'FAQ' },
     hero: {
       eyebrow: 'For Claude Code on Windows, macOS and Linux',
-      title: 'Switch Claude accounts in one command',
-      lead: 'Work and personal Claude accounts on one machine? toa saves each login and switches Claude Code, in the terminal and in VS Code, in under a second: with one command, or one click next to the clock. No more logging out, logging in and waiting for the browser.',
+      title: 'Switch Claude accounts in a second',
+      lead: 'toa saves each Claude login and switches Claude Code, in the terminal and in VS Code, with one click next to the clock or one command. No more logging out and waiting for the browser.',
       download: 'Download for Windows',
+      installMac: 'Install on macOS',
+      installLinux: 'Install on Linux',
       other: 'Other platforms',
       requirement: 'Requires Claude Code. No administrator rights needed.',
     },
@@ -309,9 +314,11 @@ export const ui: Record<Lang, Content> = {
     nav: { features: 'Tính năng', howItWorks: 'Cách dùng', download: 'Tải về', faq: 'Hỏi đáp' },
     hero: {
       eyebrow: 'Dành cho Claude Code trên Windows, macOS và Linux',
-      title: 'Chuyển tài khoản Claude chỉ bằng một lệnh',
-      lead: 'Dùng cả tài khoản Claude công ty và cá nhân trên một máy? toa lưu đăng nhập của từng tài khoản và chuyển Claude Code, cả trong terminal lẫn VS Code, trong chưa tới một giây: chỉ một lệnh, hoặc một cú bấm cạnh đồng hồ. Không còn phải đăng xuất, đăng nhập và chờ trình duyệt.',
+      title: 'Chuyển tài khoản Claude trong một giây',
+      lead: 'toa lưu đăng nhập của từng tài khoản Claude và chuyển Claude Code, cả trong terminal lẫn VS Code, chỉ bằng một cú bấm cạnh đồng hồ hoặc một lệnh. Không còn phải đăng xuất và chờ trình duyệt.',
       download: 'Tải về cho Windows',
+      installMac: 'Cài cho macOS',
+      installLinux: 'Cài cho Linux',
       other: 'Hệ điều hành khác',
       requirement: 'Cần có Claude Code. Không cần quyền quản trị.',
     },
