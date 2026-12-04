@@ -72,17 +72,18 @@ func (a *App) autoRefresh(ctx context.Context) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, autoRefreshBudget)
 	defer cancel()
-	a.refreshProfiles(ctx, "", false)
+	_, _ = a.refreshProfiles(ctx, "", false)
 }
 
 // refreshProfiles renews the profile named only, or all profiles when only is
 // empty. It never touches the active account: Claude Code owns that token, and
 // rotating it under Claude Code would sign Claude Code out. Without force, only
 // tokens that are about to expire are renewed and refused ones are not retried.
-func (a *App) refreshProfiles(ctx context.Context, only string, force bool) []refreshResult {
+// The error is that of listing the profiles, such as a locked Keychain.
+func (a *App) refreshProfiles(ctx context.Context, only string, force bool) ([]refreshResult, error) {
 	list, err := a.store.List()
 	if err != nil {
-		return nil
+		return nil, err
 	}
 	active := a.activeUUID()
 	now := time.Now()
@@ -120,7 +121,7 @@ func (a *App) refreshProfiles(ctx context.Context, only string, force bool) []re
 		}(base)
 	}
 	wg.Wait()
-	return results
+	return results, nil
 }
 
 // refreshProfile renews one profile that is not the active account.
@@ -189,7 +190,10 @@ func (a *App) cmdRefresh(ctx context.Context, input string) error {
 	}
 	a.captureLive() // So the active account is recognized and its copy is current.
 
-	results := a.refreshProfiles(ctx, name, true)
+	results, err := a.refreshProfiles(ctx, name, true)
+	if err != nil {
+		return err
+	}
 	if len(results) == 0 {
 		a.writeln(a.t(msgNoAccounts))
 		return nil

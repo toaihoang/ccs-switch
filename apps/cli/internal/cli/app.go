@@ -19,6 +19,7 @@ import (
 	"toa/internal/notify"
 	"toa/internal/profile"
 	"toa/internal/schedule"
+	"toa/internal/secret"
 	"toa/internal/term"
 	"toa/internal/tray"
 	"toa/internal/update"
@@ -210,6 +211,8 @@ func (a *App) formatError(err error) string {
 		return a.t(msgErrProfileExists, exists.Name)
 	case errors.Is(err, profile.ErrLocked):
 		return a.t(msgErrProfileBusy)
+	case errors.Is(err, secret.ErrKeychainLocked):
+		return a.t(msgErrKeychainLocked)
 	case errors.As(err, &invalid):
 		return a.t(msgErrInvalidName, invalid.Name)
 	case errors.As(err, &ambiguous):

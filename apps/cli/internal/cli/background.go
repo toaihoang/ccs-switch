@@ -129,7 +129,11 @@ func (a *App) runBackgroundRefresh(ctx context.Context) error {
 	var refused []refreshResult
 	if a.refreshToken != nil {
 		a.captureLive()
-		for _, r := range a.refreshProfiles(ctx, "", false) {
+		results, err := a.refreshProfiles(ctx, "", false)
+		if err != nil {
+			a.logBackground(err.Error()) // Such as a locked Keychain; the next 'toa' renews instead.
+		}
+		for _, r := range results {
 			switch r.outcome {
 			case refreshDone:
 				run.Renewed = append(run.Renewed, r.name)

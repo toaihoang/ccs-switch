@@ -8,7 +8,16 @@ import (
 
 const login = `{"claudeAiOauth":{"accessToken":"sk-ant-oat01-x","refreshToken":"sk-ant-ort01-y","expiresAt":1}}`
 
+// fakeIfKeychain keeps tests on macOS away from the real Keychain.
+func fakeIfKeychain(t *testing.T) {
+	t.Helper()
+	if method == methodKeychain {
+		useFakeKeychain(t)
+	}
+}
+
 func TestSealAndOpen(t *testing.T) {
+	fakeIfKeychain(t)
 	sealed, err := Seal([]byte(login))
 	if err != nil {
 		t.Fatal(err)
@@ -40,12 +49,32 @@ func TestOpenKeepsPlainLogins(t *testing.T) {
 }
 
 func TestOpenRejectsUnknownSeals(t *testing.T) {
-	if _, err := Open([]byte(`{"sealed":"keychain","data":"AAAA"}`)); !errors.Is(err, ErrUnsupported) {
+	fakeIfKeychain(t)
+	if _, err := Open([]byte(`{"sealed":"rot13","data":"AAAA"}`)); !errors.Is(err, ErrUnsupported) {
 		t.Errorf("unknown method: err = %v", err)
 	}
-	if Supported {
-		if _, err := Open([]byte(`{"sealed":"dpapi","data":"AAAA"}`)); err == nil {
-			t.Error("garbage sealed data opened")
+	// What one system seals another cannot open.
+	for _, m := range []string{methodDPAPI, methodKeychain} {
+		_, err := Open([]byte(`{"sealed":"` + m + `","data":"AAAA"}`))
+		if m != method && !errors.Is(err, ErrUnsupported) {
+			t.Errorf("%s data: err = %v", m, err)
 		}
+		if m == method && err == nil {
+			t.Errorf("garbage %s data opened", m)
+		}
+	}
+}
+
+func TestSealKeepsDataWhenLocked(t *testing.T) {
+	if method != methodKeychain {
+		t.Skip("only the Keychain can be locked")
+	}
+	useFakeKeychain(t).locked = true
+	sealed, err := Seal([]byte(login))
+	if err != nil || string(sealed) != login {
+		t.Errorf("Seal while locked = %q, %v; want the data unchanged", sealed, err)
+	}
+	if err := Check(); !errors.Is(err, ErrKeychainLocked) {
+		t.Errorf("Check while locked = %v", err)
 	}
 }

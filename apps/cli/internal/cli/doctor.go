@@ -175,10 +175,15 @@ func (a *App) checkSealing(context.Context) []finding {
 	for _, name := range a.store.Unreadable() {
 		out = append(out, finding{sev: sevWarn, text: a.t(msgDoctorUnreadable, name), hint: "toa login <email>"})
 	}
-	if secret.Supported {
-		out = append(out, finding{sev: sevOK, text: a.t(msgDoctorSealed)})
-	} else {
+	switch {
+	case errors.Is(secret.Check(), secret.ErrKeychainLocked):
+		out = append(out, finding{sev: sevWarn, text: a.t(msgDoctorKeychainLocked), hint: "security unlock-keychain"})
+	case !secret.Supported:
 		out = append(out, finding{sev: sevInfo, text: a.t(msgDoctorNotSealed)})
+	case runtime.GOOS == "darwin":
+		out = append(out, finding{sev: sevOK, text: a.t(msgDoctorSealedKeychain)})
+	default:
+		out = append(out, finding{sev: sevOK, text: a.t(msgDoctorSealed)})
 	}
 	return out
 }

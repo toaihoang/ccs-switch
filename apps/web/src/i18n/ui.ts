@@ -133,7 +133,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Encrypted, on your computer',
-          text: 'On Windows, saved logins are encrypted so that only your Windows account can read them. toa talks to no server of its own and runs the official `claude auth` commands.',
+          text: 'On Windows and macOS, saved logins are encrypted so that only you can read them, and only on this computer. toa talks to no server of its own and runs the official `claude auth` commands.',
         },
         {
           title: 'Safe by design',
@@ -217,7 +217,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Is it safe?',
-          text: 'toa needs no administrator rights and only changes files in your own user folders. It never sends your logins anywhere: it works with Claude Code\'s own login on your computer and runs the official Claude Code sign-in. On Windows, the logins it saves are encrypted so that only your Windows account can read them.',
+          text: 'toa needs no administrator rights and only changes files in your own user folders. It never sends your logins anywhere: it works with Claude Code\'s own login on your computer and runs the official Claude Code sign-in. On Windows and macOS, the logins it saves are encrypted so that only you can read them, and only on this computer.',
           source: 'The source code is public on GitHub.',
         },
         {
@@ -226,7 +226,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Where are my accounts stored?',
-          text: 'In the `.toa` folder in your user profile. On Windows they are encrypted with your Windows account (DPAPI), so a copy is useless on another computer or to another user. On macOS and Linux they are protected the same way as Claude Code\'s own login file.',
+          text: 'In the `.toa` folder in your user profile. On Windows they are encrypted with your Windows account (DPAPI); on macOS, with a key kept in your Keychain. Either way a copy is useless on another computer or to another user. On Linux they are protected the same way as Claude Code\'s own login file.',
         },
         {
           title: 'Will an account I rarely use stop working?',
@@ -323,7 +323,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Được mã hóa, nằm trên máy bạn',
-          text: 'Trên Windows, đăng nhập đã lưu được mã hóa để chỉ tài khoản Windows của bạn đọc được. toa không gửi dữ liệu tới máy chủ riêng nào và chỉ gọi lệnh `claude auth` chính thức.',
+          text: 'Trên Windows và macOS, đăng nhập đã lưu được mã hóa để chỉ bạn đọc được, và chỉ trên máy này. toa không gửi dữ liệu tới máy chủ riêng nào và chỉ gọi lệnh `claude auth` chính thức.',
         },
         {
           title: 'An toàn ngay từ thiết kế',
@@ -407,7 +407,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Có an toàn không?',
-          text: 'toa không cần quyền quản trị và chỉ thay đổi file trong thư mục của chính bạn. toa không gửi thông tin đăng nhập đi đâu cả: nó chỉ làm việc với thông tin đăng nhập của Claude Code ngay trên máy bạn và dùng cách đăng nhập chính thức của Claude Code. Trên Windows, đăng nhập toa lưu được mã hóa để chỉ tài khoản Windows của bạn đọc được.',
+          text: 'toa không cần quyền quản trị và chỉ thay đổi file trong thư mục của chính bạn. toa không gửi thông tin đăng nhập đi đâu cả: nó chỉ làm việc với thông tin đăng nhập của Claude Code ngay trên máy bạn và dùng cách đăng nhập chính thức của Claude Code. Trên Windows và macOS, đăng nhập toa lưu được mã hóa để chỉ bạn đọc được, và chỉ trên máy này.',
           source: 'Mã nguồn công khai trên GitHub.',
         },
         {
@@ -416,7 +416,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Tài khoản của tôi được lưu ở đâu?',
-          text: 'Trong thư mục `.toa` thuộc thư mục người dùng. Trên Windows, chúng được mã hóa bằng tài khoản Windows của bạn (DPAPI), nên bản sao chép sang máy khác hay người dùng khác đều không dùng được. Trên macOS và Linux, chúng được bảo vệ giống file đăng nhập của chính Claude Code.',
+          text: 'Trong thư mục `.toa` thuộc thư mục người dùng. Trên Windows, chúng được mã hóa bằng tài khoản Windows của bạn (DPAPI); trên macOS, bằng một khóa cất trong Keychain. Nhờ vậy bản sao chép sang máy khác hay người dùng khác đều không dùng được. Trên Linux, chúng được bảo vệ giống file đăng nhập của chính Claude Code.',
         },
         {
           title: 'Tài khoản lâu không dùng có bị hết hạn không?',

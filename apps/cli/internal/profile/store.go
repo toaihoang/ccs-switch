@@ -154,6 +154,9 @@ func (s *Store) List() ([]Profile, error) {
 			continue
 		}
 		sess, err := s.Load(e.Name())
+		if errors.Is(err, secret.ErrKeychainLocked) {
+			return nil, err // Every profile would be missing; say why instead.
+		}
 		if err != nil {
 			continue // Skip half-written or foreign directories.
 		}
@@ -172,7 +175,8 @@ func (s *Store) List() ([]Profile, error) {
 }
 
 // Unreadable lists the profiles whose saved login cannot be opened, such as
-// one sealed on another computer; [Store.List] leaves them out.
+// one sealed on another computer; [Store.List] leaves them out. A locked
+// Keychain is not counted: those logins open once it is unlocked.
 func (s *Store) Unreadable() []string {
 	entries, err := os.ReadDir(s.profilesDir())
 	if err != nil {
@@ -184,7 +188,7 @@ func (s *Store) Unreadable() []string {
 		if !e.IsDir() || err != nil {
 			continue // Not a profile, or half written.
 		}
-		if _, err := secret.Open(raw); err != nil {
+		if _, err := secret.Open(raw); err != nil && !errors.Is(err, secret.ErrKeychainLocked) {
 			names = append(names, e.Name())
 		}
 	}
@@ -290,7 +294,11 @@ func (s *Store) sealSaved(name string, raw []byte) {
 	if now, err := os.ReadFile(path); err != nil || !bytes.Equal(now, raw) {
 		return
 	}
-	_ = writeCredentials(path, raw)
+	sealed, err := secret.Seal(raw)
+	if err != nil || !secret.IsSealed(sealed) {
+		return // Nothing to seal with right now, such as a locked Keychain.
+	}
+	_ = atomicfile.Write(path, sealed, filePerm)
 }
 
 // MarkRevoked records that the server refused the profile's refresh token, so

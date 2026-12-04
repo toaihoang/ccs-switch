@@ -227,6 +227,8 @@ const (
 	msgDoctorSealed
 	msgDoctorNotSealed
 	msgDoctorUnreadable
+	msgDoctorSealedKeychain
+	msgDoctorKeychainLocked
 	msgDoctorProfilesOK
 	msgDoctorStatusLineOff
 	msgDoctorStatusLineOther
@@ -336,6 +338,7 @@ const (
 	msgErrInvalidLabel
 	msgErrProfileExists
 	msgErrProfileBusy
+	msgErrKeychainLocked
 	msgErrRunActive
 	msgErrRunRevoked
 	msgErrRunBusy

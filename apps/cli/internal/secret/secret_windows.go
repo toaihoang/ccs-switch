@@ -10,6 +10,8 @@ import (
 // Supported reports whether this system seals saved logins.
 const Supported = true
 
+const method = methodDPAPI
+
 const cryptprotectUIForbidden = 0x1
 
 var (
@@ -18,11 +20,10 @@ var (
 	procCryptProtectData   = crypt32.NewProc("CryptProtectData")
 	procCryptUnprotectData = crypt32.NewProc("CryptUnprotectData")
 	procLocalFree          = kernel32.NewProc("LocalFree")
-
-	// entropy ties sealed data to toa: another program of the same user must
-	// know it too to open it.
-	entropy = []byte("toa saved login v1")
 )
+
+// check has nothing to report: DPAPI needs no unlocking.
+func check() error { return nil }
 
 // dataBlob mirrors DATA_BLOB.
 type dataBlob struct {
