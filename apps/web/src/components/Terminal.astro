@@ -8,30 +8,27 @@ interface Props {
 
 const { lang, caption } = Astro.props;
 
+// Mirrors the table 'toa ls' prints: usage turns yellow from 50% and red from 80%.
 const text = {
   en: {
-    count: '3 saved accounts:',
-    headers: ['Profile', 'Email', 'Plan', 'Login expires'],
-    remaining: (days: number) => `in ${days} days`,
-    legend: '(*) Active',
+    headers: ['Name', 'Email', 'Plan', '5h', 'Week'],
+    active: 'Active account',
     switched: 'Switched to "work" (alice@company.example)',
   },
   vi: {
-    count: '3 tài khoản đã lưu:',
-    headers: ['Tên profile', 'Email', 'Gói', 'Đăng nhập hết hạn'],
-    remaining: (days: number) => `còn ${days} ngày`,
-    legend: '(*) Đang dùng',
+    headers: ['Tên', 'Email', 'Gói', '5 giờ', 'Tuần'],
+    active: 'Tài khoản đang dùng',
     switched: 'Đã chuyển sang "work" (alice@company.example)',
   },
 }[lang];
 
-const date = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
-
 const accounts = [
-  { active: true, name: 'personal', email: 'alice@example.com', plan: 'Pro', days: 29 },
-  { active: false, name: 'work', email: 'alice@company.example', plan: 'Team', days: 27 },
-  { active: false, name: 'client', email: 'alice@client.example', plan: 'Max', days: 30 },
+  { active: true, name: 'personal', email: 'alice@example.com', plan: 'Pro', session: 86, week: 41 },
+  { active: false, name: 'work', email: 'alice@company.example', plan: 'Team', session: 12, week: 57 },
+  { active: false, name: 'client', email: 'alice@client.example', plan: 'Max 5x', session: 0, week: 8 },
 ];
+
+const level = (pct: number) => (pct >= 80 ? 'high' : pct >= 50 ? 'mid' : 'low');
 ---
 
 <figure class="terminal">
@@ -41,34 +38,34 @@ const accounts = [
   </div>
   <div class="terminal-body">
     <p><span class="prompt">❯</span> <span class="cmd">toa ls</span></p>
-    <p>{text.count}</p>
     <table class="term-table">
       <thead>
         <tr>
-          <th><span class="sr-only">*</span></th>
+          <th><span class="sr-only">{text.active}</span></th>
           <th>{text.headers[0]}</th>
           <th class="col-email">{text.headers[1]}</th>
           <th>{text.headers[2]}</th>
-          <th>{text.headers[3]}</th>
+          <th class="num">{text.headers[3]}</th>
+          <th class="num">{text.headers[4]}</th>
         </tr>
       </thead>
       <tbody>
         {
           accounts.map((a) => (
             <tr class:list={{ active: a.active }}>
-              <td class="mark">{a.active ? '*' : ''}</td>
+              <td class="mark">
+                {a.active ? <span aria-label={text.active}>●</span> : ''}
+              </td>
               <td>{a.name}</td>
               <td class="col-email">{a.email}</td>
               <td>{a.plan}</td>
-              <td>
-                {date(a.days)} <span class="dim">({text.remaining(a.days)})</span>
-              </td>
+              <td class:list={['num', level(a.session)]}>{a.session}%</td>
+              <td class:list={['num', level(a.week)]}>{a.week}%</td>
             </tr>
           ))
         }
       </tbody>
     </table>
-    <p class="dim">{text.legend}</p>
 
     <p class="gap"><span class="prompt">❯</span> <span class="cmd">toa work</span></p>
     <p class="ok">{text.switched}</p>

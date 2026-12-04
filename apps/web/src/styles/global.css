@@ -574,6 +574,24 @@ section[id] {
   color: #fff;
 }
 
+.term-table .num {
+  text-align: right;
+}
+
+/* Colors as toa prints them: the active mark green, usage green, yellow from 50%, red from 80%. */
+.terminal .term-table td.mark,
+.terminal .term-table td.low {
+  color: var(--ok);
+}
+
+.terminal .term-table td.mid {
+  color: #facc15;
+}
+
+.terminal .term-table td.high {
+  color: #f87171;
+}
+
 .cursor {
   display: inline-block;
   width: 0.6em;

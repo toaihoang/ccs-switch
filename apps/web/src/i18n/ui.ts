@@ -91,13 +91,13 @@ export const ui: Record<Lang, Content> = {
     meta: {
       title: 'toa - switch Claude Code accounts in one command',
       description:
-        'toa saves the logins of several Claude accounts and switches Claude Code (CLI and VS Code) between them instantly. One-file install for Windows, macOS and Linux.',
+        'toa saves the logins of several Claude accounts and switches Claude Code (CLI and VS Code) between them instantly, from the terminal or the Windows taskbar. It keeps every saved login fresh and shows each account\'s usage. One-file install for Windows, macOS and Linux.',
     },
     nav: { features: 'Features', howItWorks: 'How it works', download: 'Download', faq: 'FAQ' },
     hero: {
       eyebrow: 'For Claude Code on Windows, macOS and Linux',
       title: 'Switch Claude accounts in one command',
-      lead: 'Work and personal Claude accounts on one machine? toa saves each login and switches Claude Code, in the terminal and in VS Code, in under a second. No more logging out, logging in and waiting for the browser.',
+      lead: 'Work and personal Claude accounts on one machine? toa saves each login and switches Claude Code, in the terminal and in VS Code, in under a second: with one command, or one click next to the clock. No more logging out, logging in and waiting for the browser.',
       download: 'Download for Windows',
       other: 'Other platforms',
       requirement: 'Requires Claude Code. No administrator rights needed.',
@@ -105,7 +105,7 @@ export const ui: Record<Lang, Content> = {
     terminalCaption: 'Switching accounts with toa',
     video: {
       heading: 'See toa in action',
-      lead: 'Fifty seconds, from the problem to switching accounts in one command.',
+      lead: 'Under a minute: from the problem to switching accounts with one command or one click.',
       label: 'toa introduction video',
     },
     features: {
@@ -113,27 +113,39 @@ export const ui: Record<Lang, Content> = {
       items: [
         {
           title: 'Instant switching',
-          text: 'Run `toa work` and Claude Code uses that account. A unique prefix of the name is enough, or pick from a menu with `toa`.',
+          text: 'Run `toa work` and Claude Code uses that account. A unique prefix of the name is enough, or run `toa` and pick from the menu with the arrow keys.',
+        },
+        {
+          title: 'One click from the taskbar',
+          text: 'On Windows, the Toa icon next to the clock shows the account in use and its usage when you hover over it. Click it and pick an account: no terminal needed.',
         },
         {
           title: 'Logins stay fresh',
-          text: 'Claude Code rotates its refresh tokens. toa saves the latest tokens before every switch, so saved accounts keep working.',
+          text: 'Claude Code renews only the account in use. toa renews the others in the background, even if you do not open it for weeks, and a notification tells you when one needs signing in again.',
         },
         {
-          title: 'One-file install',
-          text: 'Double-click `toa.exe` and press Enter. No administrator rights, no developer tools, nothing else to download.',
+          title: 'Usage at a glance',
+          text: '`toa ls` shows how much of each account\'s 5-hour and weekly allowance is used. `toa statusline on` adds the account in use and its usage to the bottom of Claude Code.',
+        },
+        {
+          title: 'Two accounts at once',
+          text: '`toa run work` opens Claude Code as another account in this terminal, next to the active one, with your settings, skills and MCP servers.',
+        },
+        {
+          title: 'Encrypted, on your computer',
+          text: 'On Windows, saved logins are encrypted so that only your Windows account can read them. toa talks to no server of its own and runs the official `claude auth` commands.',
         },
         {
           title: 'Safe by design',
           text: 'Only the account record changes; every other Claude Code setting is kept. Files are written atomically, and the original login is backed up on first use.',
         },
         {
-          title: 'Stays on your computer',
-          text: 'toa talks to no server of its own. It copies local files and runs the official `claude auth` commands.',
+          title: 'One-file install, easy updates',
+          text: 'Double-click `toa.exe` and press Enter. No administrator rights, nothing else to download. `toa update` installs new versions after checking their checksum.',
         },
         {
           title: 'English and Tiếng Việt',
-          text: 'toa follows your system language. Switch at any time with `toa lang en` or `toa lang vi`.',
+          text: 'toa follows your system language. Switch at any time with `toa lang en` or `toa lang vi`. Tab completes commands and account names.',
         },
       ],
     },
@@ -150,18 +162,24 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Switch any time',
-          text: 'Open Toa from the Start menu, pick the account with the arrow keys and press Enter. Prefer the terminal? Run `toa`.',
+          text: 'Click the Toa icon next to the clock and pick an account, or open Toa from the Start menu and choose with the arrow keys. Prefer the terminal? Run `toa`.',
         },
       ],
     },
     commands: {
       heading: 'For terminal users',
       rows: [
-        ['toa', 'Open the account menu'],
+        ['toa', 'Open the account menu: arrow keys to choose, Enter to switch'],
         ['toa alice', 'Switch to the account whose name starts with "alice"'],
-        ['toa ls', 'List saved accounts and when their logins expire'],
+        ['toa ls', 'List saved accounts with their 5-hour and weekly usage'],
+        ['toa ls --json', 'The same list as JSON for scripts, without any token'],
         ['toa login [email]', 'Log in to a new account and save it'],
-        ['toa lang vi', 'Show toa in Vietnamese'],
+        ['toa run work', 'Open Claude Code as another account, next to the active one'],
+        ['toa statusline on', "Show the account in use and its usage in Claude Code's status line"],
+        ['toa tray on', 'Show toa next to the clock (Windows)'],
+        ['toa doctor', 'Find setup problems and logins that need signing in again'],
+        ['toa update', 'Install the latest version'],
+        ['toa completion powershell', 'Print the script that makes Tab complete commands and account names'],
         ['toa --help', 'See every command'],
       ],
     },
@@ -169,7 +187,7 @@ export const ui: Record<Lang, Content> = {
       heading: 'Download toa',
       free: 'Free.',
       openSource: 'Free and open source under the MIT License.',
-      lead: 'One file, about 3 MB. Windows users: double-click it to install.',
+      lead: 'One file, about 8 MB. Windows users: double-click it to install.',
       platforms: {
         'windows-amd64': 'Windows (x64)',
         'windows-arm64': 'Windows (ARM64)',
@@ -199,7 +217,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Is it safe?',
-          text: 'toa needs no administrator rights and only changes files in your own user folders. It never sends your logins anywhere: it works with Claude Code\'s own login on your computer and runs the official Claude Code sign-in.',
+          text: 'toa needs no administrator rights and only changes files in your own user folders. It never sends your logins anywhere: it works with Claude Code\'s own login on your computer and runs the official Claude Code sign-in. On Windows, the logins it saves are encrypted so that only your Windows account can read them.',
           source: 'The source code is public on GitHub.',
         },
         {
@@ -208,7 +226,23 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Where are my accounts stored?',
-          text: 'In the `.toa` folder in your user profile, protected the same way as Claude Code\'s own login file.',
+          text: 'In the `.toa` folder in your user profile. On Windows they are encrypted with your Windows account (DPAPI), so a copy is useless on another computer or to another user. On macOS and Linux they are protected the same way as Claude Code\'s own login file.',
+        },
+        {
+          title: 'Will an account I rarely use stop working?',
+          text: 'No. Claude Code renews only the account in use, so toa renews the others in the background: every day with Task Scheduler on Windows, every 12 hours with cron on macOS and Linux. If the server refuses a login, toa shows a notification; on Windows, click it to sign in again.',
+        },
+        {
+          title: 'Where is the Toa icon, and how do I hide it?',
+          text: 'Windows 11 first puts new icons under the ^ arrow next to the clock; drag the Toa icon onto the taskbar to keep it in sight. To close it, choose Close the tray icon in its menu: it comes back when you open Toa again. `toa tray off` turns it off for good.',
+        },
+        {
+          title: 'Can I use two accounts at the same time?',
+          text: 'Yes. `toa run work` opens Claude Code as that account in the current terminal, while every other window keeps the account in use. Your settings, skills and MCP servers are shared; the login and the session history stay separate.',
+        },
+        {
+          title: 'How do I update toa?',
+          text: 'Run `toa update`, or download a newer `toa.exe` and double-click it. toa tells you once a day when a new version is out.',
         },
         {
           title: 'Does it work on macOS?',
@@ -247,13 +281,13 @@ export const ui: Record<Lang, Content> = {
     meta: {
       title: 'toa - chuyển tài khoản Claude Code chỉ bằng một lệnh',
       description:
-        'toa lưu đăng nhập của nhiều tài khoản Claude và chuyển Claude Code (CLI và VS Code) qua lại ngay lập tức. Cài bằng một file cho Windows, macOS và Linux.',
+        'toa lưu đăng nhập của nhiều tài khoản Claude và chuyển Claude Code (CLI và VS Code) qua lại ngay lập tức, từ terminal hoặc thanh tác vụ Windows. toa giữ mọi đăng nhập đã lưu luôn còn hạn và cho xem mức dùng của từng tài khoản. Cài bằng một file cho Windows, macOS và Linux.',
     },
     nav: { features: 'Tính năng', howItWorks: 'Cách dùng', download: 'Tải về', faq: 'Hỏi đáp' },
     hero: {
       eyebrow: 'Dành cho Claude Code trên Windows, macOS và Linux',
       title: 'Chuyển tài khoản Claude chỉ bằng một lệnh',
-      lead: 'Dùng cả tài khoản Claude công ty và cá nhân trên một máy? toa lưu đăng nhập của từng tài khoản và chuyển Claude Code, cả trong terminal lẫn VS Code, trong chưa tới một giây. Không còn phải đăng xuất, đăng nhập và chờ trình duyệt.',
+      lead: 'Dùng cả tài khoản Claude công ty và cá nhân trên một máy? toa lưu đăng nhập của từng tài khoản và chuyển Claude Code, cả trong terminal lẫn VS Code, trong chưa tới một giây: chỉ một lệnh, hoặc một cú bấm cạnh đồng hồ. Không còn phải đăng xuất, đăng nhập và chờ trình duyệt.',
       download: 'Tải về cho Windows',
       other: 'Hệ điều hành khác',
       requirement: 'Cần có Claude Code. Không cần quyền quản trị.',
@@ -261,7 +295,7 @@ export const ui: Record<Lang, Content> = {
     terminalCaption: 'Chuyển tài khoản bằng toa',
     video: {
       heading: 'Xem toa hoạt động',
-      lead: 'Năm mươi giây, từ vấn đề tới việc chuyển tài khoản chỉ bằng một lệnh.',
+      lead: 'Chưa tới một phút: từ vấn đề tới việc chuyển tài khoản bằng một lệnh hoặc một cú bấm.',
       label: 'Video giới thiệu toa',
     },
     features: {
@@ -269,27 +303,39 @@ export const ui: Record<Lang, Content> = {
       items: [
         {
           title: 'Chuyển tức thì',
-          text: 'Chạy `toa work` là Claude Code dùng tài khoản đó. Chỉ cần gõ phần đầu tên, hoặc chọn từ menu bằng `toa`.',
+          text: 'Chạy `toa work` là Claude Code dùng tài khoản đó. Chỉ cần gõ phần đầu tên, hoặc chạy `toa` rồi chọn trong menu bằng phím mũi tên.',
+        },
+        {
+          title: 'Một cú bấm trên thanh tác vụ',
+          text: 'Trên Windows, biểu tượng Toa cạnh đồng hồ cho biết tài khoản đang dùng và mức dùng khi bạn rê chuột lên. Bấm vào rồi chọn tài khoản: không cần mở terminal.',
         },
         {
           title: 'Đăng nhập luôn còn hạn',
-          text: 'Claude Code tự làm mới token. toa lưu token mới nhất trước mỗi lần chuyển, nên tài khoản đã lưu luôn dùng được.',
+          text: 'Claude Code chỉ gia hạn tài khoản đang dùng. toa tự gia hạn các tài khoản còn lại ở chế độ nền, kể cả khi bạn không mở toa nhiều tuần, và báo cho bạn khi có tài khoản cần đăng nhập lại.',
         },
         {
-          title: 'Cài bằng một file',
-          text: 'Nhấp đúp `toa.exe` và nhấn Enter. Không cần quyền quản trị, không cần công cụ lập trình, không phải tải thêm gì.',
+          title: 'Xem mức dùng trong nháy mắt',
+          text: '`toa ls` cho biết mỗi tài khoản đã dùng bao nhiêu hạn mức 5 giờ và hạn mức tuần. `toa statusline on` hiện tài khoản đang dùng và mức dùng ở cuối màn hình Claude Code.',
+        },
+        {
+          title: 'Hai tài khoản cùng lúc',
+          text: '`toa run work` mở Claude Code bằng tài khoản khác ngay trong terminal này, song song với tài khoản đang dùng, vẫn giữ cài đặt, skill và MCP server của bạn.',
+        },
+        {
+          title: 'Được mã hóa, nằm trên máy bạn',
+          text: 'Trên Windows, đăng nhập đã lưu được mã hóa để chỉ tài khoản Windows của bạn đọc được. toa không gửi dữ liệu tới máy chủ riêng nào và chỉ gọi lệnh `claude auth` chính thức.',
         },
         {
           title: 'An toàn ngay từ thiết kế',
           text: 'Chỉ thông tin tài khoản thay đổi; mọi cài đặt khác của Claude Code giữ nguyên. File được ghi an toàn, và đăng nhập gốc được sao lưu ở lần dùng đầu.',
         },
         {
-          title: 'Dữ liệu ở trên máy bạn',
-          text: 'toa không gửi dữ liệu tới máy chủ riêng nào. Nó chỉ chép file trên máy và gọi lệnh `claude auth` chính thức.',
+          title: 'Cài bằng một file, cập nhật dễ dàng',
+          text: 'Nhấp đúp `toa.exe` và nhấn Enter. Không cần quyền quản trị, không phải tải thêm gì. `toa update` cài bản mới sau khi đã kiểm tra mã checksum.',
         },
         {
           title: 'Tiếng Việt và English',
-          text: 'toa tự theo ngôn ngữ của hệ thống. Đổi bất cứ lúc nào bằng `toa lang vi` hoặc `toa lang en`.',
+          text: 'toa tự theo ngôn ngữ của hệ thống. Đổi bất cứ lúc nào bằng `toa lang vi` hoặc `toa lang en`. Nhấn Tab để gợi ý lệnh và tên tài khoản.',
         },
       ],
     },
@@ -306,18 +352,24 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Chuyển bất cứ lúc nào',
-          text: 'Mở Toa trong Start menu, chọn tài khoản bằng phím mũi tên rồi nhấn Enter. Quen dùng terminal? Chạy `toa`.',
+          text: 'Bấm biểu tượng Toa cạnh đồng hồ rồi chọn tài khoản, hoặc mở Toa trong Start menu và chọn bằng phím mũi tên. Quen dùng terminal? Chạy `toa`.',
         },
       ],
     },
     commands: {
       heading: 'Dành cho người dùng terminal',
       rows: [
-        ['toa', 'Mở menu chọn tài khoản'],
+        ['toa', 'Mở menu chọn tài khoản: phím mũi tên để chọn, Enter để chuyển'],
         ['toa alice', 'Chuyển sang tài khoản có tên bắt đầu bằng "alice"'],
-        ['toa ls', 'Xem các tài khoản đã lưu và ngày hết hạn đăng nhập'],
+        ['toa ls', 'Xem các tài khoản đã lưu cùng mức dùng 5 giờ và tuần'],
+        ['toa ls --json', 'Danh sách đó ở dạng JSON cho script, không kèm token nào'],
         ['toa login [email]', 'Đăng nhập tài khoản mới và tự lưu'],
-        ['toa lang en', 'Hiển thị toa bằng tiếng Anh'],
+        ['toa run work', 'Mở Claude Code bằng tài khoản khác, song song với tài khoản đang dùng'],
+        ['toa statusline on', 'Hiện tài khoản đang dùng và mức dùng trên thanh trạng thái Claude Code'],
+        ['toa tray on', 'Hiện toa cạnh đồng hồ (Windows)'],
+        ['toa doctor', 'Tìm lỗi cài đặt và tài khoản cần đăng nhập lại'],
+        ['toa update', 'Cài phiên bản mới nhất'],
+        ['toa completion powershell', 'In script giúp phím Tab gợi ý lệnh và tên tài khoản'],
         ['toa --help', 'Xem tất cả các lệnh'],
       ],
     },
@@ -325,7 +377,7 @@ export const ui: Record<Lang, Content> = {
       heading: 'Tải toa',
       free: 'Miễn phí.',
       openSource: 'Miễn phí và mã nguồn mở theo giấy phép MIT.',
-      lead: 'Một file, khoảng 3 MB. Trên Windows: nhấp đúp để cài.',
+      lead: 'Một file, khoảng 8 MB. Trên Windows: nhấp đúp để cài.',
       platforms: {
         'windows-amd64': 'Windows (x64)',
         'windows-arm64': 'Windows (ARM64)',
@@ -355,7 +407,7 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Có an toàn không?',
-          text: 'toa không cần quyền quản trị và chỉ thay đổi file trong thư mục của chính bạn. toa không gửi thông tin đăng nhập đi đâu cả: nó chỉ làm việc với thông tin đăng nhập của Claude Code ngay trên máy bạn và dùng cách đăng nhập chính thức của Claude Code.',
+          text: 'toa không cần quyền quản trị và chỉ thay đổi file trong thư mục của chính bạn. toa không gửi thông tin đăng nhập đi đâu cả: nó chỉ làm việc với thông tin đăng nhập của Claude Code ngay trên máy bạn và dùng cách đăng nhập chính thức của Claude Code. Trên Windows, đăng nhập toa lưu được mã hóa để chỉ tài khoản Windows của bạn đọc được.',
           source: 'Mã nguồn công khai trên GitHub.',
         },
         {
@@ -364,7 +416,23 @@ export const ui: Record<Lang, Content> = {
         },
         {
           title: 'Tài khoản của tôi được lưu ở đâu?',
-          text: 'Trong thư mục `.toa` thuộc thư mục người dùng, được bảo vệ giống file đăng nhập của chính Claude Code.',
+          text: 'Trong thư mục `.toa` thuộc thư mục người dùng. Trên Windows, chúng được mã hóa bằng tài khoản Windows của bạn (DPAPI), nên bản sao chép sang máy khác hay người dùng khác đều không dùng được. Trên macOS và Linux, chúng được bảo vệ giống file đăng nhập của chính Claude Code.',
+        },
+        {
+          title: 'Tài khoản lâu không dùng có bị hết hạn không?',
+          text: 'Không. Claude Code chỉ gia hạn tài khoản đang dùng, nên toa tự gia hạn các tài khoản còn lại ở chế độ nền: mỗi ngày bằng Task Scheduler trên Windows, 12 giờ một lần bằng cron trên macOS và Linux. Nếu máy chủ từ chối một đăng nhập, toa hiện thông báo; trên Windows, bấm vào thông báo để đăng nhập lại.',
+        },
+        {
+          title: 'Biểu tượng Toa ở đâu, và ẩn nó thế nào?',
+          text: 'Windows 11 thường để biểu tượng mới dưới mũi tên ^ cạnh đồng hồ; kéo biểu tượng Toa ra thanh tác vụ để luôn thấy nó. Muốn đóng, chọn Đóng biểu tượng khay trong menu của nó: biểu tượng sẽ hiện lại khi bạn mở Toa. `toa tray off` tắt hẳn.',
+        },
+        {
+          title: 'Có dùng hai tài khoản cùng lúc được không?',
+          text: 'Được. `toa run work` mở Claude Code bằng tài khoản đó trong terminal hiện tại, còn mọi cửa sổ khác vẫn giữ tài khoản đang dùng. Cài đặt, skill và MCP server được dùng chung; đăng nhập và lịch sử session thì riêng.',
+        },
+        {
+          title: 'Cập nhật toa thế nào?',
+          text: 'Chạy `toa update`, hoặc tải `toa.exe` mới hơn rồi nhấp đúp. Mỗi ngày toa kiểm tra một lần và báo cho bạn khi có phiên bản mới.',
         },
         {
           title: 'Có chạy trên macOS không?',

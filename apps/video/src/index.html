@@ -45,13 +45,12 @@
           <div class="terminal-body">
             <p><span class="prompt">❯</span> <span class="cmd" data-type="14300" data-cps="10">toa ls</span></p>
             <div data-in="15300" data-fx="fade" data-dur="300">
-              <p data-t="count"></p>
               <table class="term-table">
-                <thead><tr><th></th><th data-t="colProfile"></th><th data-t="colEmail"></th><th data-t="colPlan"></th></tr></thead>
+                <thead><tr><th></th><th data-t="colName"></th><th data-t="colEmail"></th><th data-t="colPlan"></th><th class="num" data-t="colSession"></th><th class="num" data-t="colWeek"></th></tr></thead>
                 <tbody>
-                  <tr data-on="0-19300"><td class="mark">*</td><td>personal</td><td>alice@example.com</td><td>Pro</td></tr>
-                  <tr data-on="19300-99999"><td class="mark">*</td><td>work</td><td>alice@company.example</td><td>Team</td></tr>
-                  <tr><td class="mark"></td><td>client</td><td>alice@client.example</td><td>Max</td></tr>
+                  <tr data-on="0-19300"><td class="mark">●</td><td>personal</td><td>alice@example.com</td><td>Pro</td><td class="num high">86%</td><td class="num low">41%</td></tr>
+                  <tr data-on="19300-99999"><td class="mark">●</td><td>work</td><td>alice@company.example</td><td>Team</td><td class="num low">12%</td><td class="num mid">57%</td></tr>
+                  <tr><td class="mark">●</td><td>client</td><td>alice@client.example</td><td>Max</td><td class="num low">0%</td><td class="num low">8%</td></tr>
                 </tbody>
               </table>
             </div>
@@ -88,19 +87,42 @@
         <p class="caption" data-in="29000" data-t="installNote"></p>
       </section>
 
-      <!-- 5. Developers -->
+      <!-- 5. Tray icon: hover shows the usage, a click switches -->
       <section class="scene" data-in="33500" data-out="40500" data-fx="fade" data-dur="500">
-        <h2 class="scene-title" data-in="33900" data-t="devTitle"></h2>
-        <div class="terminal wide" data-in="34300" data-fx="scale">
-          <div class="terminal-bar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="terminal-title">PowerShell</span></div>
-          <div class="terminal-body">
-            <p><span class="prompt">PS&gt;</span> <span class="cmd" data-type="34800" data-cps="38">irm https://toa-switch.pages.dev/install.ps1 | iex</span></p>
-            <p class="dim" data-in="36500" data-fx="fade" data-dur="200">Downloading toa (windows-amd64/toa.exe)...</p>
-            <p class="ok" data-in="37100" data-fx="fade" data-dur="200">Checksum verified.</p>
-            <p data-in="37600" data-fx="fade" data-dur="200" data-t="devInstalled"></p>
+        <h2 class="scene-title" data-in="33900" data-t="trayTitle"></h2>
+        <div class="desk" data-in="34100" data-fx="scale">
+          <div class="taskbar">
+            <span class="app" style="left: 642px"></span><span class="app" style="left: 702px"></span><span class="app" style="left: 762px"></span><span class="app" style="left: 822px"></span>
+            <span class="tray-hover" data-on="35000-36700"></span>
+            <svg class="tray-icon" style="left: 1150px" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6" /></svg>
+            <svg class="tray-icon toa" style="left: 1200px" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1f2937" /><path d="M18 24h24l-6-6M46 40H22l6 6" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <svg class="tray-icon" style="left: 1256px" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0" /><circle cx="12" cy="19.5" r="1" /></svg>
+            <svg class="tray-icon" style="left: 1304px" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4zM15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /></svg>
+            <span class="clock">14:30</span>
           </div>
+
+          <div class="tip-anchor">
+            <p class="tray-tip" data-in="35200" data-out="36400" data-fx="fade" data-dur="200"><span class="ok">●</span> personal · <span data-t="session"></span> 86% · <span data-t="weekly"></span> 41%</p>
+          </div>
+
+          <div class="tray-menu" data-in="36400" data-out="37900" data-dur="250">
+            <p class="menu-row"><span class="menu-check">✓</span><span class="menu-name">personal</span><span class="menu-usage"><span data-t="session"></span> 86% · <span data-t="weekly"></span> 41%</span></p>
+            <p class="menu-row" data-on="37200-37900"><span class="menu-check"></span><span class="menu-name">work</span><span class="menu-usage"><span data-t="session"></span> 12% · <span data-t="weekly"></span> 57%</span></p>
+            <p class="menu-row"><span class="menu-check"></span><span class="menu-name">client</span><span class="menu-usage"><span data-t="session"></span> &#8199;0% · <span data-t="weekly"></span> &#8199;8%</span></p>
+            <hr />
+            <p class="menu-row"><span class="menu-check"></span><span data-t="menuOpen"></span></p>
+            <p class="menu-row"><span class="menu-check">✓</span><span data-t="menuAutostart"></span></p>
+            <p class="menu-row"><span class="menu-check"></span><span data-t="menuQuit"></span></p>
+          </div>
+
+          <div class="toast" data-in="38000" data-dur="400">
+            <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1f2937" /><path d="M18 24h24l-6-6M46 40H22l6 6" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <div><p class="toast-app">Toa</p><p data-t="switched"></p></div>
+          </div>
+
+          <svg class="pointer" data-in="34500" data-out="38700" data-fx="fade" data-dur="300" data-moves="34300:760,330;35000:1218,545;36600:1218,545;37200:1112,218" viewBox="0 0 20 28"><path d="M2 2v21l5.5-5.2 3.6 8 3.4-1.5-3.5-7.8H18z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round" /></svg>
         </div>
-        <p class="caption" data-in="38200" data-t="devNote"></p>
+        <p class="caption" data-in="38300" data-t="trayCaption"></p>
       </section>
 
       <!-- 6. Benefits -->

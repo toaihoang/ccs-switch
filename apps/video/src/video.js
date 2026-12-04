@@ -6,7 +6,7 @@
   const texts = {
     en: {
       tagline: 'Switch Claude Code accounts in one command',
-      eyebrow: 'For Claude Code on Windows and Linux',
+      eyebrow: 'For Claude Code on Windows, macOS and Linux',
       problemTitle: 'More than one Claude account?',
       work: 'Work',
       personal: 'Personal',
@@ -15,10 +15,11 @@
       wait: 'Wait for the browser',
       everyTime: 'Every single time.',
       solutionTitle: 'With toa: one command',
-      count: '3 saved accounts:',
-      colProfile: 'Profile',
+      colName: 'Name',
       colEmail: 'Email',
       colPlan: 'Plan',
+      colSession: '5h',
+      colWeek: 'Week',
       switched: 'Switched to "work" (alice@company.example)',
       underSecond: 'Done in under a second. Works in the terminal and in VS Code.',
       installTitle: 'Install in three steps, no commands needed',
@@ -27,27 +28,31 @@
       step2Title: 'Press Enter, sign in',
       step2Text: 'Add each Claude account in your browser.',
       step3Title: 'Switch any time',
-      step3Text: 'Open Toa from the Start menu and pick a number.',
-      installNote: 'No administrator rights. Uninstall from Settings > Apps.',
-      devTitle: 'Developer? One line in the terminal',
-      devInstalled: 'Installed. Open a new terminal and run toa.',
-      devNote: 'Every download is checked against its SHA-256 checksum.',
-      benefitsTitle: 'Built to be safe and simple',
+      step3Text: 'Click the Toa icon by the clock, or use the arrow keys.',
+      installNote: 'No administrator rights. Developers can install with one command.',
+      trayTitle: 'Or one click, right next to the clock',
+      session: 'Session',
+      weekly: 'Weekly',
+      menuOpen: 'Open Toa',
+      menuAutostart: 'Start with Windows',
+      menuQuit: 'Close the tray icon',
+      trayCaption: 'Hover to see your usage. Click to switch.',
+      benefitsTitle: 'And toa takes care of the rest',
       b1Title: 'Logins stay fresh',
-      b1Text: 'Saves the latest tokens before every switch.',
-      b2Title: 'Stays on your computer',
-      b2Text: 'Your logins are never sent anywhere.',
-      b3Title: 'English and Tiếng Việt',
-      b3Text: 'Follows your system language.',
-      b4Title: 'Free to use',
-      b4Text: 'No ads, no tracking.',
+      b1Text: 'Renewed in the background, even after weeks unused.',
+      b2Title: 'Usage at a glance',
+      b2Text: '5-hour and weekly usage in toa and in Claude Code.',
+      b3Title: 'Two accounts at once',
+      b3Text: 'toa run opens another account next to the active one.',
+      b4Title: 'Stays on your computer',
+      b4Text: 'Encrypted on Windows, never sent anywhere.',
       ctaLine: 'Download free',
-      ctaPlatforms: 'Windows · Linux',
+      ctaPlatforms: 'Windows · macOS · Linux',
       legal: 'Independent tool, not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.  © TH Technology',
     },
     vi: {
       tagline: 'Chuyển tài khoản Claude Code chỉ bằng một lệnh',
-      eyebrow: 'Dành cho Claude Code trên Windows và Linux',
+      eyebrow: 'Dành cho Claude Code trên Windows, macOS và Linux',
       problemTitle: 'Bạn dùng nhiều tài khoản Claude?',
       work: 'Công ty',
       personal: 'Cá nhân',
@@ -56,10 +61,11 @@
       wait: 'Chờ trình duyệt',
       everyTime: 'Lần nào cũng vậy.',
       solutionTitle: 'Với toa: chỉ một lệnh',
-      count: '3 tài khoản đã lưu:',
-      colProfile: 'Tên profile',
+      colName: 'Tên',
       colEmail: 'Email',
       colPlan: 'Gói',
+      colSession: '5 giờ',
+      colWeek: 'Tuần',
       switched: 'Đã chuyển sang "work" (alice@company.example)',
       underSecond: 'Xong trong chưa tới một giây. Dùng được cả trong terminal và VS Code.',
       installTitle: 'Cài đặt ba bước, không cần gõ lệnh',
@@ -68,22 +74,26 @@
       step2Title: 'Nhấn Enter, đăng nhập',
       step2Text: 'Thêm từng tài khoản Claude trên trình duyệt.',
       step3Title: 'Chuyển bất cứ lúc nào',
-      step3Text: 'Mở Toa trong Start menu rồi chọn số.',
-      installNote: 'Không cần quyền quản trị. Gỡ trong Settings > Apps.',
-      devTitle: 'Là dev? Chỉ một dòng lệnh',
-      devInstalled: 'Đã cài. Mở terminal mới và chạy toa.',
-      devNote: 'Mọi file tải về đều được đối chiếu mã SHA-256.',
-      benefitsTitle: 'An toàn và đơn giản',
+      step3Text: 'Bấm biểu tượng Toa cạnh đồng hồ, hoặc dùng phím mũi tên.',
+      installNote: 'Không cần quyền quản trị. Dev có thể cài bằng một lệnh.',
+      trayTitle: 'Hoặc chỉ một cú bấm cạnh đồng hồ',
+      session: 'Phiên',
+      weekly: 'Tuần',
+      menuOpen: 'Mở Toa',
+      menuAutostart: 'Tự chạy cùng Windows',
+      menuQuit: 'Đóng biểu tượng khay',
+      trayCaption: 'Rê chuột để xem mức dùng. Bấm để chuyển.',
+      benefitsTitle: 'Và toa lo phần còn lại',
       b1Title: 'Đăng nhập luôn còn hạn',
-      b1Text: 'Luôn lưu token mới nhất khi chuyển.',
-      b2Title: 'Dữ liệu ở trên máy bạn',
-      b2Text: 'Thông tin đăng nhập không bị gửi đi đâu.',
-      b3Title: 'Tiếng Việt và English',
-      b3Text: 'Tự theo ngôn ngữ của hệ thống.',
-      b4Title: 'Miễn phí sử dụng',
-      b4Text: 'Không quảng cáo, không theo dõi.',
+      b1Text: 'Tự gia hạn ở chế độ nền, kể cả khi nhiều tuần không dùng.',
+      b2Title: 'Xem mức dùng ngay',
+      b2Text: 'Mức dùng 5 giờ và tuần, trong toa lẫn Claude Code.',
+      b3Title: 'Hai tài khoản cùng lúc',
+      b3Text: 'toa run mở tài khoản khác song song với tài khoản đang dùng.',
+      b4Title: 'Dữ liệu ở trên máy bạn',
+      b4Text: 'Được mã hóa trên Windows, không gửi đi đâu.',
       ctaLine: 'Tải miễn phí',
-      ctaPlatforms: 'Windows · Linux',
+      ctaPlatforms: 'Windows · macOS · Linux',
       legal: 'Công cụ độc lập, không liên kết với Anthropic. Claude và Claude Code là nhãn hiệu của Anthropic, PBC.  © TH Technology',
     },
   };
@@ -103,6 +113,16 @@
   const typed = [...document.querySelectorAll('[data-type]')].map((el) => ({ el, full: el.textContent }));
   const ranged = [...document.querySelectorAll('[data-on]')];
   const spinners = [...document.querySelectorAll('.spinner')];
+  // data-moves="t:x,y;t:x,y;..." glides an element (the mouse pointer) between points.
+  const moving = [...document.querySelectorAll('[data-moves]')].map((el) => ({
+    el,
+    keys: el.dataset.moves.split(';').map((k) => {
+      const [time, point] = k.split(':');
+      const [x, y] = point.split(',').map(Number);
+      return { t: Number(time), x, y };
+    }),
+  }));
+  const easeInOut = (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
 
   function transformFor(fx, p) {
     switch (fx) {
@@ -143,6 +163,20 @@
     for (const el of ranged) {
       const [from, to] = el.dataset.on.split('-').map(Number);
       el.classList.toggle('on', t >= from && t < to);
+    }
+
+    for (const { el, keys } of moving) {
+      let { x, y } = keys[0];
+      for (let i = 1; i < keys.length; i++) {
+        const a = keys[i - 1];
+        const b = keys[i];
+        if (t <= a.t) break;
+        const p = easeInOut(clamp((t - a.t) / (b.t - a.t)));
+        x = a.x + (b.x - a.x) * p;
+        y = a.y + (b.y - a.y) * p;
+      }
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
     }
 
     for (const el of spinners) {

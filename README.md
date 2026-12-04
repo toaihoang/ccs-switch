@@ -1,6 +1,6 @@
 # toa monorepo
 
-`toa` switches Claude Code (CLI and VS Code) between saved Claude accounts. This repository holds the tool and its website.
+`toa` switches Claude Code (CLI and VS Code) between saved Claude accounts, from a command, an arrow-key menu or the Windows notification area. It renews saved logins in the background, shows each account's usage, encrypts saved logins on Windows and can run a second account next to the active one. This repository holds the tool, its website and its intro video.
 
 Source: <https://github.com/toaihoang/ccs-switch> · Issues: <https://github.com/toaihoang/ccs-switch/issues>
 
@@ -28,6 +28,8 @@ npm run cli:check      # format, vet, lint, test and build the CLI (apps/cli/bin
 npm run web:dev        # landing page at http://localhost:4321 (uses the last CLI release build)
 npm run build          # build CLI release binaries, then the landing page that serves them
 npm run deploy         # build everything and deploy the landing page to Cloudflare Pages
+npm run video:preview  # play the intro video in the browser (add ?lang=vi for Vietnamese)
+npm run video:record   # render the intro videos into apps/web/public/video
 ```
 
 ## Releasing

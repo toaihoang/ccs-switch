@@ -211,10 +211,6 @@ h2 {
   overflow: hidden;
 }
 
-.terminal.wide {
-  width: 1500px;
-}
-
 .terminal-bar {
   position: relative;
   display: flex;
@@ -327,6 +323,200 @@ h2 {
 .term-table tr.on td {
   background: rgb(74 222 128 / 0.1);
   color: #fff;
+}
+
+.term-table .num {
+  text-align: right;
+}
+
+/* Colors as toa prints them: the active mark green, usage green, yellow from 50%, red from 80%. */
+.term-table tr.on td.mark,
+.term-table tr td.low {
+  color: var(--ok);
+}
+
+.term-table tr td.mid {
+  color: #facc15;
+}
+
+.term-table tr td.high {
+  color: #f87171;
+}
+
+/* 5. Tray icon: a desktop corner with the taskbar, drawn at 1500x580 */
+
+.desk {
+  position: relative;
+  width: 1500px;
+  height: 580px;
+  flex: none;
+  border: 2px solid rgb(255 255 255 / 0.08);
+  border-radius: 22px;
+  background:
+    radial-gradient(60% 80% at 20% 10%, rgb(239 68 68 / 0.22), transparent 70%),
+    radial-gradient(50% 70% at 90% 30%, rgb(96 165 250 / 0.18), transparent 70%),
+    #1a1816;
+  box-shadow: 0 50px 100px -30px rgb(0 0 0 / 0.7);
+  overflow: hidden;
+}
+
+.taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 76px;
+  border-top: 2px solid rgb(255 255 255 / 0.08);
+  background: rgb(28 28 28 / 0.94);
+}
+
+.taskbar .app {
+  position: absolute;
+  top: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.tray-icon {
+  position: absolute;
+  top: 20px;
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: #e5e5e5;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tray-icon circle {
+  fill: #e5e5e5;
+  stroke: none;
+}
+
+.tray-hover {
+  position: absolute;
+  top: 8px;
+  left: 1190px;
+  width: 56px;
+  height: 60px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.12);
+  opacity: 0;
+}
+
+.tray-hover.on {
+  opacity: 1;
+}
+
+.clock {
+  position: absolute;
+  top: 0;
+  left: 1360px;
+  width: 116px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  color: #e5e5e5;
+  font-size: 26px;
+}
+
+.tip-anchor {
+  position: absolute;
+  left: 1218px;
+  bottom: 92px;
+  transform: translateX(-62%);
+}
+
+.tray-tip {
+  padding: 12px 20px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 10px;
+  background: #2b2b2b;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+  font-size: 28px;
+  white-space: nowrap;
+}
+
+.tray-menu {
+  position: absolute;
+  right: 52px;
+  bottom: 88px;
+  width: 660px;
+  padding: 8px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 12px;
+  background: #2b2b2b;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.6);
+  font-size: 30px;
+}
+
+.tray-menu hr {
+  margin: 8px 12px;
+  border: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 20px 0 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.menu-row.on {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.menu-check {
+  width: 44px;
+  text-align: center;
+}
+
+.menu-name {
+  flex: 1;
+}
+
+.menu-usage {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.toast {
+  position: absolute;
+  right: 24px;
+  bottom: 96px;
+  display: flex;
+  gap: 22px;
+  width: 640px;
+  padding: 26px 28px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 14px;
+  background: #2b2b2b;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.6);
+  font-size: 27px;
+}
+
+.toast svg {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+
+.toast-app {
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.pointer {
+  position: absolute;
+  width: 34px;
+  height: 48px;
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.5));
 }
 
 /* 4. Install */
