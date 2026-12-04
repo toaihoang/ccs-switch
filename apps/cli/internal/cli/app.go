@@ -77,6 +77,9 @@ type App struct {
 	forgetNotify func() error
 	// notifyClicks is whether clicking a notification opens its link.
 	notifyClicks bool
+
+	// launch runs a command for 'toa run' and returns its exit code.
+	launch func(command, env []string) (int, error)
 }
 
 // Main runs toa and returns the process exit code.
@@ -104,6 +107,10 @@ func Main(args []string, version string) int {
 		} else {
 			err = app.Run(ctx, args)
 		}
+	}
+	var exitCode *exitCodeError
+	if errors.As(err, &exitCode) {
+		return exitCode.code
 	}
 	if err != nil {
 		msg := err.Error()
@@ -155,6 +162,7 @@ func newDefaultApp(version string) (*App, error) {
 	a.exeVersion = versionOf
 	a.scheduleEnable, a.scheduleDisable, a.scheduleEnabled = schedule.Enable, schedule.Disable, schedule.Enabled
 	a.notify, a.forgetNotify, a.notifyClicks = notify.Show, notify.Forget, notify.Clickable
+	a.launch = launchCommand
 
 	// A broken config file must not lock the user out; it only loses the
 	// saved language until 'toa lang' rewrites it.
@@ -249,6 +257,8 @@ func (a *App) runCommand(ctx context.Context, c *command, args []string) error {
 	}
 
 	switch c.Name {
+	case "run":
+		return a.cmdRun(args)
 	case "label":
 		return a.cmdLabel(arg, arg2, len(args) > 1)
 	case "rename":
@@ -294,6 +304,9 @@ func (a *App) runCommand(ctx context.Context, c *command, args []string) error {
 
 func hasHelpFlag(args []string) bool {
 	for _, arg := range args {
+		if arg == "--" {
+			return false // What follows belongs to another command.
+		}
 		if arg == "-h" || arg == "--help" {
 			return true
 		}

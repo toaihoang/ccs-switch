@@ -34,6 +34,7 @@ const (
 	refreshDone
 	refreshActive
 	refreshBusy
+	refreshRunning
 	refreshRevoked
 	refreshFailed
 )
@@ -98,6 +99,10 @@ func (a *App) refreshProfiles(ctx context.Context, only string, force bool) []re
 		switch {
 		case active != "" && p.Account.UUID == active:
 			base.outcome = refreshActive
+			results = append(results, base)
+			continue
+		case a.running(p.Account.UUID):
+			base.outcome = refreshRunning
 			results = append(results, base)
 			continue
 		case !force && (p.Revoked || !needsRefresh(p.Token, now)):
@@ -205,6 +210,8 @@ func (a *App) cmdRefresh(ctx context.Context, input string) error {
 			a.writeln(a.style(styleDim, "-") + " " + a.t(msgRefreshActive, r.name))
 		case refreshBusy:
 			a.writeln(a.style(styleDim, "-") + " " + a.t(msgRefreshBusy, r.name))
+		case refreshRunning:
+			a.writeln(a.style(styleDim, "-") + " " + a.t(msgRefreshRunning, r.name))
 		case refreshRevoked:
 			failed++
 			a.writeln(a.style(styleRed, "✗") + " " + a.t(msgRefreshRevoked, r.name, r.email))

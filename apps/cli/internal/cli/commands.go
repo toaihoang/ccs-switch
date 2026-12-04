@@ -23,10 +23,13 @@ type command struct {
 	Arg2         msgKey
 	Arg2Required bool
 	Arg2Rest     bool
-	Group        msgKey
-	Short        msgKey
-	Long         msgKey
-	Examples     []example
+	// Passthrough leaves the arguments to the command, unchecked: they may
+	// include those of another program after "--".
+	Passthrough bool
+	Group       msgKey
+	Short       msgKey
+	Long        msgKey
+	Examples    []example
 }
 
 var commands = []command{
@@ -52,6 +55,20 @@ var commands = []command{
 		Examples: []example{
 			{"toa ls", msgLsExShort},
 			{"toa ls -l", msgLsExLong},
+		},
+	},
+	{
+		Name:        "run",
+		Arg:         msgArgName,
+		Arg2:        msgArgRunCommand,
+		Passthrough: true,
+		Group:       msgGroupAccounts,
+		Short:       msgRunShort,
+		Long:        msgRunLong,
+		Examples: []example{
+			{"toa run work", msgRunExName},
+			{"toa run work -- claude --resume", msgRunExCommand},
+			{"toa run", msgRunExProject},
 		},
 	},
 	{
@@ -260,6 +277,9 @@ func (a *App) usageLine(c *command) string {
 // checkArgs returns the arguments of c, at most two: with Arg2Rest the words
 // after the first are joined into the second.
 func (a *App) checkArgs(c *command, rest []string) ([]string, error) {
+	if c.Passthrough {
+		return rest, nil
+	}
 	minArgs, maxArgs := 0, 0
 	if c.Arg != msgNone {
 		maxArgs = 1

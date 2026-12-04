@@ -138,7 +138,7 @@ func (a *App) runBackgroundRefresh(ctx context.Context) error {
 			case refreshFailed:
 				run.Failed = append(run.Failed, r.name)
 				a.logBackground(fmt.Sprintf("%s: %v", r.name, r.err))
-			case refreshNotNeeded, refreshActive, refreshBusy:
+			case refreshNotNeeded, refreshActive, refreshBusy, refreshRunning:
 			}
 		}
 	}

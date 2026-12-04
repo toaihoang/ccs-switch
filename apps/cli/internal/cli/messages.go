@@ -99,6 +99,12 @@ const (
 	msgRenameLong
 	msgLsExShort
 	msgLsExLong
+	msgArgRunCommand
+	msgRunShort
+	msgRunLong
+	msgRunExName
+	msgRunExCommand
+	msgRunExProject
 	msgScheduleShort
 	msgScheduleLong
 	msgScheduleExOn
@@ -204,6 +210,9 @@ const (
 	msgColSession
 	msgColWeek
 	msgNoteRevoked
+	msgRunStarting
+	msgRunStartingAlone
+	msgRefreshRunning
 	msgScheduleOn
 	msgScheduleOff
 	msgScheduleAlreadyOff
@@ -292,6 +301,13 @@ const (
 	msgErrInvalidLabel
 	msgErrProfileExists
 	msgErrProfileBusy
+	msgErrRunActive
+	msgErrRunRevoked
+	msgErrRunBusy
+	msgErrRunStart
+	msgErrRunWhich
+	msgErrToaFileEmpty
+	msgErrUseRunning
 	msgErrScheduleFailed
 	msgErrBadLink
 	msgErrScheduleAdmin

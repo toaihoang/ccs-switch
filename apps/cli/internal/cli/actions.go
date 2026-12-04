@@ -22,6 +22,10 @@ func (a *App) cmdUse(ctx context.Context, input string) error {
 	if err != nil {
 		return err
 	}
+	// Two Claude Codes on one login would sign each other out.
+	if a.running(target.AccountInfo().UUID) {
+		return errors.New(a.t(msgErrUseRunning, name))
+	}
 	if err := a.store.BackupOnce(a.paths); err != nil {
 		return err
 	}
@@ -120,6 +124,7 @@ func (a *App) cmdAdd(name string) error {
 // listings are current. It is best effort: an unsaved account is simply skipped.
 func (a *App) captureLive() {
 	_, _ = a.syncLiveBack("")
+	a.captureRuns()
 }
 
 // cmdList prints the compact table, or with -l the detailed cards.
