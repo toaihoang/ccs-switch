@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path"
 	"path/filepath"
@@ -100,7 +101,11 @@ func Download(ctx context.Context, client *http.Client, base string, f File, dir
 	if !strings.HasPrefix(f.Path, "/download/") || strings.Contains(f.Path, "..") {
 		return "", fmt.Errorf("unexpected download path %q", f.Path)
 	}
-	data, err := get(ctx, client, base+f.Path, maxExe)
+	// The CDN keeps files for a few minutes, so right after a release the
+	// plain address may still give the previous build while the manifest is
+	// already new. A query naming this build is an address the CDN has not
+	// cached yet; the website ignores it.
+	data, err := get(ctx, client, base+f.Path+"?v="+url.QueryEscape(cacheKey(f.SHA256)), maxExe)
 	if err != nil {
 		return "", err
 	}
@@ -117,8 +122,16 @@ func Download(ctx context.Context, client *http.Client, base string, f File, dir
 	return dst, nil
 }
 
-func get(ctx context.Context, client *http.Client, url string, limit int64) ([]byte, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, http.NoBody)
+// cacheKey is short but unique per build: the start of its SHA-256.
+func cacheKey(sha string) string {
+	if len(sha) > 16 {
+		return sha[:16]
+	}
+	return sha
+}
+
+func get(ctx context.Context, client *http.Client, addr string, limit int64) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, addr, http.NoBody)
 	if err != nil {
 		return nil, err
 	}
@@ -129,14 +142,14 @@ func get(ctx context.Context, client *http.Client, url string, limit int64) ([]b
 	defer res.Body.Close()
 
 	if res.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("GET %s: %s", url, res.Status)
+		return nil, fmt.Errorf("GET %s: %s", addr, res.Status)
 	}
 	data, err := io.ReadAll(io.LimitReader(res.Body, limit+1))
 	if err != nil {
 		return nil, err
 	}
 	if int64(len(data)) > limit {
-		return nil, fmt.Errorf("GET %s: response too large", url)
+		return nil, fmt.Errorf("GET %s: response too large", addr)
 	}
 	return data, nil
 }

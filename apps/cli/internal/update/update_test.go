@@ -45,7 +45,8 @@ func TestParseAndNewer(t *testing.T) {
 }
 
 // site serves a manifest and one executable, and answers anything else with
-// an HTML page and status 200, like the real website.
+// an HTML page and status 200, like the real website. Like a CDN right after
+// a release, it still serves the previous executable at its plain address.
 func site(t *testing.T, manifest string, exe []byte) string {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -56,6 +57,10 @@ func site(t *testing.T, manifest string, exe []byte) string {
 				return
 			}
 		case "/download/windows-amd64/toa.exe":
+			if r.URL.RawQuery == "" {
+				_, _ = w.Write([]byte("MZ cached older toa"))
+				return
+			}
 			_, _ = w.Write(exe)
 			return
 		}
