@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"toa/internal/config"
 	"toa/internal/schedule"
 )
 
@@ -18,6 +19,10 @@ const (
 	// staleRun is how old the last background run may be before doctor warns.
 	staleRun = 3 * 24 * time.Hour
 	maxLog   = 64 << 10
+
+	// noNotifyEnv turns off the notification about logins that need signing
+	// in again.
+	noNotifyEnv = "TOA_NO_NOTIFY"
 )
 
 func (a *App) cmdSchedule(arg string) error {
@@ -42,15 +47,21 @@ func (a *App) scheduleError(err error) error {
 }
 
 func (a *App) enableSchedule() error {
+	if err := a.startSchedule(); err != nil {
+		return a.scheduleError(err)
+	}
+	a.saveScheduleChoice(scheduleOn)
+	a.writeln(a.t(msgScheduleOn, a.scheduleWhen()))
+	return nil
+}
+
+// startSchedule points the scheduler at the installed toa.
+func (a *App) startSchedule() error {
 	exe, err := a.toaExe()
 	if err != nil {
 		return err
 	}
-	if err := a.scheduleEnable(exe); err != nil {
-		return a.scheduleError(err)
-	}
-	a.writeln(a.t(msgScheduleOn, a.scheduleWhen()))
-	return nil
+	return a.scheduleEnable(exe)
 }
 
 func (a *App) disableSchedule() error {
@@ -59,12 +70,14 @@ func (a *App) disableSchedule() error {
 		return a.scheduleError(err)
 	}
 	if !on {
+		a.saveScheduleChoice(scheduleOff)
 		a.writeln(a.t(msgScheduleAlreadyOff))
 		return nil
 	}
 	if err := a.scheduleDisable(); err != nil {
 		return a.scheduleError(err)
 	}
+	a.saveScheduleChoice(scheduleOff)
 	a.writeln(a.t(msgScheduleOff))
 	return nil
 }
@@ -112,6 +125,7 @@ func (a *App) runBackgroundRefresh(ctx context.Context) error {
 	defer cancel()
 
 	run := schedule.Run{At: time.Now()}
+	var refused []refreshResult
 	if a.refreshToken != nil {
 		a.captureLive()
 		for _, r := range a.refreshProfiles(ctx, "", false) {
@@ -119,7 +133,7 @@ func (a *App) runBackgroundRefresh(ctx context.Context) error {
 			case refreshDone:
 				run.Renewed = append(run.Renewed, r.name)
 			case refreshRevoked:
-				run.Revoked = append(run.Revoked, r.name)
+				refused = append(refused, r)
 			case refreshFailed:
 				run.Failed = append(run.Failed, r.name)
 				a.logBackground(fmt.Sprintf("%s: %v", r.name, r.err))
@@ -128,9 +142,47 @@ func (a *App) runBackgroundRefresh(ctx context.Context) error {
 		}
 	}
 
+	// Logins refused earlier are not tried again, so list them from the store:
+	// 'toa schedule' keeps naming them until they are signed in again.
+	if list, err := a.store.List(); err == nil {
+		for i := range list {
+			if list[i].Revoked {
+				run.Revoked = append(run.Revoked, list[i].Name)
+			}
+		}
+	}
+
 	_ = schedule.SaveRun(a.runFile(), run)
-	a.logBackground(fmt.Sprintf("renewed %d, refused %d, failed %d", len(run.Renewed), len(run.Revoked), len(run.Failed)))
+	a.logBackground(fmt.Sprintf("renewed %d, refused %d, failed %d", len(run.Renewed), len(refused), len(run.Failed)))
+	a.notifyRefused(refused)
 	return nil
+}
+
+// notifyRefused tells about logins the server has just refused. Each refusal
+// is found once, as refused logins are not tried again, so the notification
+// does not repeat every day.
+func (a *App) notifyRefused(refused []refreshResult) {
+	if len(refused) == 0 || a.notify == nil || a.getenv(noNotifyEnv) != "" {
+		return
+	}
+	who := func(r refreshResult) string {
+		if r.email != "" {
+			return r.email
+		}
+		return r.name
+	}
+
+	body := a.t(msgNotifyRevokedOne, who(refused[0]), who(refused[0]))
+	if len(refused) > 1 {
+		names := make([]string, len(refused))
+		for i, r := range refused {
+			names[i] = who(r)
+		}
+		body = a.t(msgNotifyRevokedMany, len(refused), strings.Join(names, ", "))
+	}
+	if err := a.notify(a.t(msgNotifyRevokedTitle), body); err != nil {
+		a.logBackground("notification: " + err.Error())
+	}
 }
 
 // logBackground appends a line to ~/.toa/renew.log, keeping it small.
@@ -151,21 +203,68 @@ func (a *App) runFile() string {
 	return filepath.Join(a.store.Root(), "renew.json")
 }
 
-// offerSchedule asks once, at the end of setup, whether to renew logins in
-// the background. Enter means yes; it stays quiet when already on.
-func (a *App) offerSchedule() {
+// The choice about background renewal kept in config.json.
+const (
+	scheduleOn  = "on"
+	scheduleOff = "off"
+)
+
+func (a *App) saveScheduleChoice(choice string) {
+	cfg, err := config.Load(a.configPath)
+	if err != nil {
+		return
+	}
+	cfg.Schedule = choice
+	_ = config.Save(a.configPath, cfg)
+}
+
+// ensureSchedule turns background renewal on without asking, so nobody has
+// to know it exists, unless the user turned it off with 'toa schedule off'.
+// Setup and 'toa update' call it directly; autoSchedule covers people who
+// updated with an older toa. The outcome is kept in config.json, so it runs
+// once: a system that refuses the schedule is not asked again on every run,
+// and 'toa doctor' still points it out.
+func (a *App) ensureSchedule() {
 	if a.scheduleEnabled == nil {
 		return
 	}
-	if on, err := a.scheduleEnabled(); err != nil || on {
+	if cfg, err := a.loadConfig(); err != nil || cfg.Schedule != "" {
 		return
 	}
-	if a.confirmDefaultYes(a.t(msgSchedulePrompt)) {
-		if err := a.enableSchedule(); err != nil {
-			a.writeln(a.formatError(err))
-		}
+
+	on, err := a.scheduleEnabled()
+	switch {
+	case errors.Is(err, schedule.ErrUnsupported):
+		a.saveScheduleChoice(scheduleOff)
+		return
+	case err != nil:
+		return // Try again next time.
+	case on:
+		a.saveScheduleChoice(scheduleOn)
+		return
 	}
+
+	if err := a.startSchedule(); err != nil {
+		a.logBackground("turning background renewal on: " + err.Error())
+		a.saveScheduleChoice(scheduleOff)
+		return
+	}
+	a.saveScheduleChoice(scheduleOn)
+	a.writeln(a.t(msgScheduleAutoOn, a.scheduleWhen()))
 	a.writeln()
+}
+
+// autoSchedule is ensureSchedule for everyday commands, which may run from a
+// download or a development build: the schedule must only point at the
+// installed copy.
+func (a *App) autoSchedule() {
+	if a.isInstalled != nil && a.isInstalled() {
+		a.ensureSchedule()
+	}
+}
+
+func (a *App) loadConfig() (config.Config, error) {
+	return config.Load(a.configPath)
 }
 
 // checkSchedule is the doctor's view of background renewal.

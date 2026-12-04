@@ -78,6 +78,7 @@ func (a *App) cmdUpdate(ctx context.Context) error {
 		return errors.New(a.t(msgErrUpdateFailed, err))
 	}
 	a.writeln(a.t(msgUpdated, rel.Version, res.Exe))
+	a.ensureSchedule()
 	return nil
 }
 

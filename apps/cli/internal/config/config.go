@@ -15,6 +15,9 @@ import (
 // Config holds the user's toa settings.
 type Config struct {
 	Language string `json:"language,omitempty"`
+	// Schedule is "on" or "off" once background renewal has been turned on
+	// automatically or chosen with 'toa schedule'; empty means not yet.
+	Schedule string `json:"schedule,omitempty"`
 }
 
 // Load returns the zero Config when the file does not exist yet.

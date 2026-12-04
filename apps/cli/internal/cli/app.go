@@ -16,6 +16,7 @@ import (
 	"toa/internal/config"
 	"toa/internal/i18n"
 	"toa/internal/install"
+	"toa/internal/notify"
 	"toa/internal/profile"
 	"toa/internal/schedule"
 	"toa/internal/update"
@@ -70,6 +71,10 @@ type App struct {
 	scheduleEnable  func(exe string) error
 	scheduleDisable func() error
 	scheduleEnabled func() (bool, error)
+
+	// Desktop notifications from the background renewal; nil shows none.
+	notify       func(title, body string) error
+	forgetNotify func() error
 }
 
 // Main runs toa and returns the process exit code.
@@ -147,6 +152,7 @@ func newDefaultApp(version string) (*App, error) {
 	a.toaOnPath = findToaOnPath
 	a.exeVersion = versionOf
 	a.scheduleEnable, a.scheduleDisable, a.scheduleEnabled = schedule.Enable, schedule.Disable, schedule.Enabled
+	a.notify, a.forgetNotify = notify.Show, notify.Forget
 
 	// A broken config file must not lock the user out; it only loses the
 	// saved language until 'toa lang' rewrites it.

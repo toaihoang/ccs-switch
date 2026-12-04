@@ -31,7 +31,7 @@ func (a *App) runDoubleClick(ctx context.Context) error {
 	}
 	a.addAccounts(ctx)
 	a.offerStatusLine()
-	a.offerSchedule()
+	a.ensureSchedule()
 	a.writeln(a.t(msgAllSet))
 	return nil
 }
@@ -43,7 +43,7 @@ func (a *App) runInstallCommand() error {
 		return err
 	}
 	a.offerStatusLine()
-	a.offerSchedule()
+	a.ensureSchedule()
 	a.writeln(a.t(msgNextSteps))
 	for _, step := range []msgKey{msgStep1, msgStep2, msgStep3, msgStep4} {
 		a.writeln(a.t(step))
@@ -146,6 +146,14 @@ func (a *App) cmdUninstall() error {
 		if err := a.scheduleDisable(); err != nil {
 			a.writeln(a.scheduleError(err).Error())
 		}
+		// ~/.toa is kept: a later install should turn the schedule on again,
+		// unless it was turned off on purpose.
+		if cfg, err := a.loadConfig(); err == nil && cfg.Schedule == scheduleOn {
+			a.saveScheduleChoice("")
+		}
+	}
+	if a.forgetNotify != nil {
+		_ = a.forgetNotify()
 	}
 	if err := a.uninstall(); err != nil {
 		return errors.New(a.t(msgErrUninstallFailed, err))

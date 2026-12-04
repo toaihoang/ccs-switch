@@ -215,10 +215,13 @@ const (
 	msgScheduleNeverRun
 	msgScheduleWhenWindows
 	msgScheduleWhenCron
-	msgSchedulePrompt
+	msgScheduleAutoOn
 	msgDoctorScheduleOff
 	msgDoctorScheduleOn
 	msgDoctorScheduleStale
+	msgNotifyRevokedTitle
+	msgNotifyRevokedOne
+	msgNotifyRevokedMany
 
 	// Installation.
 	msgWelcome

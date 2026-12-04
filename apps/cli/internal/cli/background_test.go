@@ -20,6 +20,9 @@ type fakeScheduler struct {
 
 func useFakeScheduler(a *App) *fakeScheduler {
 	s := &fakeScheduler{}
+	if a.installedExe == nil {
+		a.installedExe = func() string { return "" } // Schedules the running test binary.
+	}
 	a.scheduleEnable = func(exe string) error {
 		if s.err != nil {
 			return s.err
@@ -131,8 +134,8 @@ func TestBackgroundRefreshRecordsTheRun(t *testing.T) {
 	}
 }
 
-func TestInstallOffersBackgroundRenewal(t *testing.T) {
-	a, out := newTestApp(t, "n\n\n") // No status line, Enter accepts the schedule.
+func TestInstallTurnsBackgroundRenewalOnWithoutAsking(t *testing.T) {
+	a, out := newTestApp(t, "n\n") // The only question left is the status line.
 	stubInstall(a)
 	a.installedExe = func() string { return "" }
 	s := useFakeScheduler(a)
@@ -141,12 +144,93 @@ func TestInstallOffersBackgroundRenewal(t *testing.T) {
 	if !s.on {
 		t.Errorf("background renewal not turned on:\n%s", out)
 	}
+	if !strings.Contains(out.String(), "Turn it off with 'toa schedule off'") {
+		t.Errorf("setup does not say how to turn it off:\n%s", out)
+	}
 
-	// Once on, setup does not ask again.
 	out.Reset()
 	mustRun(t, a, "install")
-	if strings.Contains(out.String(), "in the background") {
-		t.Errorf("asked again although it is on:\n%s", out)
+	if strings.Contains(out.String(), "Background renewal is on") {
+		t.Errorf("announced again:\n%s", out)
+	}
+}
+
+func TestEverydayCommandsTurnBackgroundRenewalOnOnce(t *testing.T) {
+	a, out := newTestApp(t, "")
+	twoAccounts(t, a)
+	s := useFakeScheduler(a)
+
+	// A download or a development build never schedules itself.
+	mustRun(t, a, "ls")
+	if s.on {
+		t.Fatal("scheduled a copy of toa that is not installed")
+	}
+
+	a.isInstalled = func() bool { return true }
+	out.Reset()
+	mustRun(t, a, "ls")
+	if !s.on || !strings.Contains(out.String(), "Background renewal is on") {
+		t.Fatalf("ls did not turn background renewal on (on=%v):\n%s", s.on, out)
+	}
+
+	// Removed behind toa's back: not forced on again on every run.
+	s.on = false
+	mustRun(t, a, "ls")
+	if s.on {
+		t.Error("turned on again although it was done once already")
+	}
+}
+
+func TestScheduleOffIsRespected(t *testing.T) {
+	a, _ := newTestApp(t, "")
+	twoAccounts(t, a)
+	s := useFakeScheduler(a)
+	a.isInstalled = func() bool { return true }
+	s.on = true
+
+	mustRun(t, a, "schedule", "off")
+	mustRun(t, a, "ls")
+	mustRun(t, a, "use", "alice@example.com")
+	if s.on {
+		t.Error("background renewal came back after 'toa schedule off'")
+	}
+}
+
+func TestRefusedScheduleIsNotRetriedEveryRun(t *testing.T) {
+	a, out := newTestApp(t, "")
+	twoAccounts(t, a)
+	s := useFakeScheduler(a)
+	a.isInstalled = func() bool { return true }
+	calls := 0
+	a.scheduleEnable = func(string) error {
+		calls++
+		return errors.New("disabled by policy")
+	}
+
+	mustRun(t, a, "ls")
+	mustRun(t, a, "ls")
+	if calls != 1 {
+		t.Errorf("tried %d times, want 1", calls)
+	}
+	if strings.Contains(out.String(), "policy") || s.on {
+		t.Errorf("a refused schedule bothered the user:\n%s", out)
+	}
+}
+
+func TestReinstallTurnsBackgroundRenewalOnAgain(t *testing.T) {
+	a, _ := newTestApp(t, "y\n")
+	a.uninstall = func() error { return nil }
+	s := useFakeScheduler(a)
+	a.isInstalled = func() bool { return true }
+	mustRun(t, a, "schedule", "on")
+
+	mustRun(t, a, "uninstall")
+	if cfg, _ := a.loadConfig(); cfg.Schedule != "" {
+		t.Errorf("schedule choice after uninstall = %q, want it forgotten", cfg.Schedule)
+	}
+	mustRun(t, a, "ls")
+	if !s.on {
+		t.Error("background renewal not back after reinstalling")
 	}
 }
 
@@ -203,5 +287,87 @@ func TestScheduleExplainsAnAdministratorTask(t *testing.T) {
 	err := a.Run(t.Context(), []string{"schedule", "off"})
 	if err == nil || !strings.Contains(err.Error(), "Run as administrator") {
 		t.Errorf("schedule off on an administrator task: %v", err)
+	}
+}
+
+// recordNotes collects the notifications the app shows.
+func recordNotes(a *App) *[]string {
+	var notes []string
+	a.notify = func(title, body string) error {
+		notes = append(notes, title+": "+body)
+		return nil
+	}
+	return &notes
+}
+
+func TestBackgroundRefreshNotifiesARefusalOnce(t *testing.T) {
+	a, _ := newTestApp(t, "")
+	twoAccounts(t, a) // bob is active.
+	f := useFakeRefresher(a)
+	f.revoked["refA"] = true
+	notes := recordNotes(a)
+
+	mustRun(t, a, "refresh", schedule.BackgroundFlag)
+	want := "Sign in again: The login of alice@example.com can no longer be renewed. Run: toa login alice@example.com"
+	if len(*notes) != 1 || (*notes)[0] != want {
+		t.Fatalf("notifications = %q, want [%q]", *notes, want)
+	}
+
+	mustRun(t, a, "refresh", schedule.BackgroundFlag)
+	if len(*notes) != 1 {
+		t.Errorf("the refusal was notified again: %q", *notes)
+	}
+	if run := schedule.LoadRun(a.runFile()); len(run.Revoked) != 1 || run.Revoked[0] != "alice@example.com" {
+		t.Errorf("a later run forgot the refused login: %+v", run)
+	}
+}
+
+func TestBackgroundRefreshNotifiesSeveralRefusalsTogether(t *testing.T) {
+	a, _ := newTestApp(t, "")
+	twoAccounts(t, a)
+	login(t, a, "uuid-c", "carol@example.com", "refC")
+	mustRun(t, a, "add")
+	login(t, a, "uuid-b", "bob@example.com", "refB")
+	mustRun(t, a, "use", "bob@example.com")
+	f := useFakeRefresher(a)
+	f.revoked["refA"], f.revoked["refC"] = true, true
+	notes := recordNotes(a)
+
+	mustRun(t, a, "refresh", schedule.BackgroundFlag)
+	if len(*notes) != 1 || !strings.Contains((*notes)[0], "2 logins can no longer be renewed") {
+		t.Errorf("notifications = %q", *notes)
+	}
+}
+
+func TestNotificationsCanBeTurnedOff(t *testing.T) {
+	a, _ := newTestApp(t, "")
+	twoAccounts(t, a)
+	useFakeRefresher(a).revoked["refA"] = true
+	notes := recordNotes(a)
+	a.getenv = func(k string) string {
+		if k == noNotifyEnv {
+			return "1"
+		}
+		return ""
+	}
+
+	mustRun(t, a, "refresh", schedule.BackgroundFlag)
+	if len(*notes) != 0 {
+		t.Errorf("notified although %s is set: %q", noNotifyEnv, *notes)
+	}
+}
+
+func TestUninstallForgetsTheNotificationName(t *testing.T) {
+	a, _ := newTestApp(t, "y\n")
+	a.uninstall = func() error { return nil }
+	forgot := false
+	a.forgetNotify = func() error {
+		forgot = true
+		return nil
+	}
+
+	mustRun(t, a, "uninstall")
+	if !forgot {
+		t.Error("uninstall left the notification name registered")
 	}
 }
