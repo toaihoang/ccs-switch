@@ -173,8 +173,7 @@ h3 {
 }
 
 /* Anchored sections stop below the sticky header instead of under it. */
-section[id],
-#install {
+section[id] {
   scroll-margin-top: 60px;
 }
 
@@ -472,11 +471,8 @@ section[id],
   font-weight: 600;
 }
 
-/* The whole command must stay visible here, so it wraps instead of scrolling. */
 .get .install-box code {
   font-size: 0.8rem;
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 
 .get .install-box {
@@ -967,44 +963,115 @@ button.button {
   font-size: 0.95rem;
 }
 
-/* Downloads */
+/* Downloads: one card per system; the visitor's moves first. */
 
-.downloads {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+.os-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
 }
 
-.downloads li {
+.os-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+}
+
+.os-card.is-yours {
+  order: -1;
+  border-color: var(--accent);
+}
+
+.os-card h3 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--border);
+  gap: 8px 10px;
+  margin: 0;
+  font-size: 1.2rem;
 }
 
-.downloads li:last-child {
-  border-bottom: 0;
-}
-
-.downloads a {
+.os-yours {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-size: 0.75rem;
   font-weight: 600;
-  min-width: 150px;
+  letter-spacing: 0.02em;
 }
 
-.downloads .size {
-  color: var(--muted);
-  font-size: 0.9rem;
+.os-yours[hidden] {
+  display: none;
 }
 
-.downloads .hash {
-  margin-left: auto;
+.os-hint {
+  margin: 0;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.95rem;
+}
+
+.os-or {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.os-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.os-files .button {
+  gap: 8px;
+}
+
+.os-files svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.os-size {
+  color: var(--muted);
+  font: 0.75rem var(--mono);
+}
+
+/* Cards are narrow: the command gets the full width and the copy button sits under it. */
+.os-card .install-box {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px;
+}
+
+.os-card .install-box code {
+  flex-basis: 100%;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+/* Between phone and desktop the cards stack at full width, so the button fits beside the command. */
+@media (min-width: 561px) and (max-width: 900px) {
+  .os-card .install-box {
+    flex-wrap: nowrap;
+    padding: 10px 10px 10px 16px;
+  }
+
+  .os-card .install-box code {
+    flex-basis: auto;
+  }
+}
+
+.download-notes {
+  margin-top: 24px;
+  line-height: 1.8;
 }
 
 /* Intro video */
@@ -1033,27 +1100,7 @@ button.button {
   height: 100%;
 }
 
-/* Install from the terminal */
-
-.install-commands {
-  margin-top: 40px;
-}
-
-.install-commands h3 {
-  margin-bottom: 4px;
-}
-
-.install-row {
-  margin-top: 16px;
-}
-
-.install-label {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 600;
-}
+/* Install commands */
 
 .install-box {
   display: flex;
@@ -1065,14 +1112,19 @@ button.button {
   color: var(--terminal-text);
 }
 
+/* The whole command stays visible: commandHtml marks where it may wrap. */
 .install-box code {
   flex: 1;
+  min-width: 0;
   overflow-x: auto;
   padding: 0;
   background: none;
-  white-space: nowrap;
   font-size: 0.85rem;
   scrollbar-width: thin;
+}
+
+.install-box .nowrap {
+  white-space: nowrap;
 }
 
 .copy-button {
@@ -1287,6 +1339,10 @@ details p {
   .commands-groups {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
+  }
+
+  .os-cards {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* Stacked highlights put the icon beside the text. */

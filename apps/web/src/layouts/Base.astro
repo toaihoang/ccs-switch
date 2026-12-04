@@ -269,5 +269,22 @@ const year = new Date().getFullYear();
         });
       })();
     </script>
+    <script is:inline>
+      // Copy buttons ([data-copy]) appear only where the Clipboard API works.
+      (() => {
+        if (!navigator.clipboard) return;
+        document.querySelectorAll('[data-copy]').forEach((button) => {
+          const label = button.textContent;
+          button.hidden = false;
+          button.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(button.dataset.copy);
+              button.textContent = button.dataset.copied;
+              setTimeout(() => (button.textContent = label), 2000);
+            } catch {}
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

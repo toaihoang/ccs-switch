@@ -1,0 +1,116 @@
+---
+/**
+ * One card per system, each leading with the way to install it there: the file on Windows,
+ * the install command on macOS and Linux. HeroGet's script records the visitor's system on
+ * <html data-os>; the script below moves that card first and labels it.
+ */
+import release from '../data/release.json';
+import { commandHtml, installCommands } from '../install/scripts';
+import { ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].download;
+const commands = installCommands(Astro.site);
+const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
+// "macOS (Apple Silicon)" -> "Apple Silicon": the card already names the system.
+const chip = (key: string) => (t.platforms[key] ?? key).match(/\((.+)\)/)?.[1] ?? key;
+const builds = (os: string, order: string[]) =>
+  order.flatMap((arch) => release.files.filter((f) => f.os === os && f.arch === arch));
+
+const cards = [
+  {
+    os: 'windows',
+    name: 'Windows',
+    fileFirst: true,
+    hint: t.windowsHint,
+    commandLabel: t.windowsCommand,
+    command: commands.windows,
+    files: builds('windows', ['amd64', 'arm64']),
+  },
+  {
+    os: 'darwin',
+    name: 'macOS',
+    fileFirst: false,
+    hint: t.macHint,
+    commandLabel: '',
+    command: commands.linux,
+    files: builds('darwin', ['arm64', 'amd64']),
+  },
+  {
+    os: 'linux',
+    name: 'Linux',
+    fileFirst: false,
+    hint: t.linuxHint,
+    commandLabel: '',
+    command: commands.linux,
+    files: builds('linux', ['amd64', 'arm64']),
+  },
+];
+---
+
+<div class="os-cards" data-os-cards>
+  {
+    cards.map((card) => {
+      const files = (
+        <div class="os-files">
+          {card.files.map((f) => (
+            <a class="button small" href={f.path} download title={`SHA-256: ${f.sha256}`}>
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="M12 4v11M8 11l4 4 4-4M5 20h14" />
+              </svg>
+              {chip(`${f.os}-${f.arch}`)}
+              <span class="os-size">{megabytes(f.size)}</span>
+            </a>
+          ))}
+        </div>
+      );
+      const command = (
+        <div class="install-box">
+          <code set:html={commandHtml(card.command)} />
+          <button type="button" class="copy-button" data-copy={card.command} data-copied={t.terminal.copied} hidden>
+            {t.terminal.copy}
+          </button>
+        </div>
+      );
+      return (
+        <article class="card os-card" data-os-card={card.os}>
+          <h3>
+            {card.name}
+            <span class="os-yours" data-yours hidden>
+              {t.yours}
+            </span>
+          </h3>
+          <p class="os-hint">{card.hint}</p>
+          {card.fileFirst ? (
+            <>
+              {files}
+              <p class="os-or">{card.commandLabel}</p>
+              {command}
+            </>
+          ) : (
+            <>
+              {command}
+              <p class="os-or">{t.orFile}</p>
+              {files}
+            </>
+          )}
+        </article>
+      );
+    })
+  }
+</div>
+
+<script is:inline>
+  // Puts the visitor's system first. Phones, tablets and unknown systems keep the usual order.
+  (() => {
+    const os = { windows: 'windows', mac: 'darwin', linux: 'linux' }[document.documentElement.dataset.os];
+    const card = os && document.querySelector(`[data-os-card="${os}"]`);
+    if (!card) return;
+    card.classList.add('is-yours');
+    card.querySelector('[data-yours]').hidden = false;
+  })();
+</script>

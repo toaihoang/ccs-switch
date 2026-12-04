@@ -90,14 +90,18 @@ export interface Content {
     platforms: Record<string, string>;
     checksums: string;
     version: string;
+    /** Labels the card of the visitor's system. */
+    yours: string;
+    windowsHint: string;
+    windowsCommand: string;
+    macHint: string;
+    linuxHint: string;
+    orFile: string;
+    readScripts: string;
     terminal: {
-      heading: string;
       lead: string;
-      windows: string;
-      linux: string;
       copy: string;
       copied: string;
-      inspect: string;
     };
   };
   faq: { heading: string; items: Item[] };
@@ -230,7 +234,7 @@ export const ui: Record<Lang, Content> = {
       heading: 'Download toa',
       free: 'Free.',
       openSource: 'Free and open source under the MIT License.',
-      lead: 'One file, about 8 MB. Windows users: double-click it to install.',
+      lead: 'One file, about 8 MB.',
       platforms: {
         'windows-amd64': 'Windows (x64)',
         'windows-arm64': 'Windows (ARM64)',
@@ -241,14 +245,17 @@ export const ui: Record<Lang, Content> = {
       },
       checksums: 'SHA-256 checksums',
       version: 'Version',
+      yours: 'Your computer',
+      windowsHint: 'Download it, then double-click the file to install.',
+      windowsCommand: 'Or install with PowerShell:',
+      macHint: 'Paste this into Terminal. It picks the Apple Silicon or Intel build for you.',
+      linuxHint: 'Paste this into a terminal. It picks the x64 or ARM64 build for you.',
+      orFile: 'Or download the file:',
+      readScripts: 'Read the scripts:',
       terminal: {
-        heading: 'Or install from the terminal',
-        lead: 'One command downloads toa, verifies its SHA-256 checksum and installs it. Nothing is installed if the check fails.',
-        windows: 'Windows (PowerShell)',
-        linux: 'macOS and Linux',
+        lead: 'The install commands check the SHA-256 checksum and install nothing if it does not match.',
         copy: 'Copy',
         copied: 'Copied',
-        inspect: 'Prefer to read the script before running it?',
       },
     },
     faq: {
@@ -429,7 +436,7 @@ export const ui: Record<Lang, Content> = {
       heading: 'Tải toa',
       free: 'Miễn phí.',
       openSource: 'Miễn phí và mã nguồn mở theo giấy phép MIT.',
-      lead: 'Một file, khoảng 8 MB. Trên Windows: nhấp đúp để cài.',
+      lead: 'Một file, khoảng 8 MB.',
       platforms: {
         'windows-amd64': 'Windows (x64)',
         'windows-arm64': 'Windows (ARM64)',
@@ -440,14 +447,17 @@ export const ui: Record<Lang, Content> = {
       },
       checksums: 'Mã kiểm tra SHA-256',
       version: 'Phiên bản',
+      yours: 'Máy của bạn',
+      windowsHint: 'Tải về rồi nhấp đúp vào file để cài.',
+      windowsCommand: 'Hoặc cài bằng PowerShell:',
+      macHint: 'Dán lệnh này vào Terminal. Lệnh tự chọn bản Apple Silicon hoặc Intel.',
+      linuxHint: 'Dán lệnh này vào terminal. Lệnh tự chọn bản x64 hoặc ARM64.',
+      orFile: 'Hoặc tải file:',
+      readScripts: 'Đọc script:',
       terminal: {
-        heading: 'Hoặc cài bằng dòng lệnh',
-        lead: 'Một lệnh duy nhất: tải toa, kiểm tra mã SHA-256 rồi cài đặt. Nếu kiểm tra không khớp, không có gì được cài.',
-        windows: 'Windows (PowerShell)',
-        linux: 'macOS và Linux',
+        lead: 'Lệnh cài tự kiểm tra mã SHA-256 và không cài gì nếu mã không khớp.',
         copy: 'Sao chép',
         copied: 'Đã chép',
-        inspect: 'Muốn đọc script trước khi chạy?',
       },
     },
     faq: {

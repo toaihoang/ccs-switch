@@ -1,10 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
+import DownloadCards from './DownloadCards.astro';
 import ExternalLink from './ExternalLink.astro';
 import FeatureIcon from './FeatureIcon.astro';
 import GitHubIcon from './GitHubIcon.astro';
 import HeroGet from './HeroGet.astro';
-import InstallCommands from './InstallCommands.astro';
 import Terminal from './Terminal.astro';
 import release from '../data/release.json';
 import { inlineCode, repo, showSource, ui, type Lang } from '../i18n/ui';
@@ -16,11 +16,6 @@ interface Props {
 const { lang } = Astro.props;
 const t = ui[lang];
 
-const osOrder = ['windows', 'darwin', 'linux'];
-const files = release.files
-  .map((f) => ({ ...f, key: `${f.os}-${f.arch}` }))
-  .sort((a, b) => osOrder.indexOf(a.os) - osOrder.indexOf(b.os));
-const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
 ---
 
 <Base lang={lang}>
@@ -155,30 +150,33 @@ const megabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
   </section>
 
   <section id="download" class="section">
-    <div class="container narrow">
+    <div class="container">
       <h2>{t.download.heading}</h2>
       <p class="lead">{showSource ? t.download.openSource : t.download.free} {t.download.lead}</p>
-      <ul class="downloads">
+      <DownloadCards lang={lang} />
+      <p class="fine-print download-notes">
+        {t.download.terminal.lead}
+        <br />
+        {t.download.version} {release.version}
+        {' · '}
+        <a href="/download/SHA256SUMS.txt">{t.download.checksums}</a>
+        {' · '}
+        {t.download.readScripts} <a href="/install.ps1">install.ps1</a>
+        {' · '}
+        <a href="/install.sh">install.sh</a>
         {
-          files.map((f) => (
-            <li>
-              <a href={f.path} download>
-                {t.download.platforms[f.key] ?? f.key}
-              </a>
-              <span class="size">{megabytes(f.size)}</span>
-              <code class="hash" title={f.sha256}>
-                sha256:{f.sha256.slice(0, 16)}…
-              </code>
-            </li>
-          ))
+          showSource && (
+            <>
+              {' · '}
+              <ExternalLink href={repo.url} locale={lang}>
+                {t.github.source}
+              </ExternalLink>
+            </>
+          )
         }
-      </ul>
-      <p class="fine-print">
-        {t.download.version} {release.version} · <a href="/download/SHA256SUMS.txt">{t.download.checksums}</a> ·
-        {showSource && <><ExternalLink href={repo.url} locale={lang}>{t.github.source}</ExternalLink> · </>}
+        <br />
         {t.hero.requirement}
       </p>
-      <InstallCommands lang={lang} />
     </div>
   </section>
 

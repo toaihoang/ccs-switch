@@ -5,7 +5,7 @@
  * The other-builds menu is a <details> element, so it also works without JavaScript.
  */
 import release from '../data/release.json';
-import { installCommands } from '../install/scripts';
+import { commandHtml, installCommands } from '../install/scripts';
 import { ui, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -33,8 +33,7 @@ const command = installCommands(Astro.site).linux;
       {t.hero.installMac}
     </p>
     <div class="install-box">
-      {/* Non-breaking spaces keep "| sh" with the address if the command has to wrap. */}
-      <code>{command.replace(/ (?=\|)|(?<=\|) /g, '\u00a0')}</code>
+      <code set:html={commandHtml(command)} />
       <button
         type="button"
         class="copy-button"
@@ -90,7 +89,7 @@ const command = installCommands(Astro.site).linux;
           ))
         }
         <li class="builds-terminal">
-          <a href="#install">{t.hero.terminal} →</a>
+          <a href="#download">{t.hero.terminal} →</a>
         </li>
       </ul>
     </details>
@@ -121,8 +120,18 @@ const command = installCommands(Astro.site).linux;
     // An iPad asking for the desktop site reports itself as a Mac with a touch screen.
     const mobile =
       (agentData && agentData.mobile) || /Android|iPhone|iPad|iPod/i.test(agent) || (isMac && navigator.maxTouchPoints > 1);
-    const os = mobile ? 'mobile' : isMac ? 'mac' : /Linux|CrOS|Chrome OS/i.test(platform + ' ' + agent) ? 'linux' : 'windows';
-    const variant = os === 'mac' || os === 'linux' ? 'unix' : os;
+    const os = mobile
+      ? 'mobile'
+      : isMac
+        ? 'mac'
+        : /Linux|CrOS|Chrome OS/i.test(platform + ' ' + agent)
+          ? 'linux'
+          : /Win/i.test(platform)
+            ? 'windows'
+            : 'other';
+    // The download cards further down read this to put the visitor's system first.
+    document.documentElement.dataset.os = os;
+    const variant = os === 'mac' || os === 'linux' ? 'unix' : os === 'other' ? 'windows' : os;
     root.querySelectorAll('[data-variant]').forEach((el) => {
       el.hidden = el.dataset.variant !== variant;
     });
