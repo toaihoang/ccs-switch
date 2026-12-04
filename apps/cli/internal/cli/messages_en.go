@@ -272,7 +272,7 @@ var catalogEN = map[msgKey]string{
 	msgScheduleExOff:          "Turn it off",
 	msgScheduleExShow:         "Show its state and last run",
 	msgTrayShort:              "Show toa in the Windows notification area",
-	msgTrayLong:               "'on' shows the toa icon in the notification area next to the clock and starts it each time you sign in to Windows. Hover over it to see the account in use and its usage; click it to switch accounts, sign in again to a refused login or open the toa menu. 'off' closes it and stops it from starting. Without an argument, shows whether it is on. Setup and 'toa update' turn it on unless you turned it off. Windows only.",
+	msgTrayLong:               "'on' shows the toa icon in the notification area next to the clock and starts it each time you sign in to Windows. Hover over it to see the account in use and its usage; click it to switch accounts, sign in again to a refused login or open the toa menu. Closed from its menu, it comes back when you open Toa from the Start menu or run 'toa'. 'off' closes it and stops it from starting. Without an argument, shows whether it is on. Setup and 'toa update' turn it on unless you turned it off. Windows only.",
 	msgTrayExOn:               "Show the tray icon, now and at every sign-in",
 	msgTrayExOff:              "Close it and stop it from starting",
 	msgTrayExShow:             "Show whether it is on",

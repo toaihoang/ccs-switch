@@ -166,6 +166,42 @@ func TestTrayStartFailureIsRetried(t *testing.T) {
 	}
 }
 
+func TestOpeningToaReopensAClosedIcon(t *testing.T) {
+	a, _ := newTestApp(t, "")
+	twoAccounts(t, a)
+	f := useFakeTray(t, a)
+	a.isInstalled = func() bool { return true }
+	mustRun(t, a, "tray", "on")
+	f.running = false // Closed from its menu.
+
+	mustRun(t, a, "ls")
+	if f.running {
+		t.Error("'toa ls' reopened the icon; only opening Toa should")
+	}
+	mustRun(t, a) // The Start menu shortcut runs 'toa'.
+	if !f.running || f.starts != 2 {
+		t.Errorf("opening Toa: running=%v starts=%d, want the icon back", f.running, f.starts)
+	}
+	mustRun(t, a)
+	if f.starts != 2 {
+		t.Errorf("a running icon was started again: %d starts", f.starts)
+	}
+
+	a.isInstalled = func() bool { return false }
+	f.running = false
+	mustRun(t, a)
+	if f.running {
+		t.Error("a development build reopened the icon")
+	}
+
+	a.isInstalled = func() bool { return true }
+	mustRun(t, a, "tray", "off")
+	mustRun(t, a)
+	if f.running {
+		t.Error("an icon turned off with 'toa tray off' came back")
+	}
+}
+
 func TestForgetTray(t *testing.T) {
 	a, _ := newTestApp(t, "")
 	f := useFakeTray(t, a)

@@ -168,6 +168,25 @@ func (a *App) autoTray() {
 	}
 }
 
+// reopenTray shows the icon again when it is on but was closed from its
+// menu, so opening Toa from the Start menu brings it back without a
+// command. An icon turned off with 'toa tray off' stays off.
+func (a *App) reopenTray() {
+	if a.trayCtl == nil || a.isInstalled == nil || !a.isInstalled() {
+		return
+	}
+	if cfg, err := a.loadConfig(); err != nil || cfg.Tray != trayOn || a.trayCtl.Running() {
+		return
+	}
+	exe, err := a.toaExe()
+	if err == nil {
+		err = a.trayCtl.Start(exe)
+	}
+	if err != nil {
+		a.logBackground("showing the tray icon again: " + err.Error())
+	}
+}
+
 // forgetTray closes the icon and removes it from sign-in, for uninstall. A
 // choice of "on" is forgotten, so a later install shows the icon again.
 func (a *App) forgetTray() {

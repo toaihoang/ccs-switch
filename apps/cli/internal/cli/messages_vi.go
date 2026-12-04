@@ -272,7 +272,7 @@ var catalogVI = map[msgKey]string{
 	msgScheduleExOff:          "Tắt nó đi",
 	msgScheduleExShow:         "Xem trạng thái và lần chạy gần nhất",
 	msgTrayShort:              "Hiện toa ở khay hệ thống Windows",
-	msgTrayLong:               "'on' hiện biểu tượng toa ở khay hệ thống cạnh đồng hồ và cho nó tự chạy mỗi lần bạn đăng nhập Windows. Rê chuột lên để xem tài khoản đang dùng và mức dùng; bấm vào để chuyển tài khoản, đăng nhập lại tài khoản bị từ chối hoặc mở menu toa. 'off' đóng biểu tượng và không cho nó tự chạy nữa. Không có đối số thì cho biết đang bật hay tắt. Trình cài đặt và 'toa update' tự bật, trừ khi bạn đã tắt. Chỉ có trên Windows.",
+	msgTrayLong:               "'on' hiện biểu tượng toa ở khay hệ thống cạnh đồng hồ và cho nó tự chạy mỗi lần bạn đăng nhập Windows. Rê chuột lên để xem tài khoản đang dùng và mức dùng; bấm vào để chuyển tài khoản, đăng nhập lại tài khoản bị từ chối hoặc mở menu toa. Đóng từ menu của nó thì nó hiện lại khi bạn mở Toa trong Start menu hoặc chạy 'toa'. 'off' đóng biểu tượng và không cho nó tự chạy nữa. Không có đối số thì cho biết đang bật hay tắt. Trình cài đặt và 'toa update' tự bật, trừ khi bạn đã tắt. Chỉ có trên Windows.",
 	msgTrayExOn:               "Hiện biểu tượng khay, ngay bây giờ và mỗi lần đăng nhập",
 	msgTrayExOff:              "Đóng và không cho tự chạy nữa",
 	msgTrayExShow:             "Xem đang bật hay tắt",

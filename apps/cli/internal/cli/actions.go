@@ -289,6 +289,7 @@ func (a *App) cmdMenu(ctx context.Context) error {
 	a.autoRefresh(ctx)
 	a.autoSchedule()
 	a.autoTray()
+	a.reopenTray()
 	list, err := a.store.List()
 	if err != nil {
 		return err
