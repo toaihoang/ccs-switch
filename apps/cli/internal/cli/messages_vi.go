@@ -286,4 +286,10 @@ var catalogVI = map[msgKey]string{
 	msgNotifyRevokedOne:       "Đăng nhập của %s không gia hạn được nữa. Chạy: toa login %s",
 	msgNotifyRevokedMany:      "%d tài khoản không gia hạn được nữa: %s. Chạy 'toa' để xem.",
 	msgScheduleAutoOn:         "Đã bật gia hạn nền: đăng nhập đã lưu được gia hạn %s, để tài khoản ít dùng vẫn giữ đăng nhập. Tắt bằng 'toa schedule off'.",
+	msgNotifyRevokedOneClick:  "Đăng nhập của %s không gia hạn được nữa. Bấm vào đây để đăng nhập lại.",
+	msgNotifyRevokedManyClick: "%d tài khoản không gia hạn được nữa: %s. Bấm vào đây để mở Toa.",
+	msgNotifyButtonSignIn:     "Đăng nhập lại",
+	msgNotifyButtonOpen:       "Mở Toa",
+	msgSignInAgainPrompt:      "Đăng nhập lại %s? Một cửa sổ trình duyệt sẽ mở ra để đăng nhập. [Y/n] ",
+	msgErrBadLink:             "Đây không phải link do toa tạo: %s",
 }

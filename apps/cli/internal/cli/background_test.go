@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"toa/internal/notify"
 	"toa/internal/schedule"
 )
 
@@ -293,8 +294,8 @@ func TestScheduleExplainsAnAdministratorTask(t *testing.T) {
 // recordNotes collects the notifications the app shows.
 func recordNotes(a *App) *[]string {
 	var notes []string
-	a.notify = func(title, body string) error {
-		notes = append(notes, title+": "+body)
+	a.notify = func(n notify.Note) error {
+		notes = append(notes, n.Title+": "+n.Body)
 		return nil
 	}
 	return &notes

@@ -73,8 +73,10 @@ type App struct {
 	scheduleEnabled func() (bool, error)
 
 	// Desktop notifications from the background renewal; nil shows none.
-	notify       func(title, body string) error
+	notify       func(notify.Note) error
 	forgetNotify func() error
+	// notifyClicks is whether clicking a notification opens its link.
+	notifyClicks bool
 }
 
 // Main runs toa and returns the process exit code.
@@ -152,7 +154,7 @@ func newDefaultApp(version string) (*App, error) {
 	a.toaOnPath = findToaOnPath
 	a.exeVersion = versionOf
 	a.scheduleEnable, a.scheduleDisable, a.scheduleEnabled = schedule.Enable, schedule.Disable, schedule.Enabled
-	a.notify, a.forgetNotify = notify.Show, notify.Forget
+	a.notify, a.forgetNotify, a.notifyClicks = notify.Show, notify.Forget, notify.Clickable
 
 	// A broken config file must not lock the user out; it only loses the
 	// saved language until 'toa lang' rewrites it.
@@ -206,6 +208,8 @@ func (a *App) Run(ctx context.Context, args []string) error {
 	case "-v", "--version":
 		a.printVersion()
 		return nil
+	case notify.OpenURLFlag:
+		return a.cmdOpenURL(ctx, rest)
 	}
 
 	c, ok := findCommand(first)

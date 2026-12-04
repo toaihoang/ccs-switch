@@ -7,16 +7,20 @@ import (
 	"runtime"
 )
 
-func show(title, body string) error {
+// Clickable reports whether clicking a notification opens its Link: neither
+// osascript nor notify-send can, without staying open to wait for the click.
+const Clickable = false
+
+func show(n Note) error {
 	if runtime.GOOS == "darwin" {
 		// 'system attribute' reads the environment, so the text is never AppleScript.
-		return run(title, body, nil, "osascript", "-e",
-			`display notification (system attribute "`+bodyEnv+`") with title (system attribute "`+titleEnv+`")`)
+		return run(n, nil, "osascript", "-e",
+			`display notification (system attribute "TOA_NOTIFY_BODY") with title (system attribute "TOA_NOTIFY_TITLE")`)
 	}
 	if _, err := exec.LookPath("notify-send"); err != nil {
 		return ErrUnsupported
 	}
-	return run(title, body, nil, "notify-send", "--app-name=Toa", title, body)
+	return run(n, nil, "notify-send", "--app-name=Toa", n.Title, n.Body)
 }
 
 // Forget has nothing to remove outside Windows.

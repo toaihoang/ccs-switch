@@ -222,6 +222,11 @@ const (
 	msgNotifyRevokedTitle
 	msgNotifyRevokedOne
 	msgNotifyRevokedMany
+	msgNotifyRevokedOneClick
+	msgNotifyRevokedManyClick
+	msgNotifyButtonSignIn
+	msgNotifyButtonOpen
+	msgSignInAgainPrompt
 
 	// Installation.
 	msgWelcome
@@ -288,6 +293,7 @@ const (
 	msgErrProfileExists
 	msgErrProfileBusy
 	msgErrScheduleFailed
+	msgErrBadLink
 	msgErrScheduleAdmin
 
 	msgCount // Must stay last; the catalog test uses it.

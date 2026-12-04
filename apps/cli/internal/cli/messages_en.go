@@ -286,4 +286,10 @@ var catalogEN = map[msgKey]string{
 	msgNotifyRevokedOne:       "The login of %s can no longer be renewed. Run: toa login %s",
 	msgNotifyRevokedMany:      "%d logins can no longer be renewed: %s. Run 'toa' to see them.",
 	msgScheduleAutoOn:         "Background renewal is on: saved logins are renewed %s, so accounts you rarely use stay signed in. Turn it off with 'toa schedule off'.",
+	msgNotifyRevokedOneClick:  "The login of %s can no longer be renewed. Click to sign in again.",
+	msgNotifyRevokedManyClick: "%d logins can no longer be renewed: %s. Click to open Toa.",
+	msgNotifyButtonSignIn:     "Sign in again",
+	msgNotifyButtonOpen:       "Open Toa",
+	msgSignInAgainPrompt:      "Sign in again to %s? A browser window opens for the login. [Y/n] ",
+	msgErrBadLink:             "This is not a link toa made: %s",
 }

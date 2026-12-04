@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"toa/internal/config"
+	"toa/internal/notify"
 	"toa/internal/schedule"
 )
 
@@ -172,15 +173,28 @@ func (a *App) notifyRefused(refused []refreshResult) {
 		return r.name
 	}
 
-	body := a.t(msgNotifyRevokedOne, who(refused[0]), who(refused[0]))
-	if len(refused) > 1 {
+	// Where a click opens the link, the notification says to click; elsewhere
+	// it gives the command to run.
+	n := notify.Note{Title: a.t(msgNotifyRevokedTitle)}
+	if len(refused) == 1 {
+		r := refused[0]
+		n.Body = a.t(msgNotifyRevokedOne, who(r), who(r))
+		if a.notifyClicks {
+			n.Body = a.t(msgNotifyRevokedOneClick, who(r))
+			n.Link, n.Button = loginLink(r.name), a.t(msgNotifyButtonSignIn)
+		}
+	} else {
 		names := make([]string, len(refused))
 		for i, r := range refused {
 			names[i] = who(r)
 		}
-		body = a.t(msgNotifyRevokedMany, len(refused), strings.Join(names, ", "))
+		n.Body = a.t(msgNotifyRevokedMany, len(refused), strings.Join(names, ", "))
+		if a.notifyClicks {
+			n.Body = a.t(msgNotifyRevokedManyClick, len(refused), strings.Join(names, ", "))
+			n.Link, n.Button = openLink(), a.t(msgNotifyButtonOpen)
+		}
 	}
-	if err := a.notify(a.t(msgNotifyRevokedTitle), body); err != nil {
+	if err := a.notify(n); err != nil {
 		a.logBackground("notification: " + err.Error())
 	}
 }
